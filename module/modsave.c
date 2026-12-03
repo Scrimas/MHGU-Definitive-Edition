@@ -133,6 +133,15 @@ static void starter_entry(uint8_t *e)
     wr16(e + 2, STARTER_ID);
 }
 
+/* the slot header's copy of an unworn piece as GU writes it: the kind word alone (armor part k, the talisman 0x8006),
+ * ID 0. All zeros (kind 0) there made GU hang when that character loaded (tools/modsave.py empty_copy) */
+static void empty_copy(uint8_t *e, uint32_t k)
+{
+    zero(e, ENTRY);
+    if (k >= 1 && k <= 5) wr16(e, k);
+    else if (k == 6) wr16(e, 0x8006u);
+}
+
 /* the bit maps keyed by an added ID: (offset, first added bit, bits), the order of tools/modsave.py bit_ranges() */
 static uint32_t bit_range(uint32_t k, uint32_t *o, uint32_t *first)
 {
@@ -268,7 +277,7 @@ int ms_split(uint8_t *slot, const struct ms_quest *q, uint32_t qn, uint32_t link
             if (k == 0 && placeholder != NONE) {
                 const uint8_t *p = slot + EQBOX + ENTRY * placeholder;
                 if (!any(p, ENTRY)) starter_entry(e); else entry_clean(p, e);
-            } else zero(e, ENTRY);
+            } else empty_copy(e, k);
         } else entry_clean(slot + o, e);
         if (!same(e, slot + o, ENTRY)) put_bytes(&w, o, ENTRY, e);
     }
@@ -510,6 +519,38 @@ static uint32_t rec_at(const uint8_t *f, uint32_t used, uint32_t *o, uint32_t *k
         *len = n;
     }
     return 1;
+}
+
+/* the slot-select preview (tools/modsave.py view): the file's copies of the worn pieces put back into the slot header
+ * (in memory only) where it still holds what the split left. undo (MS_VIEW_UNDO B) keeps {shown, split} per piece. */
+uint32_t ms_view(uint8_t *slot, const uint8_t *f, uint32_t len, uint8_t *undo)
+{
+    uint32_t used, link, gen, h, o, kind, fl, n, mask = 0;
+    const uint8_t *p;
+    if (ms_parse(f, len, &used, &link, &gen, &h)) return 0;
+    for (o = MS_HEADER; rec_at(f, used, &o, &kind, &fl, &p, &n);) {
+        if (kind != K_BYTES || n < 6 + 2 * ENTRY || rd16(p + 4) != ENTRY) continue;
+        uint32_t at = rd32(p);
+        if (at < WORN_CACHE + 4 || at >= WORN_CACHE + 44 * 7 || (at - WORN_CACHE - 4) % 44) continue;
+        uint32_t k = (at - WORN_CACHE - 4) / 44;
+        const uint8_t *orig = p + 6, *van = p + 6 + ENTRY;
+        if (!same(slot + at, van, ENTRY)) continue;
+        cpy(undo + 2 * ENTRY * k, orig, ENTRY);
+        cpy(undo + 2 * ENTRY * k + ENTRY, van, ENTRY);
+        cpy(slot + at, orig, ENTRY);
+        mask |= 1u << k;
+    }
+    return mask;
+}
+
+/* ms_view undone: the split's copies back where the header still holds the shown ones */
+void ms_unview(uint8_t *slot, const uint8_t *undo, uint32_t mask)
+{
+    for (uint32_t k = 0; k < 7; k++) {
+        uint32_t at = WORN_CACHE + 44 * k + 4;
+        if ((mask >> k & 1) && same(slot + at, undo + 2 * ENTRY * k, ENTRY))
+            cpy(slot + at, undo + 2 * ENTRY * k + ENTRY, ENTRY);
+    }
 }
 
 int ms_merge(uint8_t *slot, const uint8_t *f, uint32_t len, const struct ms_quest *q, uint32_t qn,

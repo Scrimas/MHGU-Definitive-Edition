@@ -190,6 +190,15 @@ fn entry_clean(e: &[u8]) -> [u8; ENTRY] {
     out
 }
 
+/// the slot header's copy of an unworn piece as GU writes it: the kind word alone (armor part k, the talisman 0x8006),
+/// ID 0. All zeros (kind 0) there makes GU hang when the character loads (tools/modsave.py empty_copy)
+fn empty_copy(k: usize) -> [u8; ENTRY] {
+    let mut e = [0u8; ENTRY];
+    let w: u16 = match k { 1..=5 => k as u16, 6 => 0x8006, _ => 0 };
+    e[..2].copy_from_slice(&w.to_le_bytes());
+    e
+}
+
 fn starter_entry() -> [u8; ENTRY] {
     let mut e = [0u8; ENTRY];
     wr16(&mut e, 0, 7 + STARTER_CLASS);
@@ -371,7 +380,7 @@ pub fn split(
                 let p = EQBOX + ENTRY * placeholder as usize;
                 if !any(&w.slot[p..p + ENTRY]) { starter_entry() } else { entry_clean(&w.slot[p..]) }
             } else {
-                [0u8; ENTRY]
+                empty_copy(k)
             }
         } else {
             entry_clean(&w.slot[o..])
