@@ -194,7 +194,11 @@ fn entry_clean(e: &[u8]) -> [u8; ENTRY] {
 /// ID 0. All zeros (kind 0) there makes GU hang when the character loads (tools/modsave.py empty_copy)
 fn empty_copy(k: usize) -> [u8; ENTRY] {
     let mut e = [0u8; ENTRY];
-    let w: u16 = match k { 1..=5 => k as u16, 6 => 0x8006, _ => 0 };
+    let w: u16 = match k {
+        1..=5 => k as u16,
+        6 => 0x8006,
+        _ => 0,
+    };
     e[..2].copy_from_slice(&w.to_le_bytes());
     e
 }
