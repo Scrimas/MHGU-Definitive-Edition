@@ -980,6 +980,7 @@ CFLAGS = ['--target=armv7a-none-eabihf', '-mcpu=cortex-a57', '-marm', '-mfloat-a
 
 
 def run(*a):
+    a = (shutil.which(a[0]) or a[0],) + a[1:]    # Windows: CreateProcess adds no .exe to 'ld.lld' (it has an extension)
     r = subprocess.run(a, capture_output=True, text=True)
     if r.returncode:
         sys.exit('FAILED: %s\n%s%s' % (' '.join(a), r.stdout, r.stderr))
