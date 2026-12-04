@@ -4,6 +4,15 @@ tools/release.py puts the section of the core version being packaged into the re
 groups, **New** (something added) and **Fixed** (what works now, not what was broken), one short plain line each,
 written for players; write the section before `release.py package`.
 
+## v4.0.1
+**New**
+- Ruby Basarios, with his MH4U AI and attacks (rock shots, volleys, mineable crystals), 2 hub hunts, his armor and
+  weapons.
+
+**Fixed**
+- A hunter saved while wearing armor from a ported monster loads again instead of freezing on the character select.
+- The character select shows the gear your hunter is wearing, ported pieces included.
+
 ## v4.0.0
 **New**
 - Black Diablos, with his MH4U AI and attacks, 3 quests from MH4U, his armor and weapons.
