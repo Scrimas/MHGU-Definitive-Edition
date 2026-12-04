@@ -34,8 +34,11 @@ PAIRS = [('Basarios U', [176, 177, 172, 171, 173], (724, 725), (177, 178), 'HR',
 # tier -> ([(4U head ID, GU series)] Blademaster, [...] Gunner)
 ANCHORS = {'HR': ([(174, 724)], [(175, 725)]),
            'G': ([(712, 847)], [(713, 848)])}
-TREE_4U_GU = {'Heat Res': 'Guard Up'}   # DEVIATION (the user, 2026-12-03: "replace heat cancel with guard up"): 4U's Heat
-                                        # Res points on every piece go to Guard Up, same values (10: Guard Up)
+TREE_4U_GU = {}
+# DEVIATION (the user, 2026-12-03: "replace heat cancel with guard up", then "give something equivalent to bowgun builds"):
+# 4U's Heat Res points on every piece, same values (10), go to Guard Up on Blademaster pieces and to Reload Speed (Reload
+# Speed +1, every bowgun's core skill) on Gunner pieces
+CLASS_TREE = ({'Heat Res': 'Guard Up'}, {'Heat Res': 'Reload Spd'})   # (Blademaster, Gunner)
 DROPPED_TREES = set()
 TEMPLATE_WORD = None
 # 4U items GU does not have (C: no such name in GU's itemData_eng), replaced in the recipes by the nearest GU item of
@@ -62,9 +65,11 @@ def armor_specs(R, exe, mats):
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
-    def tree(tree4, name):
-        if name in DROPPED_TREES: return None
-        return gtree[TREE_4U_GU.get(name, name)]
+    def tree_of(g):
+        def tree(tree4, name):
+            if name in DROPPED_TREES: return None
+            return gtree[CLASS_TREE[g].get(name, TREE_4U_GU.get(name, name))]
+        return tree
     specs = []
     for pair, parts, tpl, model, tier, swap in PAIRS:
         recipes = []
@@ -74,7 +79,7 @@ def armor_specs(R, exe, mats):
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
         defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
         specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, tier, defs),
-                          tree=tree, recipes=recipes, scrap=None, level_swap=swap, template_word=TEMPLATE_WORD))
+                          tree=(tree_of(0), tree_of(1)), recipes=recipes, scrap=None, level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 

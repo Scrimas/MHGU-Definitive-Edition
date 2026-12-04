@@ -3,7 +3,8 @@ name = "ruby_basarios"
 kind = "monster"
 title = "Ruby Basarios"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.6.1"       # 0.6.1 (local): Guard Up in place of 4U's Heat Res on every armor piece (same points);
+version = "0.6.2"       # 0.6.2 (local): Gunner pieces take Reload Speed (Reload Spd) instead of Guard Up for 4U's Heat Res;
+                        # 0.6.1 (local): Guard Up in place of 4U's Heat Res on every armor piece (same points);
                         # 0.6.0 (local): on core 4.0.0 (4.0.1 for the save fix and his b0gate entry), every ID after
                         # Azure Rathalos': registry 165, items 3101..3104 (no fillers), name entry 272 (appended), UI icon 216,
                         # Notes 140, file IDs 0x10e40.., HR quest 10551 (10549 is Red Khezu's); 0.5.x saves do not carry over;
