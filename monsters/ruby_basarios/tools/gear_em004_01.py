@@ -34,7 +34,8 @@ PAIRS = [('Basarios U', [176, 177, 172, 171, 173], (724, 725), (177, 178), 'HR',
 # tier -> ([(4U head ID, GU series)] Blademaster, [...] Gunner)
 ANCHORS = {'HR': ([(174, 724)], [(175, 725)]),
            'G': ([(712, 847)], [(713, 848)])}
-TREE_4U_GU = {}
+TREE_4U_GU = {'Heat Res': 'Guard Up'}   # DEVIATION (the user, 2026-12-03: "replace heat cancel with guard up"): 4U's Heat
+                                        # Res points on every piece go to Guard Up, same values (10: Guard Up)
 DROPPED_TREES = set()
 TEMPLATE_WORD = None
 # 4U items GU does not have (C: no such name in GU's itemData_eng), replaced in the recipes by the nearest GU item of
