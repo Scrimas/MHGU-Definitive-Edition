@@ -1,0 +1,47 @@
+# Ruby Basarios package: what the installer shows and installs, and the version written into its data file.
+name = "ruby_basarios"
+kind = "monster"
+title = "Ruby Basarios"
+class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
+version = "0.6.0"       # 0.6.0 (local): on core 4.0.0 (4.0.1 for the save fix and his b0gate entry), every ID after
+                        # Azure Rathalos': registry 165, items 3101..3104 (no fillers), name entry 272 (appended), UI icon 216,
+                        # Notes 140, file IDs 0x10e40.., HR quest 10551 (10549 is Red Khezu's); 0.5.x saves do not carry over;
+                        # 0.5.9 (local): 4U's own armor skills again; his textures built with the repo's tools only (body maps
+                        # Lanczos x4, not Real-ESRGAN; gear at 4U size as every port); helms show the face (GU Basarios' XFS);
+                        # both quest cards in GU's form: the summary wrapped, the stage's small monsters and GU's failure line;
+                        # 0.5.8 (local): a High Rank quest 10549 "Jewel of the Volcano" (his HR materials, HR gear), 11131 named
+                        # "The Crimson Rock Wyvern"; his armor's own skill points (Guard / Guard Up / Attack / Destroyer / Expert);
+                        # 0.5.7 (local): a log line per action he starts (`rbport: act c/n`), for play-test checks;
+                        # 0.5.6 (local): his crystals are mining points again (4U list 1: Novacrystal / Purecrystal for 4U's Heavenly /
+                        # Meteor Crystal, ores, Basarios Tears), 4U's 3/7 back in his AI (move audit);
+                        # 0.5.5 (local): 7/87's two far rocks at G rank (step 7, frame 174, the side of his turn), his 4U eating
+                        # cost 20 (Black Gravios' hook);
+                        # 0.5.4 (local): his 4U rocks in his charges (7/1 7/2 7/3 7/34..7/39 7/62..7/70: two at frame 300 of steps 1 / 3);
+                        # test quest 11131 no longer Hyper (the template q11328 is), its reward rows from his 4U G tables;
+                        # 0.5.3 (local): Basarios' 4U rock throw 7/28 7/31 7/32 7/33 7/42 7/43 7/44 7/45 (10 / 10 / 6 / 5 rocks; the
+                        # marked kind-16 rock leaves a subtype-0 crystal), its AI scripts g1 s35 s44 s45 back (GU emptied them);
+                        # 0.5.2 (local): HD textures: GU Basarios' HD albedo where he equals 4U Basarios, Real-ESRGAN x4 of his
+                        # own parts, GU's HD normal / specular maps; his wing / grass material alpha-tested (ref 128) as
+                        # GU's, no more black grass (tools/hdtex_em004_01.py, step hdtex);
+                        # 0.5.1 (local): on upstream core 3.2.0, IDs clear of main and draft #58: items 3086..3089 after
+                        # 16 fillers (3070..3085), registry 153, file IDs 0x10d40.., name entry 109, UI icon 212, Notes 136;
+                        # 0.5.0: on upstream core 3.1.1: new IDs after Desert Seltas / Crimson Fatalis took his old ones (registry
+                        # 151, file IDs 0x10ac0.., name entry 222, UI icon 210, Notes 134, items 3063..3066), his effect gate
+                        # in core module/b0gate.c (em004_01_b0port), actions.toml for tools/nextact.py;
+                        # 0.4.4: his 4U rock volley 7/75 7/76 7/82..7/85 (GU had emptied g1 s59): rocks 33 / 50, em039_201 / 200 / 205,
+                        # the ruby crystal (uShell032 subtype 1: em039_003, em039_204);
+                        # 0.4.3: test quest on the Hub G1 board, ID 11131, G1 stars and rows;
+                        # 0.4.2: the shots' sounds 210 (launch, at his joint 2) / 211 (impact), GU's own request numbers;
+                        # 0.4.1: test quest moved to Hub G3 ID 11372; 0.4.0: the two rock shots of his G-rank roar 7/81 (module/em004_01_shot.c, shell01 hit entries, PEL 4300 / 4301);
+                        # 0.3.0: his 4U effects (em039_1 + em038_0 records where GU gives a motion none, conditions gated
+                        # in module/em004_01_fx.c); 0.2.0: his AI selectors, Basarios U / Z armor, Hammer and HH lines, normal maps, Frenzy mesh hidden;
+                        # 0.1.0: first test build: models, tuning, carves, materials, Hunter's Notes entry, one test quest
+requires_core = "4.0.1"    # oldest core module (exefs) that runs this version (b0gate lists em004_01_b0port: a core
+                           # built with this package; Notes entry past 127)
+requires = []
+code = "em004_01"          # C prefix of its module code (hooks gated on GU variant 1)
+gu_class = "uEm004_00"     # GU's Basarios / Gravios class runs it as variant 1 (as Black Gravios)
+
+[size]                     # quest-result size record (module/main.c size_data): 4U table 0xf32008 + 16 x em {f32 base
+                           # cm, mini, silver, gold}; filled from em039 below (checked by plan.md)
+ruby_basarios = [1426.5, 0.9, 1.17, 1.23]   # C: 4U em039 (Basarios em038: 1426.5, 0.9, 1.15, 1.23)

@@ -369,6 +369,22 @@ def battlequarters_plus(d):
     return bytes(b)
 
 
+def gu_wrap(text, width=36, lines=7):
+    """a quest summary written for GU (no 4U text) broken into GU's lines: GU's own summaries are hard-wrapped with
+    \\r\\n, at most 7 lines (1282 of 1949 English ones have 7) of up to 36..46 characters (a proportional font; C, scan
+    of every v1.4 RomFS quest, 2026-12-01). An unbroken one runs off the card in one line."""
+    out, line = [], ''
+    for w in text.split():
+        if line and len(line) + 1 + len(w) > width:
+            out.append(line)
+            line = w
+        else:
+            line = line + ' ' + w if line else w
+    out.append(line)
+    assert len(out) <= lines, ('summary too long for GU\'s card', len(out), text)
+    return '\r\n'.join(out)
+
+
 def quest_gmds(tpl, tpl_id, sid, t4):
     """questData_<sid>_<lang> GMDs from the 4U text (text4u), the template's unk word; checks first that the GMD writer
     reproduces the template's files byte for byte"""

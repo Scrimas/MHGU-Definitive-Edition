@@ -6,7 +6,7 @@ title = "MHGU Definitive Edition core"
 version = "4.0.1"          # 4.0.1 (local): a split slot's header copy of unworn added armor is GU's own empty form (the
                            #        kind word, ID 0), not zeros, which made GU hang loading that hunter (modsave.c
                            #        empty_copy); the slot select shows the hunter's worn added gear again, in memory only
-                           #        (savefile.c, modsave.c ms_view / ms_unview);
+                           #        (savefile.c, modsave.c ms_view / ms_unview); Ruby Basarios' b0gate entry;
                            # 4.0.0: the release of 3.2.0 .. 3.4.0 (none of them shipped alone): one zip of the whole
                            #        mod, on the main repository;
                            # 3.4.0: Pink Rathian (uEm001_00 variant 1 of em 1): her shell preload

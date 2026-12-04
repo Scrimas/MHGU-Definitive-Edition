@@ -202,9 +202,13 @@ HOOKS = [
                                    # log (monsters/black_gravios/module/em005_01_diag.c)
     ('b0gate', 0x70050),           # uFestaEnemy slot 75 PSL post, after its request setup: the ports' 4U effect
                                    # records only under their 4U condition bit (module/b0gate.c: Black Gravios, Tidal
-                                   # Najarala, Shrouded Nerscylla, the Desert Seltas Queen)
+                                   # Najarala, Shrouded Nerscylla, the Desert Seltas Queen, Ruby Basarios)
     ('em005_01_objlog', 0x3A7ED8), # quest tally 0x3a75c8 after its objective loop: Black Gravios' objectives (log;
                                    # em005_01_diag.c)
+    ('em004_01_shot', 0xD28BC8),   # uEm004_00 7/6 / 7/81 handler d28aa8, step 1 every frame the motion has not ended: Ruby Basarios'
+                                   # two rock shots at frame 50 (monsters/ruby_basarios/module/em004_01_shell.c)
+    ('em004_01_rock', 0xD2D500),   # uEm004_00 7/28 family d2d3a0, step 1 before its rock count + 1: Ruby Basarios' thrown
+                                   # rocks (kind 14 / marked 16, em004_01_moves.c em004_01_rock_c)
     ('em005_01_eat_pre', 0xD27D58),   # uEm004_00 1/18 (d27c8c) around its 0x9cf7c(this, 1) call: Black Gravios'
     ('em005_01_eat_post', 0xD27D64),  # 4U eating cost (em005_01_fx.c)
     ('em007_01_act', 0xD35E58),    # uEm007_00 slot 125 action dispatcher: Monoblos (variant 1) action / motion log

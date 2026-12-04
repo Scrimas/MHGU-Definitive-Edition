@@ -52,6 +52,9 @@ TEMPLATES = {
     # GU em058_00 mat 5 'XfBAN__E0__m52_face_d': BSSolid, FTransparencyAlpha, FAlbedoMap, IASkinTB2wt, no 5th
     # state; features and descriptors otherwise identical to 'solid' (em030 mat 0). w7 0x8d900000.
     'solid_at': ('/nativeNX/arc/enemy/em058_00.arc', 'enemy\\em058\\em058_00\\mod\\em058_00', 5),  # tAlbedo, tSpecular
+    # alpha-tested normal-mapped body: GU Basarios' own wing / grass material (em004_00 mat 2 = 42556506: BSSolid, alpha test w7
+    # 0x8d958000 ref 128, IASkinTBNLA2wt; Ruby Basarios' map 02 cutout, monsters/ruby_basarios/notes/plan.md "0.5.1 / 0.5.2")
+    'solid_nm_at': ('/nativeNX/arc/enemy/em004_00.arc', 'enemy\\em004\\em004_00\\mod\\em004_00', 2),  # tNormal, tAlbedo, tSpecular
 }
 
 # MRL entry w7 (same layout in 4U and GU, checked on every GU enemy MRL): bits 8-15 = alpha-test reference (0..255),

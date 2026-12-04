@@ -8,9 +8,9 @@
 # PEL record ids are not listed: they are local to the monster's own PEL file.
 
 [pools]                                 # what is free in MHGU 1.4, and where that was checked
-registry_index = [137, 164]             # GU uses 0..136; the relocated registry tables grow by one per monster
+registry_index = [137, 165]             # GU uses 0..136; the relocated registry tables grow by one per monster
                                         # (160 until Red Khezu / Purple Gypceros, core 3.3.0; 164 with Pink Rathian /
-                                        # Azure Rathalos, core 3.4.0: no code limit below 256,
+                                        # Azure Rathalos, core 3.4.0; 165 with Ruby Basarios, 4.0.1: no code limit below 256,
                                         # module/build.py REG_COUNT counts the entries, its cmp_imm needs 8 bits)
 em_number = [89, 255]                   # GU large monsters are ems 1..88 (registry pairs 0x1597ea4); a new variant
                                         # of a GU em is fine too when that (variant << 8 | em) ID is free
@@ -37,7 +37,8 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           1065, 11391, 11392, 11393, 11381, 11382, 11383, 11384, 11385, 11386, 11387, 11388, 11389, 11390,
           525, 11315, 11394,
           842, 10549, 10550, 11256, 11259, 738, 10451, 11142, 843, 10552, 10553, 11260, 11395,
-          1069, 1070, 10796, 10797, 10798, 10799, 11396, 11397, 11398]
+          1069, 1070, 10796, 10797, 10798, 10799, 11396, 11397, 11398,
+          11131, 10551]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
                                         # 10NN = village ★10 (Stygian Zinogre, 2026-10-28); 10780 / 11430 / 10781 /
@@ -1438,6 +1439,46 @@ w14 = 2
 
 [monster.append.weapon_lines]           # create rows of a class with more than one line (tools/weapons4u.py; default 1)
 w00 = 2
+
+[[monster]]
+name = "ruby_basarios"                  # folder monsters/ruby_basarios (4U em039, run by 4U's uEm038 with Basarios,
+                                        # Gravios and Black Gravios: monsters/ruby_basarios/notes/plan.md). Rebased on
+                                        # core 4.0.0 (2026-12-03): every ID below after Azure Rathalos'
+title = "Ruby Basarios"
+em_id = 0x104                           # Basarios (em 4) variant 1: GU's own class uEm004_00 runs it (package.toml
+                                        # gu_class); GU ships em004_00 only
+registry_index = 165                    # after Azure Rathalos' 164 (the pool grows by one, see [pools])
+donor_index = 112                       # Basarios em004_00 (GU pair 0x4 -> 112)
+standin_id = 0x4                        # its quest names Basarios (loader-visible), swapped to 0x104 at spawn
+file_ids = [0x10e40, 0x10e7f]           # after Azure Rathalos' 0x10e00..0x10e3f
+save = "lease"                          # no free save slot: it borrows one per quest (module/save.c)
+name_entry = 272                        # appended to monsterName after Azure Rathalos' 271 (see Red Khezu)
+ui_icon = 216                           # after Azure Rathalos' 215
+icon_4u = 41                            # G: 4U's monster icons run Basarios 40, (Ruby 41), Gravios 42, Black Gravios 43
+                                        # (m01350 lists 40, m00505 42, m00902 43); no 4U quest names Ruby Basarios
+notes_entry = 140                       # past the save map: no save bit (module/notes.c); after Azure Rathalos' 139
+quests = [11131, 10551]                 # additions, no 4U counterpart (no base-ROM quest spawns em039): 11131 Hub G1 on GU
+                                        # q11328 with G1 stars and rows (his 7/81 roar is only picked at class 5); 10551 Hub
+                                        # HR5 on GU q10545 (0.5.8 had 10549, Red Khezu's now). Neither has a q%07d.arc in the
+                                        # v1.4 RomFS, C
+quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots
+items = [3101, 3104]                    # appended after Azure Rathalos': his 4U 558 559 1463 1464
+armor_models = [177, 178]               # 4U Basarios U / Basarios Z (both on model 177 / 178, unused in GU), Blademaster / Gunner
+
+[monster.weapon_models]                 # per weapon class (GU model numbers = 4U's, unused in GU, checked by
+w02 = 60                                # tools/gear_weapons_em004_01.py): Hammer Oregalore line
+w12 = 41                                # Hunting Horn Beating Gunrock line
+
+[monster.append]
+items = 4                               # his 4 materials
+armor_series = 4                        # Basarios U, Basarios Z (Blademaster + Gunner each)
+armor_create = 2
+armor_process = 17                      # the templates' level rows (tools/gear_em004_01.py checks)
+notes_text = 1                          # description only (4U emExp[39]; tools/notes_em004_01.py)
+
+[monster.append.weapons]                # BaseData / MsgData / LevelData rows per class: one line each
+w02 = 4                                 # (tools/gear_weapons_em004_01.py); no sharpness row of his own (the table is full)
+w12 = 4
 
 # ---- maps (maps/<name>): the IDs a map package owns, never a registry index ---------------------------------------
 # A map's Harvest Tours (maps/<map>/package.toml [[tour]]) ship in its package: a monster requiring the map brings them,

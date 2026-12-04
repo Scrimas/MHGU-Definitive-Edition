@@ -24,12 +24,17 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
 void em005_01_laser_tick(void *self);       /* the 7/57 laser's 4U effect (em005_01_laser.c) */
 void em005_01_laser_reset(void);
+void em004_01_tick(void *self);             /* Ruby Basarios' per-frame move driver (monsters/ruby_basarios/module/em004_01_moves.c) */
 
 int em005_01_act_c(uint32_t *regs)
 {
     static void *s_self;
     static uint32_t s_act, s_mot, s_lines, s_quest;
     void *self = (void *)regs[R0];
+    if (FIELD(uint16_t, self, EN_ID) == RUBY_BASARIOS_EM_ID) {     /* same class, same hook site: his own driver, GU's dispatch still runs */
+        em004_01_tick(self);
+        return 0;
+    }
     if (FIELD(uint16_t, self, EN_ID) != BLACK_GRAVIOS_EM_ID) return 0;
     if (port_quest_id() != s_quest) {                      /* each quest logs its first Black Gravios (test 1 logged
                                                               the first quest only) */

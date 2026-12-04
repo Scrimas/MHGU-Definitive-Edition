@@ -91,12 +91,14 @@ int em005_01_eat_pre_c(uint32_t *regs)
     static uint32_t s_lines;
     void *self = (void *)regs[R4];
     uint8_t *rec;
-    if (!is_black_gravios(self) || !(rec = FIELD(uint8_t *, self, EN_COSTREC))) return 0;
+    /* Ruby Basarios (0.5.4) too: 4U 0x800e54 sends em 39 to the same cost 20 (same class, same hook site) */
+    if ((!is_black_gravios(self) && FIELD(uint16_t, self, EN_ID) != RUBY_BASARIOS_EM_ID) || !(rec = FIELD(uint8_t *, self, EN_COSTREC)))
+        return 0;
     s_cost = &FIELD(float, rec, COST_OFF);
     s_cost_gu = *s_cost;
     *s_cost = COST_4U;
     if (++s_lines <= 8)
-        logf("bgport: eat 1/18 cost %d -> %d (4U 0x800e60)", (int)s_cost_gu, (int)COST_4U);
+        logf("%s: eat 1/18 cost %d -> %d (4U 0x800e60)", is_black_gravios(self) ? "bgport" : "rbport", (int)s_cost_gu, (int)COST_4U);
     return 0;
 }
 
