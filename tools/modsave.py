@@ -138,6 +138,16 @@ def starter_entry():
     return bytes(e)
 
 
+def empty_copy(k):
+    """the slot header's copy of an unworn piece as GU writes it: the kind word alone (armor part k, the talisman
+    0x8006), ID 0 (C: GU's own saves). All zeros (kind 0) there made GU hang when that character loaded (2026-12-01
+    test)"""
+    e = bytearray(ENTRY)
+    if 1 <= k <= 5: struct.pack_into('<H', e, 0, k)
+    elif k == 6: struct.pack_into('<H', e, 0, 0x8006)
+    return bytes(e)
+
+
 def bit_ranges():
     """(offset, first added bit, bits) of every bit array keyed by an ID GU's tables end before"""
     r = [(OBTAINED, GU_ITEM_FIRST_ADDED, OBTAINED_BITS)]
@@ -260,7 +270,7 @@ def records_of(slot, quests):
                 p = EQBOX + ENTRY * placeholder
                 v = starter_entry() if not any(s[p:p + ENTRY]) else entry_clean(bytes(s[p:p + ENTRY]))
             else:
-                v = bytes(ENTRY)
+                v = empty_copy(k)
         else:
             v = entry_clean(e)
         if v != e:
@@ -529,6 +539,35 @@ def merge(slot, f, quests):
     return st
 
 
+# --------------------------------------------------------------------------------------------- the slot-select preview
+
+def view(slot, f):
+    """the module's slot-select preview (module/modsave.c ms_view): the file's copies of the worn pieces put back into
+    a slot's header (a bytearray; the module does it in memory only) where the header still holds what the split left.
+    Returns (mask of the pieces shown, undo = {piece: (shown, split)})"""
+    _, rs = parse(f)
+    rs = [(k, fl, p) if k != K_ASIDE else (p[0], p[1], p[4:4 + struct.unpack_from('<H', p, 2)[0]]) for k, fl, p in rs]
+    mask, undo = 0, {}
+    for k, fl, p in rs:
+        if k != K_BYTES or len(p) < 6 + 2 * ENTRY: continue
+        o, n = struct.unpack_from('<IH', p, 0)
+        if n != ENTRY or not WORN_CACHE + 4 <= o < WORN_CACHE + 44 * 7 or (o - WORN_CACHE - 4) % 44: continue
+        j = (o - WORN_CACHE - 4) // 44
+        orig, van = p[6:6 + ENTRY], p[6 + ENTRY:6 + 2 * ENTRY]
+        if bytes(slot[o:o + ENTRY]) != van: continue
+        slot[o:o + ENTRY] = orig
+        undo[j] = (orig, van)
+        mask |= 1 << j
+    return mask, undo
+
+
+def unview(slot, undo):
+    """view undone: the split's copies back where the header still holds the shown ones"""
+    for j, (shown, van) in undo.items():
+        o = WORN_CACHE + 44 * j + 4
+        if bytes(slot[o:o + ENTRY]) == shown: slot[o:o + ENTRY] = van
+
+
 # ------------------------------------------------------------------------------------------------ check
 
 def check(slot, quests):
@@ -644,6 +683,18 @@ def test(path=None):
         else:
             print('ok %s: %d bytes, %d records, %d placed' % (name, len(f), len(parse(f)[1]), st['placed']))
         if pack(unpack(f)) != f: print('FAIL %s: pack(unpack) differs' % name); bad += 1
+        c = bytearray(s); split(c, quests, 0x1234, 1)                       # the cleaned slot again (merge undid it)
+        for j in range(1, 7):                                               # an added piece's copy: GU's empty form
+            o = WORN_CACHE + 44 * j + 4
+            if entry_added(orig[o:o + ENTRY]) and bytes(c[o:o + ENTRY]) != empty_copy(j):
+                print('FAIL %s: header copy %d is %s' % (name, j, bytes(c[o:o + 4]).hex())); bad += 1
+        v = bytearray(c); mask, undo = view(v, f)
+        for j in range(7):
+            o = WORN_CACHE + 44 * j + 4
+            if bytes(v[o:o + ENTRY]) != (orig[o:o + ENTRY] if mask >> j & 1 else bytes(c[o:o + ENTRY])):
+                print('FAIL %s: view of header copy %d' % (name, j)); bad += 1
+        unview(v, undo)
+        if v != c: print('FAIL %s: unview did not give the cleaned slot' % name); bad += 1
     if path:
         data = open(path, 'rb').read()
         for k, base in slots(data):
@@ -657,6 +708,8 @@ def test(path=None):
     struct.pack_into('<HHH', syn, EQBOX + ENTRY * 2, 2 | (3 << 10), 20, 1290)        # vanilla mail, an added look
     struct.pack_into('<HH', syn, EQBOX + ENTRY * 3, 1, 1300)                         # an added helm
     struct.pack_into('<7H', syn, WORN, 0, 3, 2, NONE, NONE, NONE, NONE)
+    syn[WORN_CACHE + 4:WORN_CACHE + 4 + ENTRY] = syn[EQBOX:EQBOX + ENTRY]          # the header's copies: hammer
+    syn[WORN_CACHE + 48:WORN_CACHE + 48 + ENTRY] = syn[EQBOX + 3 * ENTRY:EQBOX + 4 * ENTRY]   # and the added helm
     for o in WEAPON_CLASS: syn[o] = 2
     struct.pack_into('<7H', syn, MYSETS + MYSET * 4 + 0x30, 0, 3, NONE, NONE, NONE, NONE, NONE)
     setbits(syn, OBTAINED, 2980, 1, 1)

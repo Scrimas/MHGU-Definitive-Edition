@@ -7,7 +7,7 @@ FNV-1a check word, the record). Also refuses ARMv8 CRC instructions in save.c's 
 
   python3 tools/test_save.py
 """
-import os, struct, subprocess, sys, tempfile
+import os, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -23,6 +23,7 @@ STORE_OFF = 0x3900
 
 
 def run(*a):
+    a = (shutil.which(a[0]) or a[0],) + a[1:]    # Windows: CreateProcess adds no .exe to 'ld.lld' (as module/build.py run)
     r = subprocess.run(a, capture_output=True, text=True)
     if r.returncode or r.stderr.strip():
         sys.exit('FAILED: %s\n%s%s' % (' '.join(a), r.stdout, r.stderr))

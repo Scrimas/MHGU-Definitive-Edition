@@ -40,6 +40,10 @@ int ms_merge(uint8_t *slot, const uint8_t *file, uint32_t len, const struct ms_q
 
 /* the slot back as it was before the merge */
 void ms_restore(uint8_t *slot, const uint8_t *journal, uint32_t jlen);
+/* the slot-select preview: the file's worn-piece copies shown in the slot header (memory only), and undone */
+#define MS_VIEW_UNDO (7u * 2u * 36u)
+uint32_t ms_view(uint8_t *slot, const uint8_t *file, uint32_t len, uint8_t *undo);
+void ms_unview(uint8_t *slot, const uint8_t *undo, uint32_t mask);
 
 /* the link record of a slot: 1 = found (link, generation, state) */
 int ms_link(const uint8_t *slot, uint32_t *link, uint32_t *gen, uint32_t *state);

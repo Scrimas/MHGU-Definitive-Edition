@@ -59,7 +59,20 @@ static uint32_t s_aside_n[SLOTS], s_link[SLOTS], s_gen[SLOTS], s_body[SLOTS];   
 static volatile uint32_t s_marked_image;   /* the image whose slots s_marked holds */
 static volatile uint8_t s_marked[SLOTS];
 static uint8_t *s_merged;                  /* the slot a parse merged into (put back at 0x3e0e64) */
-static uint32_t s_merged_k, s_jlen;
+static uint32_t s_merged_k __attribute__((unused));   /* written, never read: clang 23 -Wunused-but-set-global */
+static uint32_t s_jlen;
+/* the slot-select preview (ms_view): per slot the shown pieces (mask) and their undo, on the image s_view_image */
+static uint8_t s_view_undo[SLOTS][MS_VIEW_UNDO];
+static uint32_t s_view_mask[SLOTS], s_view_image;
+static uint8_t *slot_ptr(uint32_t base, int k);
+
+static void view_off(uint32_t base, int k)
+{
+    if (base != s_view_image || !s_view_mask[k]) return;
+    uint8_t *slot = slot_ptr(base, k);
+    if (slot) ms_unview(slot, s_view_undo[k], s_view_mask[k]);
+    s_view_mask[k] = 0;
+}
 
 static void path_of(char *p, uint32_t k)   /* GU's own form: savedata:\system */
 {
@@ -210,6 +223,9 @@ int save_write_c(uint32_t *regs)
         return 0;
     uint32_t base = FIELD(uint32_t, mgr, 0x44);
     const char *name = (const char *)(uintptr_t)(mgr + 0xe98);
+    for (int k = 0; k < SLOTS; k++)    /* the file gets the split's copies, never the shown ones; a slot GU packed this
+                                        * commit holds the live hunter's copies: the split below handles those */
+        if (base == s_marked_image && s_marked[k]) s_view_mask[k] = 0; else view_off(base, k);
     if (!base || base != s_marked_image) return 0;
     int written = 0;
     for (uint32_t k = 0; k < SLOTS; k++) {
@@ -285,6 +301,8 @@ int save_read_c(uint32_t *regs)
     }
     const char *name = (const char *)(uintptr_t)(mgr + 0xe98);
     if (FIELD(uint32_t, mgr, 0x24) || !(name_is(name, "system") || name_is(name, "system_backup"))) return 0;
+    for (int k = 0; k < SLOTS; k++) s_view_mask[k] = 0;      /* a fresh image: nothing shown in it yet */
+    s_view_image = base;
     for (uint32_t k = 0; k < SLOTS; k++) {
         char path[40];
         fs_file h;
@@ -322,6 +340,11 @@ int save_read_c(uint32_t *regs)
         if (gen > s_gen[k]) s_gen[k] = gen;
         logf("mhgu-de: save: %s read after %s: %u bytes, link %x, generation %u, slot hash %x", path, name, used, link,
              gen, hash);
+        uint8_t *slot = base && FIELD(uint8_t, base, 4 + k) ? slot_ptr(base, (int)k) : 0;
+        if (slot) s_view_mask[k] = ms_view(slot, s_cache[k], used, s_view_undo[k]);
+        if (s_view_mask[k])
+            logf("mhgu-de: save: slot %u: worn pieces shown on the slot select (mask %x, memory only)", k + 1,
+                 s_view_mask[k]);
     }
     return 0;
 }
@@ -335,6 +358,8 @@ int save_parse_c(uint32_t *regs)
     int k = st ? slot_of(base, FIELD(uint32_t, st, 8)) : -1;
     s_merged = 0;
     if (k < 0) return 0;
+    view_off(base, k);                              /* the slot as the split left it: the merge's exact check */
+    s_view_mask[k] = 0;                             /* a parse from another image: nothing of ours left to undo */
     uint8_t *slot = slot_ptr(base, k);
     uint32_t link = 0, gen = 0, state = 0, used, flink, fgen, hash;
     int linked = ms_link(slot, &link, &gen, &state);

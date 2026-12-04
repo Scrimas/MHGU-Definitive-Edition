@@ -7,7 +7,8 @@ spec); also the 4U text / item helpers the weapon tool (tools/weapons4u.py) uses
 
 spec = dict(name=allocations.toml name, materials=[items4u.Materials], template=(GU Blademaster, Gunner series),
 model=(Blademaster, Gunner model), parts=[4U Blademaster ID of head, body, arms, waist, legs] (Gunner = ID + 1),
-defense={4U defense: GU defense}, tree=f(4U tree ID, 4U tree name) -> GU tree (None: dropped),
+defense={4U defense: GU defense}, tree=f(4U tree ID, 4U tree name) -> GU tree (None: dropped) or a pair of them
+(Blademaster, Gunner),
 recipes=[[(item name, count)] x 4] per part, scrap=GU item given back (None: the template's), level_swap={template
 level-row material: ours}, template_word=a word no level-row material may keep (the template monster's name),
 res_majority=True when one 4U part's resists differ: the series takes the other four parts' (GU's series holds one set;
@@ -149,7 +150,8 @@ def armors(name, materials, specs, R=None, exe=None):
         struct.pack_into('5b', r, 23, *res)
         r[28:103] = bytes(75)
         for part, x in enumerate(p):
-            kept = [(spec['tree'](tree4, st4[tree4]), pts) for tree4, pts in x['skills']]
+            tf = spec['tree'][g] if isinstance(spec['tree'], (list, tuple)) else spec['tree']   # per class: (Blademaster, Gunner)
+            kept = [(tf(tree4, st4[tree4]), pts) for tree4, pts in x['skills']]
             for j, (tree, pts) in enumerate([s for s in kept if s[0] is not None]):
                 struct.pack_into('<Hb', r, 28 + 15 * part + 3 * j, tree, pts)
         r[103] = p[0]['rare'] - 1

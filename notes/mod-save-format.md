@@ -31,7 +31,7 @@ behind, and they are added too):
 | 0x62EE | equipment box, 2000 x 36 B | gear (an added piece) / bytes (a vanilla piece with added jewels or look) | zeroed / the piece without them (jewels kept packed, own look) |
 | 0x23B39 | worn gear, 7 box indexes | bytes | an added armor piece: none (0xFFFF); an added weapon: a vanilla weapon of the box, same class first, else a starter weapon (class 1, ID 1) in the first entry that was empty |
 | 0x240, 0x23B47 | the current weapon class (slot header, player record) | bytes | the replacement weapon's class |
-| 0x10C + 44 k + 4 | the slot header's copies of the worn pieces (the slot select, per MHGU_Editor) | bytes | the replacement's entry, zero, or the piece without its added jewels |
+| 0x10C + 44 k + 4 | the slot header's copies of the worn pieces (the slot select, per MHGU_Editor) | bytes | the replacement weapon's entry; an added armor piece or talisman: GU's own empty copy, the kind word alone (part k, the talisman 0x8006) with ID 0 (C: GU's saves; all zeros made GU hang when the character loaded, 2026-12-01); a vanilla piece without its added jewels |
 | 0x208C8 | My Sets, 40 x 0x88: box indexes at +0x30, jewel copies at +0x3E | bytes | an added piece's index none, its jewel copies zero; added jewels out |
 | 0xC7211 | the own Guild Card's equipment snapshot, 7 x 44 B (shown to other players) | bytes | an added piece zeroed; added jewels and looks out |
 | 0xC7AD5 | the card's quest history, 10 x 160 B (+0x06 quest ID) | bytes | a record of one of the mod's quests zeroed (GU is expected to show an all-zero record as empty; not verified) |
@@ -127,6 +127,11 @@ merges the same way: what is already there counts once.
   it).
 - GU parses a slot (0x3e0db8): the file is merged into the slot's bytes first, and put back as read afterwards (a
   journal of the overwritten bytes), so a later write of that buffer is still clean.
+- The slot select (core 4.0.1): after GU's read of `system` / `system_backup`, each slot's file puts its copies of the
+  worn pieces back into the slot header in memory (ms_view, `tools/modsave.py view`) where the header still holds
+  what the split left, so the slot select shows the hunter as they last played. GU's parse of that slot (before the
+  merge, so the exact check holds) and every write of the image put the split's copies back first (ms_unview); a
+  slot GU packed in that commit is left to the split. The file on disk never holds the shown copies.
 - A slot whose file could not be read, checked (a damaged file, or one of a newer format) or merged this session
   never gets its file overwritten: every save until the game closes leaves slot and file as they are.
 - The first split of a character from before 3.0.0 (no link, no file) first copies GU's `system` as it is on disk to

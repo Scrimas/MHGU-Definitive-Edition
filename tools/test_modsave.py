@@ -6,6 +6,7 @@ code under unicorn on a synthetic slot and on every slot of the GU `system` file
 - C's file equals Python's, byte for byte, and so does the cleaned slot;
 - merging C's file back gives the slot as it was (byte for byte, the link record aside), exactly;
 - ms_restore puts the slot back as the merge found it;
+- ms_view shows the file's worn-piece copies in the cleaned slot's header as Python's view does, ms_unview undoes it;
 - a file cut short, a wrong check word and a full journal are refused, the slot untouched;
 - the installer's Rust code (mhgu-de-cli modsave, built with cargo when it is there) writes the same file and cleaned
   slot, merges it back exactly, and makes the same careful merge.
@@ -182,6 +183,16 @@ def main(paths):
                                                                                         kept, aside))
         call(uc, syms['ms_restore'], SLOT, JRN, jlen)
         if bytes(uc.mem_read(SLOT, M.SLOT_SIZE)) != cs: bad.append('%s: ms_restore did not give the clean slot' % name)
+        # the slot-select preview: ms_view / ms_unview against Python's view / unview
+        pv = bytearray(cs)
+        pmask, pundo = M.view(pv, cf)
+        uc.mem_write(SLOT, cs)
+        uc.mem_write(FILE, cf)
+        cmask = call(uc, syms['ms_view'], SLOT, FILE, len(cf), OUT + 0x200)
+        if cmask != pmask or bytes(uc.mem_read(SLOT, M.SLOT_SIZE)) != bytes(pv):
+            bad.append("%s: ms_view (mask %x) and Python's view (mask %x) differ" % (name, cmask, pmask))
+        call(uc, syms['ms_unview'], SLOT, OUT + 0x200, cmask)
+        if bytes(uc.mem_read(SLOT, M.SLOT_SIZE)) != cs: bad.append('%s: ms_unview did not give the clean slot' % name)
         # refusals: cut short, a wrong check word, a journal too small
         for what, f, jcap in (('cut short', cf[:-3], JCAP), ('check word', cf[:12] + b'\0\0\0\0' + cf[16:], JCAP),
                               ('small journal', cf, 64 if placed > 2 else 0)):
@@ -233,7 +244,8 @@ def main(paths):
 
 
 def synthetic(quests):
-    """one of each kind (tools/modsave.py test's slot, plus the worn weapon case with no vanilla weapon left)"""
+    """one of each kind (tools/modsave.py test's slot, plus the worn weapon case with no vanilla weapon left); the header
+    copies of the worn added hammer and helm (the helm's: GU's empty form after the split, empty_copy)"""
     s = bytearray(M.SLOT_SIZE)
     M.setbits(s, M.BOX, 19 * 5, 12, 2980); M.setbits(s, M.BOX, 19 * 5 + 12, 7, 7)
     M.setbits(s, M.BOX, 19 * 6, 12, 100); M.setbits(s, M.BOX, 19 * 6 + 12, 7, 3)
@@ -247,6 +259,7 @@ def synthetic(quests):
     struct.pack_into('<7H', s, M.WORN, 0, 3, 2, M.NONE, M.NONE, M.NONE, M.NONE)
     for o in M.WEAPON_CLASS: s[o] = 2
     s[M.WORN_CACHE + 4:M.WORN_CACHE + 4 + M.ENTRY] = s[M.EQBOX:M.EQBOX + M.ENTRY]
+    s[M.WORN_CACHE + 48:M.WORN_CACHE + 48 + M.ENTRY] = s[M.EQBOX + 3 * M.ENTRY:M.EQBOX + 4 * M.ENTRY]   # the helm's copy
     struct.pack_into('<HH', s, M.CARD_GEAR + 44, 1, 1301)
     struct.pack_into('<7H', s, M.MYSETS + M.MYSET * 4 + 0x30, 0, 3, M.NONE, M.NONE, M.NONE, M.NONE, M.NONE)
     struct.pack_into('<H', s, M.REGISTER[1][0] + 2, 2999)
