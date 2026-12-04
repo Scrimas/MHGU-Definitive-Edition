@@ -1,4 +1,4 @@
-"""build_em004_01_quest.py : Ruby Basarios' quests for MHGU (QUESTS: 11131 Hub G1, 10551 Hub HR5), appended to GU's
+"""build_em004_01_quest.py : Ruby Basarios' quests for MHGU (QUESTS: 11369 Hub G3, 10551 Hub HR5), appended to GU's
 quest list by the core (module/quest.c quest_group_append; allocations.toml quests + quest_append).
 
   build_em004_01_quest.py [--out DIR] [--test-hp N]
@@ -8,8 +8,8 @@ plan.md Phase 0), so there is no 4U quest to port: his 4U quests, if any, are ev
 (dump/extdata_4u). Both quests are ADDITIONS on GU single-Basarios hunts (G: q11328, stage 24; HR: q10545, stage 8)
 with the boss swapped to Ruby Basarios:
   boss record   Basarios 0x4 = the stand-in the loader sees (allocations.toml standin_id), swapped to 0x104 at spawn by
-                module/main.c; the objective names the real ID 0x104 (as Black Gravios' quests); GU's rows (G1's for
-                11131, STARS_G1 / ROWS_G1; G: 4U's own rows for him are unknown)
+                module/main.c; the objective names the real ID 0x104 (as Black Gravios' quests); the templates'
+                stars and rows (G: 4U's own rows for him are unknown)
   board icon    Ruby Basarios' cell (module/icons.c)
   text          QUESTS: title, objective, summary (quest4u.gu_wrap) and client in English in every language (no 4U
                 text exists); failure, small monsters and the HR subquest the template's own, per language
@@ -35,14 +35,7 @@ ALLOC = alloc.monster('ruby_basarios')
 EM_ID, BOSS_ID = ALLOC['em_id'], ALLOC['standin_id']     # 0x104; Basarios 0x4, swapped at spawn
 ICON = alloc.board_byte(ALLOC['ui_icon'])
 TPL = 10545                                              # GU Hub HR5 single Basarios hunt, stage 8
-TPL_G = 11328                                            # GU G-rank (class 5) single Basarios hunt, stage 24 (--g-rank: tests his 7/81 roar)
-# --g-rank puts it on the Hub G1 board (0.4.3, so a save that has just reached G rank can take it): GU has no G1 Basarios quest,
-# so q11328 (G3, 13 stars) is the template with GU's G1 values written in. C, scan of q11101..q11130 (v1.4 RomFS): every G1 hub
-# quest has stars 11 and class 5 (so 7/81 is still picked); the boss record's HP / attack / defense rows (+5..+7) of the 19
-# single-boss G1 hunts are 60 / 81 / 84 in 7 of them (the majority; q11328's are 102 / 108 / 96). The ID (allocations.toml,
-# 111NN = Hub G1) decides the hub; byte +8 of the record and the rewards stay the template's (G).
-STARS_G1 = 11
-ROWS_G1 = (60, 81, 84)
+TPL_G = 11328                                            # GU's G3 single Basarios hunt (class 5: his 7/81 roar), stage 24
 # 0.5.4 (the user, 2026-11-30: "why is it hyper", "give it the same drops it had in mh4u"). q11328 is a HYPER quest: boss record +3
 # (aura) = 1 (C, as Black Gravios' issue #53 / Stygian's q10724): he spawned Hyper, and its reward rows are GU Hyper Basarios'
 # (Hyper Cortex / sacs / extracts, Hyper Hunter tickets, Horns Coins). Now aura 0, and the rows are CONSTRUCTED from his 4U G tables
@@ -79,13 +72,14 @@ def own_rows(rank4u):
 # quest spawns em039: his 4U quests are guild / event ones outside the dump), so both are ADDITIONS on GU single-Basarios templates:
 #   High Rank 10551 (Hub HR5, allocations.toml; 10549 until 0.5.9, Red Khezu's upstream): GU q10545 (Hub HR5, stage 8, regular Basarios, aura 0), his 4U High rows; his HR gear
 #     (Basarios U, the Oregalore / Beating Gunrock lines) needs these materials.
-#   G rank 11131 (Hub G1, as since 0.4.3): GU q11328 (G3, Hyper: aura cleared) with GU's G1 stars / rows, his 4U G rows.
+#   G rank 11369 (Hub G3, 0.6.3): GU q11328 (G3, Hyper: aura cleared) with its own G3 stars / rows, his 4U G rows. 11131 (Hub G1
+#     with GU's G1 stars / rows, 0.4.3..0.6.2) only let a save that had just reached G rank test him.
 # text: [title, objective, failure, summary, other monsters, client, subquest]. None = the template's own string in each
 # language (2026-12-01, the user's G card: "Main Monsters -" and the summary in one squeezed line): GU's failure wording,
 # the template stage's small monsters (the card lists them under "Main Monsters"), its subquest; the summary goes
 # through quest4u.gu_wrap.
 QUESTS = [
-    dict(qid=11131, tpl=TPL_G, g=True, rank4u=3, set_name='b_m08em004_60',
+    dict(qid=11369, tpl=TPL_G, g=True, rank4u=3, set_name='b_m08em004_60',
          text=['The Crimson Rock Wyvern', 'Hunt a Ruby Basarios', None,
                'A Basarios with a hide of ruby crystal has settled in. It flings rocks that burst into crystal shards, and '
                'the shards it leaves behind can be mined. Show it what a G Rank hunter can do!',
@@ -110,10 +104,8 @@ def build(R, out, q, test_hp=None):
     sub = struct.unpack_from('<BHH', qd, 0x29)
     if sub[0] == 8 and sub[1] == BOSS_ID:                   # a wound / sever subquest on the boss: its real ID too
         struct.pack_into('<BHH', qd, 0x29, 8, EM_ID, sub[2])
-    if q['g']:                                               # Hub G1 (see STARS_G1)
+    if q['g']:                                               # Hub G3: q11328's own stars (13) and rows
         assert qd[0x12] == 13 and qd[0x13] == 5 and tuple(qd[0x64 + 5:0x64 + 8]) == (102, 108, 96), 'G template'
-        qd[0x12] = STARS_G1
-        qd[0x64 + 5:0x64 + 8] = bytes(ROWS_G1)
         assert qd[AURA_AT] == 1, 'G template no longer Hyper: check the reward rows below'
     else:
         assert qd[AURA_AT] == 0 and qd[0x13] == 3, 'HR template'
@@ -162,7 +154,6 @@ def build(R, out, q, test_hp=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', default=os.path.join(MON, 'romfs'))
-    ap.add_argument('--g-rank', action='store_true', help='(kept for build.py: both quests are always built)')
     ap.add_argument('--test-hp', type=int, help="boss HP row of em_nando_tbl instead of the template's (0 = x0.1 HP, "
                                                 'for short tests)')
     a = ap.parse_args()

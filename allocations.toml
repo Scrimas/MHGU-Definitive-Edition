@@ -38,7 +38,7 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           525, 11315, 11394,
           842, 10549, 10550, 11256, 11259, 738, 10451, 11142, 843, 10552, 10553, 11260, 11395,
           1069, 1070, 10796, 10797, 10798, 10799, 11396, 11397, 11398,
-          11131, 10551]
+          11369, 10551]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
                                         # 10NN = village ★10 (Stygian Zinogre, 2026-10-28); 10780 / 11430 / 10781 /
@@ -1457,8 +1457,9 @@ ui_icon = 216                           # after Azure Rathalos' 215
 icon_4u = 41                            # G: 4U's monster icons run Basarios 40, (Ruby 41), Gravios 42, Black Gravios 43
                                         # (m01350 lists 40, m00505 42, m00902 43); no 4U quest names Ruby Basarios
 notes_entry = 140                       # past the save map: no save bit (module/notes.c); after Azure Rathalos' 139
-quests = [11131, 10551]                 # additions, no 4U counterpart (no base-ROM quest spawns em039): 11131 Hub G1 on GU
-                                        # q11328 with G1 stars and rows (his 7/81 roar is only picked at class 5); 10551 Hub
+quests = [11369, 10551]                 # additions, no 4U counterpart (no base-ROM quest spawns em039): 11369 Hub G3 on GU
+                                        # q11328, GU's G3 Basarios hunt, with its own stars and rows (11131 Hub G1 until
+                                        # 0.6.3, a test placement); 10551 Hub
                                         # HR5 on GU q10545 (0.5.8 had 10549, Red Khezu's now). Neither has a q%07d.arc in the
                                         # v1.4 RomFS, C
 quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots

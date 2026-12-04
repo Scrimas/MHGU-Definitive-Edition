@@ -59,8 +59,8 @@ STEPS = [
     ('weapons', 'weapon model + sound arcs', weapons),
     ('gearw', 'weapon table records (2 lines, 8)', lambda: [py(os.path.join(T, 'gear_weapons_em004_01.py'))]),
     ('notes', "Hunter's Notes entry 140", lambda: [py(os.path.join(T, 'notes_em004_01.py'), flags=('-B',))]),
-    ('quest', 'quests 11131 (Hub G1, on GU q11328) and 10551 (Hub HR5, on GU q10545)',
-     lambda: [py(os.path.join(T, 'build_em004_01_quest.py'), '--g-rank')]),
+    ('quest', 'quests 11369 (Hub G3, on GU q11328) and 10551 (Hub HR5, on GU q10545)',
+     lambda: [py(os.path.join(T, 'build_em004_01_quest.py'))]),
     ('gather', 'GPTS: the crystal mining point lists (4U em 39 list 1)', lambda: [py(os.path.join(T, 'gather_em004_01.py'))]),
     ('pack', 'gen/*.sec -> gen/ruby_basarios.bin', lambda: [py('tools/portdata.py', 'pack', 'ruby_basarios')]),
 ]
