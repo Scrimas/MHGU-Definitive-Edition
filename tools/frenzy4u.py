@@ -5,7 +5,7 @@
 Inputs (tools/setup.py makes them): dump/exefs_v11/mem.bin (4U v1.1, loaded at 0x100000) and dump/romfs/data/
 em_data.arc (4U etd per monster). Nothing extracted is kept in git: the header lives in module/out/ (gitignored).
 Marks: C = read in 4U code or data, S = strong (notes/frenzy-apex.md).
-- Frenzy block: etd header word 32, 40 bytes {u32 flags; f32 +4; s32 +8 tired s; f32 +0xc stamina x; s32 +0x10
+- Frenzy block: etd header word 32, 40 bytes {u32 flags; f32 +4; s32 +8 tired s; f32 +0xc rage gain x; s32 +0x10
   hitzone add; f32 +0x14 rate x; ptr +0x18 speed table (attacks, S); f32 +0x1c its cap; ptr +0x20 speed table (other
   actions, S); f32 +0x24 its cap} (S for the location: read by 4U 0x91b9d8; C for the fields' users). Speed tables:
   s16 pairs (weight, speed %) up to -1 (4U 0x93868c, C). The pointers are etd file offsets.

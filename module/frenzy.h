@@ -16,7 +16,7 @@ struct frenzy_species {
     uint8_t em4u;
     uint16_t flags;                 /* block +0: the effect flags (FRZ_*) */
     int8_t tired_s, hitzone;        /* +8, +0x10 */
-    float stamina, rate;            /* +0xc, +0x14 */
+    float rage_gain, rate;          /* +0xc, +0x14 */
     float cap_atk, cap_other;       /* +0x1c, +0x24 */
     int16_t thr, thr_g;             /* 4U 0xffecb8 / 0xffedae */
     uint8_t n_atk, n_other;
@@ -38,7 +38,7 @@ struct frenzy_timer { uint16_t step_s, chance, after_s, max_s, hp_pct; };
 #define FRZ_SPEED     0x8     /* motion speed x the picked factor, capped */
 #define FRZ_SPEEDPICK 0x10    /* a factor picked per action start */
 #define FRZ_TIRED     0x20    /* tired shorter (not ported: no GU site, frenzy.c) */
-#define FRZ_STAMINA   0x40    /* stamina use x */
+#define FRZ_RAGE_GAIN 0x40    /* the rage gauge's gain x +0xc (4U 0x933b30) */
 #define FRZ_POWER     0x80    /* attack power class + 1 */
 #define FRZ_HITZONE   0x100   /* hitzone values + (not ported: no GU site, frenzy.c) */
 

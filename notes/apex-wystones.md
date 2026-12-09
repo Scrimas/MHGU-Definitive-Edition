@@ -55,7 +55,7 @@ offsets. W = the 4U enemy work `[enemy + 0xe28]`; rec = the GU enemy record.
   through 0x390f9c (its timer W+0xc78). Argument 3 (the later frenzy) posts 1026 and the sting 0x2fd110 instead. The
   other 7 classes: the apx column of frenzy-apex.md (Rajang 1/95, Gravios 1/43, Deviljho ?/55, Zinogre 1/41 1/43,
   Seregios 1/36, Najarala ?/25, Diablos ?/25; inferred that each is the roar helper with argument 5).
-- **While Apex**: the frenzy effects (block flags), rage 3600 f, Lv2 material state, **hardness** (hits on flag-4
+- **While Apex**: the frenzy effects (block flags), area stay 3600 f, Lv2 material state, **hardness** (hits on flag-4
   hitzone records bounce: 0xbe9c64 / 0x68ea10, unless a type 4 / 5 Wystone is active, 0xb485f8).
 - **Weakening** (cyclic): the per-hit value (the overcome value, A4) into W+0x7aea; threshold 0x94c878: rank class
   (0x69ae70) 2 -> 115 flat; else table 0xffeea4[em], or 0xfff27c[em] when the quest predicate 0x6b3970 holds (and

@@ -44,10 +44,13 @@
  *    start, and the one on a branch of its bookkeeping 0x755b4 at 0x75c94, which Tigrex's actions never took: Test 3
  *    had no speed log at the old site 0x75c98): FRZ_SPEED / FRZ_SPEEDPICK.
  *  - frenzy_op80 0xc9b58 (EMC op 0x80, the frenzy test GU always answers false): true while frenzied.
- *  - frenzy_rage 0xc992c (= 4U 0x93ef30, W pair; the rage timer this+0x7400 = 720 f when 0xc09ec, else 2700 f, C):
- *    3600 f while frenzied (4U's order: 720 first).
- *  - frenzy_stamina 0xbcc04 (= 4U 0x933b30, S pair): the stamina use x block +0xc (4U scales after its HP table; here
- *    before it: rounding only).
+ *  - frenzy_area_stay 0xc992c (= 4U 0x93ef30, W pair, the same three values; C): the area-stay timer this+0x7400 (4U
+ *    W+0x1fc) = 720 f when 0xc09ec, else 2700 f; 4U 3600 f while frenzied or Apex (4U's order: 720 first). The timer
+ *    is not rage (S): when it runs out 0xb75f4 starts the area-move choice, and the area entries 0xb5ee0 / 0xb609c
+ *    reset it with this+0x73fc.
+ *  - frenzy_rage_gain 0xbcc04 (= 4U 0x933b30, C: both add to the rage gauge from the +0x28 table, GU rec+0x510, 4U
+ *    W+0x528): the gain x block +0xc while frenzied or Apex (flag 0x40; 4U scales after its HP table; here before it:
+ *    rounding only).
  *  - frenzy_look 0xae41c (0xae3e8, the parts frame, after its two steps: 0xae42c, whose two slot-132 calls apply the
  *    class's parts states, then 0x6f5a4, which applies the engine state this+0xb610 / 0xb614 / 0xb618 that a class sets
  *    through 0x71454; Tigrex sets 4 / 2 / 3 at 0xe2373c, so a show after slot 132 was hidden again the same frame, C:
@@ -108,7 +111,7 @@
  * at the same time (4U 0x93f51c arms no frenzy for an Apex species but in state 23, not ported); f->apex = 4U W+0x7e80
  * bit 0x20, written every frame to GU's own Apex bit rec+0x5e08 & 0x20 (statusBit), which wakes GU's 47 leftover mask
  * 0x20 tests (framework AI / status / sound, Rajang, Deviljho, Najarala, Seregios; S that GU's status sites give the
- * Apex status immunities). Every frenzy effect (speed, power, infection, stamina, rage 3600 f, look groups, aura)
+ * Apex status immunities). Every frenzy effect (speed, power, infection, rage gain, area stay, look groups, aura)
  * holds while frenzied or Apex (ACTIVE), as 4U's (W+0x53a or Apex) tests; op 0x80 stays the frenzy test (4U 0x93731c).
  *  - spawn (0x93f6e4): 9 = Apex at spawn (window 60 s, W+0x545); 10..19, 22..24 = a countdown W+0x7ae0 of 60 / 120 /
  *    180 / 300 / 600 s (jump table 0x93f78c); 20 / 21 rerolled from 0xe080b8 {9..19} / 0xe06eb8 {10..13, 0} (0x6b6f90:
@@ -259,7 +262,7 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
                                  distance, C: W+0x410 = rec+0x398). Written by slot 218 (0xc0528 = 4U 0x922d1c: the rage speed) and
                                  read only when a motion starts (setMotion 0xafda4, setMotionSpeed 0xb0870: model speed
                                  = status x rec+0x38c x rec+0x394 x rec+0x398, C) */
-#define EN_RAGE_T    0x7400   /* float rage timer (0xc992c's store, C) */
+#define EN_AREA_T    0x7400   /* float area-stay timer (0xc992c's store, C; its meaning S: header) */
 #define ACT_START    0xf0     /* (1, ACT_START): our frenzy start; no GU class has category-1 numbers this high */
 #define ACT_OVERCOME 0xf1     /* (10, ACT_OVERCOME): our overcome reaction (and the Apex weakening) */
 #define ACT_APEX     0xf2     /* (1, ACT_APEX): our Apex action (4U kind 21) */
@@ -270,7 +273,7 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define GROUP_B 51
 #define WINDOW_F   3600.0f    /* 4U 0x9482d4: 60 s, every em (C) */
 #define COOLDOWN_F 3600.0f    /* 4U 0x937664: W+0x548 = 3600 f (C) */
-#define RAGE_F     3600.0f    /* 4U 0x93ef30 (C) */
+#define AREA_STAY_F 3600.0f   /* 4U 0x93ef30 (C) */
 #define DECAY_HIT_F  600.0f   /* 4U 0x93732c / 0x947558 (C) */
 #define DECAY_STEP_F 900.0f
 #define THR_STEP   180        /* 4U 0x948174: + 180 per earlier overcome (C) */
@@ -1877,20 +1880,20 @@ int frenzy_op80_c(uint32_t *regs)
     return 1;
 }
 
-int frenzy_rage_c(uint32_t *regs)
+int frenzy_area_stay_c(uint32_t *regs)
 {
     void *self = (void *)regs[R0];
     struct frz *f = find(self);
     if (!f || !ACTIVE(f) || rageShort(self)) return 0;
-    FIELD(float, self, EN_RAGE_T) = RAGE_F;
+    FIELD(float, self, EN_AREA_T) = AREA_STAY_F;
     return 1;
 }
 
-int frenzy_stamina_c(uint32_t *regs)
+int frenzy_rage_gain_c(uint32_t *regs)
 {
     struct frz *f = find((void *)regs[R0]);
-    if (f && ACTIVE(f) && (f->sp->flags & FRZ_STAMINA))
-        regs[R1] = (uint32_t)(int32_t)(int16_t)(f->sp->stamina * (float)(int32_t)regs[R1]);
+    if (f && ACTIVE(f) && (f->sp->flags & FRZ_RAGE_GAIN))
+        regs[R1] = (uint32_t)(int32_t)(int16_t)(f->sp->rage_gain * (float)(int32_t)regs[R1]);
     return 0;
 }
 

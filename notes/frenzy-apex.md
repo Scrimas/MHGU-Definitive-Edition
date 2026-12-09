@@ -142,7 +142,7 @@ max_s, u16 hp %}; table A 0xf3a2b8 (first frenzy, states 2..5), table B 0xf3a2fe
 ## 4U: what frenzy changes
 Frenzy and Apex share every effect: (W+0x53a or Apex) and a flag of the per-species frenzy block, a 40-byte block
 at etd header word 32 (location inferred; read by 0x91b9d8 into W+0x7904):
-`{u32 flags; f32 +4 (no reader found); s32 +8 tired s; f32 +0xc stamina x; s32 +0x10 hitzone add; f32 +0x14 rate x;
+`{u32 flags; f32 +4 (no reader found); s32 +8 tired s; f32 +0xc rage gain x; s32 +0x10 hitzone add; f32 +0x14 rate x;
 ptr +0x18 move speed table; f32 +0x1c move speed cap; ptr +0x20 attack speed table; f32 +0x24 speed cap}`.
 
 | flag | effect |
@@ -152,12 +152,13 @@ ptr +0x18 move speed table; f32 +0x1c move speed cap; ptr +0x20 attack speed tab
 | 0x4 | default target kind 0 -> 4 (setTarget 0x916bcc = GU 0xc6e14; meaning not verified) |
 | 0x8 / 0x10 | motion speed: per action start a weighted random pick from the speed tables (e.g. 0.80..1.35), capped |
 | 0x20 | tired state shorter by +8 s (-20 for most) |
-| 0x40 | stamina change x (+0xc) |
+| 0x40 | rage gauge gain x (+0xc; 0x933b30 = GU 0xbcc04, both the rage gauge's add) |
 | 0x80 | the attack's 3-bit power class +1 (inferred: stronger knockback) |
 | 0x100 | hitzone values += (+0x10) |
 | 0x200 | two rates x (+0x14) (not verified: reaction chances to items) |
 
-- Rage lasts 3600 f instead of 2700 f while frenzied or Apex (0x93ef30 = GU 0xc992c; "rage" inferred).
+- The area-stay timer is 3600 f instead of 2700 f while frenzied or Apex (0x93ef30 = GU 0xc992c, C). Not rage, as
+  first inferred (S): when it runs out GU's 0xb75f4 starts the area-move choice, and the area entries reset it.
 - No attack-power multiplier was found.
 - Look: uEnemy_vt92 0x94b154 plays the material animations by name (state W+0x790c: Normal, Virus, PerVirus, the six
   transitions; name table 0xe0e9bc; Apex bit -> Normal_to_VirusLv2 / VirusLv1_to_VirusLv2, frenzied -> ..._to_VirusLv1);
@@ -184,7 +185,7 @@ ptr +0x18 move speed table; f32 +0x1c move speed cap; ptr +0x20 attack speed tab
 | after the end | normal look, normal theme; 60 s cooldown | pose 0, normal look and theme, hardness gone |
 | look | Lv1 (Virus): albedo tint, veins / eye / glow | Lv2 (PerVirus): albedo + specular tint, same meshes |
 | music | com 14 VirusFind_loop only while pose 2; jingle 19 at the start and at the first notice | com 21 Perfect_loop at pose 7; bat 38 bgm_Perfect while pose 8 / 9; jingle 20 |
-| effects | speed, power, infection, stamina, rage 3600 f, aura | the same + hardness (bounce unless a Drive Wystone) |
+| effects | speed, power, infection, rage gain, area stay 3600 f, aura | the same + hardness (bounce unless a Drive Wystone) |
 | sounds | voice ids + 500 | voice ids + 700 at pose 9 |
 
 ## 4U: hunter side, rewards, subquests (code read; readings inferred)

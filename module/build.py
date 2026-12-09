@@ -398,8 +398,8 @@ HOOKS = [
     ('frenzy_speed_act', 0x768F4),   # setAction 0x76154 past its slot-218 speed recomputes (0x7689c, 0x755b4): the speed factor
     ('frenzy_attack', 0x7DC98),    # attackEx after its attack-record copy: infection and power class
     ('frenzy_op80', 0xC9B58),      # EMC op 0x80 handler: the frenzy test
-    ('frenzy_rage', 0xC992C),      # the rage timer setter: 3600 f while frenzied
-    ('frenzy_stamina', 0xBCC04),   # the stamina use: x the species' factor while frenzied
+    ('frenzy_area_stay', 0xC992C), # the area-stay timer setter: 3600 f while frenzied or Apex
+    ('frenzy_rage_gain', 0xBCC04), # the rage gauge's gain: x the species' factor while frenzied or Apex
     ('frenzy_look', 0xAE41C),      # the parts frame 0xae3e8 after its class (slot 132) and engine (0x6f5a4) parts states:
                                    # groups 50 / 51
     ('frenzy_pack_begin', 0xCB330), ('frenzy_pack', 0xCB954),        # action message pack / unpack: class block
