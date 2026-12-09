@@ -1,0 +1,433 @@
+# The 54 Apex Deviant quests (APEX_DEVIANTS decisions 9, 11, 12; a non-4U addition): ID = 2000000 + the matching
+# Special Permit quest's ID (notes/apex-deviants.md "Quest IDs"). Per quest: its own map (GU stage number) and English
+# title, client and description; `rows` (vital / attack / other / difficulty) only where the source quest has more
+# than one boss (decision 9: one Apex Deviant alone). Everything else comes from the source quest: rewards, subquest,
+# fee, entry level, the boss record (size, stamina, its rows on a solo source), and the objective / failure lines in
+# GU's own 7 languages (a two-boss source takes the line's solo quest's objective line). Small monsters and the supply
+# box: a GU quest of that rank on the quest's map (the frenzy quest builder's rule). Descriptions are wrapped by the
+# builder; the other 6 languages: lang/<code>.toml [quests].
+#
+# rows of a multi-boss source: vital = GU's solo ladder (65 67 71 74 78 81 83) at the nearest value interpolated
+# between the line's two solo quests (one step per level past the last, at most 83); attack / other = the source's
+# stronger Deviant record; difficulty 1 as every GU solo quest below EX.
+
+[defaults]                  # by level (the maintainer, 2026-12-09); GU's own quests never use 2 carts (only 1, 3, 9)
+minutes = { G2 = 50, G4 = 40, EX = 30 }
+carts = { G2 = 3, G4 = 2, EX = 1 }
+start = 0                   # base camp, as every GU solo permit quest
+
+# ---- 01 Redhelm Arzuros (Apex donor Rajang)
+[[quest]]
+id = 2040112
+map = 23                    # Jungle
+rows = [71, 95, 87, 1]
+title = "Apex G2: Honey Gone Sour"
+client = "Jungle Beekeeper"
+desc = "A Redhelm Arzuros wrecked every hive in the Jungle, and something is wrong with it: red eyes, a purple sheen, black mist from its jaws. The Wycademy calls it an Apex. Please hunt it before it finds my last hive!"
+
+[[quest]]
+id = 2040114
+map = 6                     # Deserted Island
+title = "Apex G4: Island Rampage"
+client = "Frenzy Researcher"
+desc = "The Apex Redhelm swam over to the Deserted Island. Since it beat the Frenzy, parts of its hide turn blades aside, and only a Wystone gets through. Bring a few, and bring that beast down."
+
+[[quest]]
+id = 2040116
+map = 17                    # Forlorn Arena
+title = "Apex EX: Crimson Helm"
+client = "Guild Knight"
+desc = "We drove the fiercest Apex Redhelm into the Forlorn Arena. It never tires and it never calms down: its rage lasts from the first roar to the last. The Guild needs its best hunter for this one."
+
+# ---- 02 Snowbaron Lagombi (Rajang)
+[[quest]]
+id = 2040212
+map = 3                     # Arctic Ridge (day)
+rows = [71, 97, 87, 1]
+title = "Apex G2: Avalanche Rabbit"
+client = "Pokke Woodcutter"
+desc = "A Snowbaron Lagombi came down the Arctic Ridge with red eyes and a black breath that steams in the cold. It hurls snow like boulders now. We can't haul wood with that thing about. Please hunt it!"
+
+[[quest]]
+id = 2040214
+map = 14                    # Frozen Seaway
+title = "Apex G4: Frozen Tyrant"
+client = "Seaway Fisherman"
+desc = "The Apex Snowbaron has taken over the Frozen Seaway, and my boat is stuck until someone deals with it. Careful: the Guild says some of its body is hard as ice now, and blades bounce right off."
+
+[[quest]]
+id = 2040216
+map = 9                     # Arena
+title = "Apex EX: King of the Snow"
+client = "Arena Manager"
+desc = "The Guild brought the toughest Apex Snowbaron to the Arena. It was furious when it arrived and it hasn't calmed down since. Not once. Show the crowd what a true hunter can do!"
+
+# ---- 03 Stonefist Hermitaur (Gravios; no eye mesh: no red eye)
+[[quest]]
+id = 2040312
+map = 6                     # Deserted Island
+rows = [71, 97, 87, 1]
+title = "Apex G2: Shell Shock"
+client = "Island Fisherman"
+desc = "A Hermitaur with a fist of stone is smashing the reefs of the Deserted Island. Its shell shines purple and black mist leaks from its mouth. The Wycademy says it beat the Frenzy. My nets can't wait. Please hunt it!"
+
+[[quest]]
+id = 2040314
+map = 5                     # Dunes
+title = "Apex G4: The Iron Fist"
+client = "Desert Caravaneer"
+desc = "Our caravan ran into the Apex Stonefist in the Dunes. Its head, claws and shell turn every blade. A hunter told me a Wystone is the only answer. Please clear the road for us!"
+
+[[quest]]
+id = 2040316
+map = 9                     # Arena
+title = "Apex EX: Unbreakable"
+client = "Wycademy Scholar"
+desc = "No hunter has cracked the shell of this Apex Stonefist. It waits in the Arena now, angrier than ever and never tired. Bring Wystones and every bit of skill you have. We're counting on you."
+
+# ---- 04 Dreadqueen Rathian (Seregios)
+[[quest]]
+id = 2040412
+map = 2                     # Verdant Hills (day)
+rows = [74, 103, 88, 1]
+title = "Apex G2: Poisoned Crown"
+client = "Kokoto Farmer"
+desc = "The Dreadqueen Rathian is back in the Verdant Hills, and she's not the same. Red eyes, a purple sheen, black smoke on her breath. The herds won't graze anymore. Please hunt her!"
+
+[[quest]]
+id = 2040414
+map = 11                    # Ancestral Steppe
+rows = [81, 111, 93, 1]
+title = "Apex G4: Steppe Sovereign"
+client = "Frenzy Researcher"
+desc = "The Apex Dreadqueen rules the Ancestral Steppe now. Hunters who fought her say parts of her body threw their blades back. A Wystone may let you cut through. Mind her tail: the poison is worse than ever."
+
+[[quest]]
+id = 2040416
+map = 17                    # Forlorn Arena
+title = "Apex EX: Dread Empress"
+client = "Chief Researcher"
+desc = "This Dreadqueen overcame the Frenzy and grew stronger for it. She now holds the Forlorn Arena, furious from her first roar to her last. This is the hardest quest my research can offer. Are you ready?"
+
+# ---- 05 Drilltusk Tetsucabra (Diablos)
+[[quest]]
+id = 2040512
+map = 6                     # Deserted Island
+rows = [71, 97, 87, 1]
+title = "Apex G2: Tusk and Fury"
+client = "Island Lookout"
+desc = "A Drilltusk Tetsucabra has been tearing up the Deserted Island. Its eyes are red, its skin shines purple and it drools black mist. The Wycademy has a name for this: Apex. Please hunt it!"
+
+[[quest]]
+id = 2040514
+map = 12                    # Volcanic Hollow
+title = "Apex G4: Molten Tusks"
+client = "Hollow Miner"
+desc = "The Apex Drilltusk is digging through the Volcanic Hollow, and the rocks it throws could flatten a hut. Some of its hide sends blades flying back. Use a Wystone, and stay out of its way when it charges!"
+
+[[quest]]
+id = 2040516
+map = 20                    # Polar Field
+title = "Apex EX: Drill to the Core"
+client = "Guild Knight"
+desc = "The strongest Apex Drilltusk has been tracked to the Polar Field. It never tires, never calms, and it charges the moment it sees you. Prove the Guild right about you, hunter."
+
+# ---- 06 Silverwind Nargacuga (Tigrex)
+[[quest]]
+id = 2040612
+map = 23                    # Jungle
+rows = [74, 103, 88, 1]
+title = "Apex G2: Silver Shadow"
+client = "Jungle Scout"
+desc = "Something silver moves between the trees of the Jungle, too fast to follow. Then you see red eyes and black mist. It's an Apex Silverwind Nargacuga. Please hunt it before it finds our camp!"
+
+[[quest]]
+id = 2040614
+map = 101                   # Jurassic Frontier (night)
+title = "Apex G4: Night Blades"
+client = "Bherna Watchman"
+desc = "At night, the Apex Silverwind hunts the Jurassic Frontier. Its blades cut like the wind, and parts of its body turn ours aside. Bring Wystones, and don't lose sight of it in the dark."
+
+[[quest]]
+id = 2040616
+map = 16                    # Sanctuary
+title = "Apex EX: Silent Storm"
+client = "Frenzy Researcher"
+desc = "The fiercest Apex Silverwind has made the Sanctuary its hunting ground. It never rests and its fury never fades. My research says nothing can stop it. Please prove my research wrong."
+
+# ---- 07 Crystalbeard Uragaan (Deviljho)
+[[quest]]
+id = 2040712
+map = 12                    # Volcanic Hollow
+rows = [78, 107, 92, 1]
+title = "Apex G2: Crystal Rage"
+client = "Ore Prospector"
+desc = "A Crystalbeard Uragaan is rolling through the Volcanic Hollow, and its crystals glow an odd purple. Red eyes, black breath... it beat the Frenzy. Please hunt it before it buries my mine!"
+
+[[quest]]
+id = 2040714
+map = 8                     # Volcano
+title = "Apex G4: Jaw of Crystal"
+client = "Frenzy Researcher"
+desc = "The Apex Crystalbeard is basking in the heat of the Volcano. Hunters say parts of its body turn their blades. A Wystone helps, and so does keeping your distance when it rolls."
+
+[[quest]]
+id = 2040716
+map = 10                    # V. Slayground (Uragaan's, not the Deviant's in GU: S)
+title = "Apex EX: Volcanic Monarch"
+client = "Volcano Guard"
+desc = "The mightiest Apex Crystalbeard was lured to the Slayground. It is in a fury and it won't tire, and its crystals will burst under your feet. Stand firm, hunter."
+
+# ---- 08 Deadeye Yian Garuga (Seregios)
+[[quest]]
+id = 2040812
+map = 102                   # Verdant Hills (night)
+title = "Apex G2: One Eye Open"
+client = "Kokoto Hunter"
+desc = "Deadeye Yian Garuga stalks the Verdant Hills by night now. The scars are the same, but its good eye burns red and black mist drips from its beak. It's an Apex. Please hunt it!"
+
+[[quest]]
+id = 2040814
+map = 12                    # Volcanic Hollow
+rows = [83, 111, 93, 1]
+title = "Apex G4: Poisoned Spikes"
+client = "Frenzy Researcher"
+desc = "The Apex Deadeye has gone into the Volcanic Hollow. It's hard to wound now: parts of its body send blades back. Bring Wystones, and watch that tail. Its poison has grown even worse."
+
+[[quest]]
+id = 2040816
+map = 17                    # Forlorn Arena
+title = "Apex EX: The Last Scar"
+client = "Veteran Hunter"
+desc = "I gave that Garuga its scars. Now it waits in the Forlorn Arena, an Apex, angrier than ever and never tired. I'm too old for this. Finish what I started, will you?"
+
+# ---- 09 Dreadking Rathalos (Seregios)
+[[quest]]
+id = 2040912
+map = 11                    # Ancestral Steppe
+title = "Apex G2: Ashen Sky"
+client = "Steppe Herder"
+desc = "The Dreadking Rathalos is burning the grass of the Ancestral Steppe. Its scales shine purple and black smoke rolls from its jaws. The Wycademy says it's an Apex. Please hunt it!"
+
+[[quest]]
+id = 2040914
+map = 8                     # Volcano
+rows = [83, 111, 93, 1]
+title = "Apex G4: Lord of Embers"
+client = "Frenzy Researcher"
+desc = "The Apex Dreadking has settled in the Volcano. Hunters say parts of its body turn blades aside, so bring Wystones. And stay clear of its blasts: they're worse than ever."
+
+[[quest]]
+id = 2040916
+map = 16                    # Sanctuary
+title = "Apex EX: Dread Sovereign"
+client = "Guild Knight"
+desc = "The strongest Apex Dreadking now rules the Sanctuary. It burns with endless rage and never tires. Only a hunter of legend could face it. The Guild believes that's you."
+
+# ---- 10 Thunderlord Zinogre (its base's 4U Apex)
+[[quest]]
+id = 2041012
+map = 23                    # Jungle
+title = "Apex G2: Storm Fang"
+client = "Jungle Trader"
+desc = "Lightning keeps striking the Jungle, and the Thunderlord Zinogre is behind it. Its eyes are red now and black mist crackles in its jaws. It's an Apex. Please hunt it!"
+
+[[quest]]
+id = 2041014
+map = 24                    # Ruined Pinnacle
+rows = [83, 107, 94, 1]
+title = "Apex G4: Peak of Thunder"
+client = "Frenzy Researcher"
+desc = "The Apex Thunderlord gathers its thunderbugs on the Ruined Pinnacle. Parts of its body are hard as stone now. Use a Wystone, and don't let it charge up for long."
+
+[[quest]]
+id = 2041016
+map = 9                     # Arena
+title = "Apex EX: Heaven's Wrath"
+client = "Arena Manager"
+desc = "The mightiest Apex Thunderlord was lured into the Arena. It's furious the moment you meet it, and it stays that way. Bring Wystones and your best gear. This one will test you."
+
+# ---- 11 Grimclaw Tigrex (its base's 4U Apex)
+[[quest]]
+id = 2041112
+map = 5                     # Dunes
+rows = [83, 111, 94, 1]
+title = "Apex G2: Desert Roar"
+client = "Dune Trader"
+desc = "A Grimclaw Tigrex is rampaging across the Dunes, and its roar shakes the sand. Red eyes, purple scales, black breath: it has beaten the Frenzy. Please hunt it!"
+
+[[quest]]
+id = 2041114
+map = 103                   # Arctic Ridge (night)
+title = "Apex G4: Frostbitten Claws"
+client = "Pokke Hunter"
+desc = "The Apex Grimclaw prowls the Arctic Ridge at night. Much of its body turns blades aside, so bring Wystones. And mind your ears: its roar is louder than any you've heard."
+
+[[quest]]
+id = 2041116
+map = 20                    # Polar Field
+title = "Apex EX: Claws of Ruin"
+client = "Guild Knight"
+desc = "The fiercest Apex Grimclaw was tracked to the Polar Field. It's raging from the first roar and it never tires. Many hunters went after it. None came back with a trophy. Be the first."
+
+# ---- 12 Hellblade Glavenus (Deviljho)
+[[quest]]
+id = 2041212
+map = 22                    # Desert
+rows = [81, 111, 93, 1]
+title = "Apex G2: Searing Blade"
+client = "Desert Nomad"
+desc = "A Hellblade Glavenus is sharpening its tail on the rocks of the Desert, and the sparks fly purple now. Red eyes, black breath... it's an Apex. Please hunt it before it cuts our caravan in two!"
+
+[[quest]]
+id = 2041214
+map = 12                    # Volcanic Hollow
+title = "Apex G4: Forged in Fire"
+client = "Frenzy Researcher"
+desc = "The Apex Hellblade has gone to the Volcanic Hollow to heat its tail. Parts of its body throw blades back now. Bring Wystones, and don't stand in front of that tail when it glows."
+
+[[quest]]
+id = 2041216
+map = 17                    # Forlorn Arena
+title = "Apex EX: Blade of Ruin"
+client = "Master Smith"
+desc = "The strongest Apex Hellblade waits in the Forlorn Arena. Its rage never cools and it never tires. Bring your sharpest weapon, plenty of Wystones and your nerve. You'll need all three."
+
+# ---- 13 Nightcloak Malfestio (Seregios)
+[[quest]]
+id = 2041312
+map = 101                   # Jurassic Frontier (night)
+rows = [74, 102, 88, 1]
+title = "Apex G2: Owl of Ill Omen"
+client = "Bherna Night Guard"
+desc = "At night, a Nightcloak Malfestio glides over the Jurassic Frontier with red eyes and black mist trailing behind it. Those who look at it lose their way. Please hunt it!"
+
+[[quest]]
+id = 2041314
+map = 24                    # Ruined Pinnacle
+title = "Apex G4: Moonless Night"
+client = "Frenzy Researcher"
+desc = "The Apex Nightcloak roosts on the Ruined Pinnacle. Parts of its body send blades flying back, so bring Wystones. And don't stare into its eyes: you'll forget where you are."
+
+[[quest]]
+id = 2041316
+map = 9                     # Arena
+title = "Apex EX: Eternal Night"
+client = "Wycademy Scholar"
+desc = "The fiercest Apex Nightcloak has been brought to the Arena. It never tires, and its rage never ends. Keep your wits about you, hunter. In there, nobody will come to wake you."
+
+# ---- 14 Rustrazor Ceanataur (Gravios; no eye mesh: no red eye)
+[[quest]]
+id = 2041412
+map = 24                    # Ruined Pinnacle
+rows = [74, 102, 88, 1]
+title = "Apex G2: Rusted Shell"
+client = "Pinnacle Explorer"
+desc = "A Rustrazor Ceanataur crawled up the Ruined Pinnacle. Its shell shines purple and black mist seeps from its mouth. The Wycademy says it's an Apex. Please hunt it before it blocks the way up!"
+
+[[quest]]
+id = 2041414
+map = 7                     # Marshlands
+title = "Apex G4: Razor Claws"
+client = "Frenzy Researcher"
+desc = "The Apex Rustrazor lurks in the Marshlands. Its head, claws and shell turn every blade, so bring Wystones. And watch those claws: they reach farther than you think."
+
+[[quest]]
+id = 2041416
+map = 15                    # F. Slayground
+title = "Apex EX: Rust and Ruin"
+client = "Wycademy Scholar"
+desc = "The mightiest Apex Rustrazor was lured to the Slayground. It's in a fury and it won't tire. Its shell has stopped every hunter so far. Bring Wystones and show it a new trick."
+
+# ---- 15 Soulseer Mizutsune (Zinogre; no eye mesh: no red eye)
+[[quest]]
+id = 2041512
+map = 13                    # Primal Forest
+rows = [74, 106, 92, 1]
+title = "Apex G2: Bubble Trouble"
+client = "Forest Herbalist"
+desc = "A Soulseer Mizutsune is dancing through the Primal Forest, its bubbles tinted purple and black mist on its breath. The Wycademy says it's an Apex. Please hunt it before it scares off every herb gatherer!"
+
+[[quest]]
+id = 2041514
+map = 104                   # Misty Peaks (night)
+rows = [81, 111, 93, 1]
+title = "Apex G4: Ghostly Moon"
+client = "Yukumo Bathkeeper"
+desc = "The Apex Soulseer haunts the Misty Peaks by moonlight. Parts of its body throw blades back now, so bring Wystones. Hunters say its glare can steal the breath from your lungs."
+
+[[quest]]
+id = 2041516
+map = 9                     # Arena
+title = "Apex EX: Soul's Requiem"
+client = "Chief Researcher"
+desc = "The fiercest Apex Soulseer was brought to the Arena. Its fury never ends and it never tires. Many have tried to see through its tricks. Show me that you can."
+
+# ---- 16 Boltreaver Astalos (Seregios)
+[[quest]]
+id = 2041612
+map = 11                    # Ancestral Steppe
+title = "Apex G2: Thunderwings"
+client = "Steppe Nomad"
+desc = "Lightning without clouds over the Ancestral Steppe: that's the Boltreaver Astalos. Its eyes are red now and black mist sparks in its jaws. It's an Apex. Please hunt it!"
+
+[[quest]]
+id = 2041614
+map = 7                     # Marshlands
+rows = [83, 111, 93, 1]
+title = "Apex G4: Swamp Storm"
+client = "Frenzy Researcher"
+desc = "The Apex Boltreaver hunts in the Marshlands. Parts of its body send blades flying back, so bring Wystones. And watch out when its wings start to glow."
+
+[[quest]]
+id = 2041616
+map = 10                    # V. Slayground
+title = "Apex EX: Endless Lightning"
+client = "Guild Knight"
+desc = "The strongest Apex Boltreaver was lured to the Slayground. It's in a fury from the first strike and it never tires. Steel yourself: this storm won't pass on its own."
+
+# ---- 17 Elderfrost Gammoth (Rajang)
+[[quest]]
+id = 2041712
+map = 14                    # Frozen Seaway
+title = "Apex G2: Woolly Wrath"
+client = "Seaway Diver"
+desc = "An Elderfrost Gammoth is stomping across the Frozen Seaway, and the ice cracks under its feet. Red eyes, a purple sheen, black breath: it beat the Frenzy. Please hunt it!"
+
+[[quest]]
+id = 2041714
+map = 24                    # Ruined Pinnacle
+rows = [83, 111, 93, 1]
+title = "Apex G4: Mountain on Legs"
+client = "Frenzy Researcher"
+desc = "The Apex Elderfrost climbed the Ruined Pinnacle. Much of its body throws blades back now, so bring Wystones. When it rears up, run. Its stomps can shake a mountain."
+
+[[quest]]
+id = 2041716
+map = 25                    # Castle Schrade
+title = "Apex EX: Last Winter"
+client = "Castle Warden"
+desc = "The mightiest Apex Elderfrost has come to Castle Schrade. Its rage never cools and it never tires. These walls have stood for ages. Make sure you're still standing when this is over."
+
+# ---- 18 Bloodbath Diablos (its base's 4U Apex)
+[[quest]]
+id = 2041812
+map = 5                     # Dunes
+title = "Apex G2: Blood Sands"
+client = "Sand Sailor"
+desc = "The Bloodbath Diablos is tearing up the Dunes, eyes burning red, black mist pouring from its mouth. The Wycademy wants this Apex alive to study it. Capture it, please, before it sinks my sandship!"
+
+[[quest]]
+id = 2041814
+map = 22                    # Desert
+rows = [83, 115, 94, 1]
+title = "Apex G4: Crimson Horns"
+client = "Frenzy Researcher"
+desc = "The Apex Bloodbath has moved into the Desert. Its head, back and wings throw blades back now. Bring Wystones, and stay out of its path when it dives under the sand."
+
+[[quest]]
+id = 2041816
+map = 9                     # Arena
+title = "Apex EX: Bloodbath Eternal"
+client = "Arena Manager"
+desc = "The strongest Apex Bloodbath was dragged into the Arena. It's raging from the first roar and it never tires. Only a hunter who has beaten everything else should try this. Is that you?"

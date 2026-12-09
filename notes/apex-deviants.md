@@ -103,6 +103,24 @@ The 54 matching quests: 34 solo, 20 with more bosses (rebalanced as solo quests)
 of lines 04, 08..10 and 15..18. A rebalanced quest's rows can come from the line's own ladder (the step after its
 previous solo level): to be settled with each quest's setup.
 
+## Quest setup (shared/apex_deviants/quests.toml)
+
+The maintainer's choices of 2026-12-09: a new map, title, client and description per quest; time limit 50 / 40 / 30
+minutes and carts 3 / 2 / 1 at G2 / G4 / EX. GU facts behind the setup (C):
+- Carts (+0x17) in GU: 3 on 1771 quests, 9 on 60, 1 on 18: exactly one per Deviant, its solo G quest (G2, G3 or G4).
+  No GU quest has 2.
+- Time limits: 50 minutes on 1788 quests, 35 on GU's "Advanced" village quests and a few key quests, 30 on 3, 15 on
+  the challenge quests.
+- Start (+0x15): 0 on every arena; 0 or 1 on field maps, where GU's multi-boss permit quests take 1 and its solo ones
+  0. Every Apex quest takes 0, as GU's solo permit quests (base camp: S).
+- Maps: each quest's map holds the Deviant in some GU quest (stage % 100: the four village maps' night stages are
+  101..104), except Crystalbeard's EX on the V. Slayground (base Uragaan's map in GU: S).
+- Solo rows for the 20 multi-boss sources: vital on GU's solo ladder at the line's level (between its two solo
+  quests, one step per level past the last, at most 83), attack / other of the source's stronger Deviant record,
+  difficulty 1 as every GU solo quest below EX. Their HP: 2.23 .. 2.65 x against 1.6 .. 2.4 x per boss in the source.
+- Objective, failure, subquest and small-monster lines come from GU's own quests (7 languages); only title, client
+  and description are new text (lang/<code>.toml [quests] for the other 6 languages, keyed on the built English).
+
 ## Per-Deviant data
 
 Registry pair table 0x1597ea4, DTI 0x1731e2c, files manifest 0x1732a68 (C). Motion numbers are GU's (bank << 8 |
