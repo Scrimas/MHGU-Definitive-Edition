@@ -25,3 +25,8 @@ static inline uint32_t apex_dev_source(uint32_t id)
 /* a source's level 0 = G2, 1 = G4, 2 = EX, and its Deviant */
 static inline uint32_t apex_dev_level(uint32_t source) { return (source % 100 - 12) / 2; }
 static inline uint16_t apex_dev_monster(uint32_t source) { return apex_dev_em[source / 100 % 100 - 1]; }
+
+/* quest.c: a Deviant's Frenzy list has its first quest available; Apex mode on / off (GU's Special Permit screens
+ * list the Apex quests) */
+int apex_dev_listed(void);
+void apex_dev_mode(int on);

@@ -189,6 +189,7 @@ static const uint8_t *s_items;   /* the itemData rGUIMessage (items.c) */
 static const char *s_help;       /* the help text we set last */
 
 void wystone_ui_lang(uint32_t lang) { s_lang = lang < 7 ? lang : 0; }
+uint32_t wui_lang(void) { return s_lang; }
 void wystone_ui_items(const uint8_t *msg) { s_items = msg; }
 
 static uint8_t *userinfo(void) { return *(uint8_t **)MAIN(USERINFO); }
@@ -262,6 +263,12 @@ static void help(const char *text)
     h[HELP_CACHE] = 0xff;
     FIELD(uint16_t, h, HELP_CACHE + 2) = 0xffff;
     s_help = text;
+}
+
+void wui_help(const char *text)
+{
+    s_help = 0;                               /* GU's text may have replaced ours since */
+    help(text);
 }
 
 static void set_text(uint8_t *menu, uint32_t elem, const char *text)

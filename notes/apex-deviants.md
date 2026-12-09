@@ -48,9 +48,10 @@ its `id >= REGULAR_MAX` line.
 - Readers (C): the list accessor 0x3bc9e0 (+0x1b4 + 64 x line, 0 for line >= 18) is called by the quest list
   0x54c130, 0x54cb3c, 0x54cf10, 0x54d030, 0x54d7b8, 0x54d9ec, 0x54db40 and the counter's 0x783074, 0x783fb0; the counts
   +0x1b8 (u16[18] inside the manager, no pointer) by 0x54d9ec, 0x783074, 0x783fb0 and board_put.
-- Apex mode: +0x1b4 points at our table and the 36 count bytes hold ours; leaving puts GU's back. Off when the counter's
-  category menu draws (0x616164), when the counter closes, and when a board pass starts (tour_board_c), so a rebuild
-  never puts GU's quests into our table (S).
+- Apex mode (quest.c apex_dev_mode): +0x1b4 points at our table and the 36 count bytes hold ours; off puts GU's back.
+  On when the Frenzy row is confirmed; off when the counter's category menu draws (0x616164) and when a board pass
+  starts (tour_board_c), so a rebuild never puts GU's quests into our table (S). A quest accepted from an Apex list
+  leaves it on until one of those: the readers above serve the counter's screens (G).
 - Deviant rows (C): 0x783fb0 lists a line when its first listed quest is available, 0x54af8c(ID, 0xff, 0): not an
   event (0x3b9870), then 0x3b2174(ID) == 1, then the pair table 0x162cde4 with save bits +0x35d4 (an ID not listed
   there is available). 0x3b2174 = the mod's quest_unlocked_c (mid hook 0x3b2194): for an Apex ID, cleared
@@ -76,21 +77,32 @@ its `id >= REGULAR_MAX` line.
 
 ## Counter category
 
-- GUI (C): GUI\05_meeting_p\count\counter (village\common_<lang>.arc). The category menu's draw 0x616164(panel,
-  cursor, enabled[5], kind[5]) fills elements 8..12 (0x163525c) = Anm_list_v00..v04, rows 50 px apart (PosY 0..200).
-  A kind 0..5 (builder below) picks the row's colour sequence (0x1635270: blue, blue, navy, Yellow, Green, pink;
-  DISable 0xf426e when not enabled) and its label (GU's message tables, 0x1635294 / 0x16352a0); kind 6 hides the
-  row. The cursor's row is moved by -32.0 (0x545a40). The same draw hides elements 13, 14, 24 (Anm_list_v05..v07,
-  the quest list's rows 5..7), 26 and 35.
+- GUI (C): GUI\05_meeting_p\count\counter (village\common_<lang>.arc, 63 instances; HD UI 2.4.5 ships the same
+  bytes). The category menu's draw 0x616164(panel, cursor, enabled[5], kind[5]) fills elements 8..12 (0x163525c) =
+  Anm_list_v00..v04. The rows are self-contained tabs Anm_list_v00..v07 (elements 8..14, 24), PosY 0, 50 .. 350,
+  which the quest list fills up to 8: a sixth category row is Anm_list_v05 (element 13), no window to grow. A kind
+  0..5 (builder below) picks the row's colour sequence (0x1635270: blue, blue, navy, Yellow, Green, pink; DISable
+  0xf426e when not enabled) and its label (GU's message tables, 0x1635294 / 0x16352a0); kind 6 hides the row. The
+  cursor's row is moved by -32.0 (0x545a40). The same draw hides elements 13, 14, 24 (Anm_list_v05..v07), 26 and 35.
 - Purple: the file's own sequence 0xf4247 "Purple", in the same group as the tab colours (S: the same animation).
-- Sixth row: Anm_list_v05 (element 13, PosY 250), drawn after 0x616164 with 0xf4247 (0xf426e while locked) and the
-  label through 0x56ea08's string argument (S). The GUI file stays as shipped; another layout (an HD UI counter.gui
-  that differs) gets a log line and no category, as module/wystone_ui.c does.
 - Builder 0x783074 (C): 5 slots (enabled +0x11a8, kind +0x11ad: 0 Low Rank, 1 High Rank, 2 G Rank, 3 Special
-  Permit, 4 the village submenu, 5 Hunt of the Day, 6 empty; cursor +0x11b2), no room for a sixth in place: a
-  6-entry kind / enabled table of our own, a cursor range of 6, and confirm 0x781e60 (state 1) taking our row into
-  Apex mode and GU's Special Permit flow (category 3, state 10). Order: G Rank, Frenzy, Special Permit. Not traced
-  yet: the cursor wrap, the window height with six rows (seen in game).
+  Permit, 4 the village submenu, 5 Hunt of the Day, 6 empty; the confirmed row +0x11b2), the cursor +0x134c set to
+  the row count (0x54edec at 0x78381c; row = +0x135a x +0x135c + +0x1359). The Hub's slots: Low, High, G (once
+  unlocked), Special Permit, Hunt of the Day; the village's have no Special Permit.
+- Readers by cursor row (C): the input 0x7838c0(menu, menu + 0x3c) (help line 0x65e5bc(4, 1, 1, u16 0x1650a14[kind]
+  [!enabled], 0, 0) on entry and on each move; confirm (pad 0x2000): not enabled = SE 3, else by kind +0x59 = 0 / 1:
+  0x508924 / 2: 4, +7 = 3: 17, 4: 14, 5: 19, SE 154; back 0x4000 = SE 2), the confirm 0x781ffc (+0x11b2 = row, then
+  the case by kind[row]: 3 = state 10, 0x783fb0) and the draw. The arrays touch (kind follows enabled, +0x11b2
+  follows kind): no room for a sixth row in them.
+- Built (module/apex_tab.c): with the package's quests installed, GU's counter.gui and a Special Permit slot, the
+  builder's cursor setup (0x78381c) gets one more row and a row -> slot table of our own, the Frenzy row before
+  Special Permit (after G Rank; after High Rank before G is unlocked). The input and the draw are ours while those
+  rows are on (GU's code per row; the Frenzy row is Special Permit's flow, 0xf4247 / 0xf426e and our label and help
+  line); the confirm (0x782018) hands GU the row's slot, and on the Frenzy row turns Apex mode on. Its row is
+  enabled when a Deviant's list has its first quest available (GU's test for a permit line).
+- Not covered: a builder run in Apex mode (going back from the lists, if GU rebuilds there) counts Special Permit's
+  lines from ours. A Deviant's Apex list opens with its G2 permit quest cleared, so GU's Special Permit is enabled
+  either way (S).
 
 ## Solo stats
 

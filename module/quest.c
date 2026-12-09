@@ -454,6 +454,8 @@ static int our_quest(uint32_t id)
  * would add an Apex ID to GU's own Special Permit lists (notes/apex-deviants.md "Permit lists"). Each goes into this
  * table of the same layout instead, in level order (G2, G4, EX: the screen 0x783fb0 lists a line from its first
  * quest), which the Frenzy category shows in place of GU's (Apex mode) */
+#define BOARDS 0x188ae38u                     /* the quest boards: board_put's object, GU's list holder */
+typedef uint32_t (*quest_avail_t)(uint32_t id, uint32_t a, uint32_t b);
 static uint32_t s_apex_list[APEX_DEV_LINES][16];
 static uint16_t s_apex_n[APEX_DEV_LINES];
 static void apex_dev_put(uint32_t id, uint32_t src)
@@ -465,6 +467,38 @@ static void apex_dev_put(uint32_t id, uint32_t src)
     l[k] = id;
     s_apex_n[line] = (uint16_t)(n + 1);
     logf("apex-dev: quest %u filed in the Frenzy list of permit line %u", id, line + 1);
+}
+
+/* the counter's Frenzy row is open while a Deviant's list has its first quest available: GU's builder 0x783074 opens
+ * Special Permit by the same test on its lines (0x54af8c(ID, 0xff, 0) == 1, C) */
+int apex_dev_listed(void)
+{
+    for (int k = 0; k < APEX_DEV_LINES; k++)
+        if (s_apex_n[k] && FN(quest_avail_t, 0x54af8c)(s_apex_list[k][0], 0xff, 0) == 1) return 1;
+    return 0;
+}
+
+/* Apex mode (apex_tab.c): the boards' permit lists are ours, so GU's Special Permit screens list the Apex quests.
+ * The boards hold a pointer to 18 x 16 IDs at +0x1b4 (the accessor 0x3bc9e0, C) and the u16 counts at +0x1b8; on
+ * saves GU's and puts ours in, off puts GU's back in the boards it took them from */
+void apex_dev_mode(int on)
+{
+    static uint8_t *s_b;                      /* the boards in Apex mode, 0 = off */
+    static uint32_t s_list;
+    static uint16_t s_n[APEX_DEV_LINES];
+    uint8_t *b = on ? *(uint8_t **)MAIN(BOARDS) : s_b;
+    if (!b || !on == !s_b) return;
+    if (on) {
+        s_list = FIELD(uint32_t, b, 0x1b4);
+        FIELD(uint32_t, b, 0x1b4) = (uint32_t)(uintptr_t)s_apex_list;
+    } else FIELD(uint32_t, b, 0x1b4) = s_list;
+    for (int k = 0; k < APEX_DEV_LINES; k++) {
+        uint16_t *c = &FIELD(uint16_t, b, 0x1b8 + 2 * k);
+        if (on) s_n[k] = *c, *c = s_apex_n[k];
+        else *c = s_n[k];
+    }
+    s_b = on ? b : 0;
+    logf("apex-dev: Frenzy tab: Apex mode %s", on ? "on" : "off");
 }
 
 /* the quests put on the 24 board slots so far (board_put's u16 counts at +0x38, cleared when a pass starts) */
@@ -488,6 +522,7 @@ int tour_board_c(uint32_t *regs)
     static uint32_t s_ttotal;
     void *boards = (void *)(uintptr_t)regs[R0];
     uint32_t id = regs[R1], star1 = (uint8_t)(regs[R2] + 1), src = apex_dev_source(id);
+    apex_dev_mode(0);                         /* a pass fills GU's lists, never ours */
     if (src) {                                /* GU's body skipped: never on GU's own lists */
         apex_dev_put(id, src);
         return 1;

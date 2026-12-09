@@ -11,3 +11,8 @@ int wystone_sel(int slot, int *type, int *level);
 void wystone_ui_lang(uint32_t lang);
 /* items.c: the itemData rGUIMessage the game loaded, its strings appended (the stones' names and descriptions) */
 void wystone_ui_items(const uint8_t *msg);
+
+/* the language index of wystone_ui_lang (apex_tab.c's texts) */
+uint32_t wui_lang(void);
+/* the bottom help line shows text until GU sets its own (apex_tab.c) */
+void wui_help(const char *text);

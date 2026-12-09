@@ -119,6 +119,10 @@ HOOKS = [
     ('quest_group_append', 0x39BB6C),  # quest_group parser exit (r4 = the list): append the quest_append quests,
                                        # then the quest_slots renames (placeholder 1011009 -> quest 11491)
     ('tour_board', 0x3BB318),    # a listed quest onto its star board: our tours lead theirs (quest.c)
+    # the Hub counter's Frenzy row (apex_tab.c): the category builder's cursor setup, its input 0x7838c0 and draw
+    # 0x616164 by our rows, the confirm's row -> GU's slot
+    ('apex_tab_rows', 0x78381C), ('apex_tab_input', 0x7838C0), ('apex_tab_pick', 0x782018),
+    ('apex_tab_draw', 0x616164),
     ('quest_award_star', 0x3B87EC),  # clear-award counter 0x3b85d8, r9 = the ID's star: a ported hub G quest counts
                                      # under its questData star (Black Diablos' 113NN on G4, quest.c)
     ('quest_award_dup', 0x3B9718),   # the same counter's later-twin walk, answered from a table (quest.c, MID_EXIT)
@@ -1443,7 +1447,7 @@ def main():
                                             'notes.c', 'stage_alias.c', 'bgm.c', 'icons.c', 'save.c',
                                             'modsave.c', 'savefile.c', 'b0gate.c', 'shell.c', 'efx.c',
                                             'shellswap.c', 'nextact.c', 'frenzy.c', 'wystone.c',
-                                            'wystone_ui.c', 'se4u.c', 'itembox.c', 'equipbox.c')]
+                                            'wystone_ui.c', 'se4u.c', 'itembox.c', 'equipbox.c', 'apex_tab.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))
     srcs += [os.path.join(OUT, 'port_monsters.c'), os.path.join(OUT, 'tables.S')]
