@@ -28,8 +28,10 @@
  * label and GU's labels one row lower and draws the tenth row the loop (fixed 0..8) leaves out. Confirming ours
  * opens a sub-list (subtype 6, which GU's text switch skips) of two rows, one per slot, showing the slot's stone; A
  * on a slot opens a
- * second list in the same window: No Wystone, Brace, Force, Element, Drive, each stone row showing its item name at
- * the row's level (left / right: Lv1 / Lv2); A picks (a type the other slot holds is refused with GU's refusal SE 3: 4U never
+ * picker in the same window, twice as wide (its SclX doubled): a left column No Wystone, Lv1 Brace, Force, Element,
+ * Drive (GU's sub rows) and a right column Lv2 Brace .. Drive beside its first four rows (gui_patch's copies of the
+ * sub rows and lines); its fifth cell stays empty and the cursor never goes there; left / right change the column;
+ * A picks (a type the other slot holds is refused with GU's refusal SE 3: 4U never
  * equips one type twice), B goes back to the slots, B there back to the top list. The bottom help line shows the highlighted
  * stone's item description (our own text on the entry and on "No Wystone"): GU's help object (the UI manager
  * [0x1899458] -> 0x55d2b4(_, 0) -> object 4, 0x65e5bc) takes it through its text setter vt+0x64 (0x6429a4's), and its
@@ -91,7 +93,19 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define NONE        0xffffffffu
 #define OUR_CASE    9            /* +0x74 while our sub-list is open: past GU's cases 0..8 (their bhi skips it) */
 #define OUR_SUBTYPE 6            /* +0x9c: GU's subtypes are 1..5 (0x5c22d8) */
-#define PICK_ROWS   5            /* the picker: No Wystone, Brace, Force, Element, Drive */
+#define PICK_ROWS   5            /* the picker's left column: No Wystone, Lv1 Brace, Force, Element, Drive */
+#define COL2_ROWS   4            /* its right column: Lv2 Brace .. Drive */
+#define ADD_N       7            /* the instances gui_patch adds (s_add) */
+#define ROW9_INST   GU_INSTS          /* its copies: the tenth row, */
+#define LINE9_INST  (GU_INSTS + 1)    /* the tenth line, */
+#define COL2_INST   (GU_INSTS + 2)    /* the right column's 4 rows, */
+#define COL2_LINE   (GU_INSTS + 6)    /* its lines */
+#define WINDOW_UNIT 20.0f        /* window_main.gui: Pol_Bg's Size 20 x 20, scaled by the instance's SclX / SclY */
+#define LIST_WINDOW 0x6c         /* cUIOListWindow: its window instance (setCount 0x5c5518), */
+#define LIST_LINE   0x7c         /* its lines' instance, */
+#define LIST_LINE_OBJ 0x80       /* their animation objects (0x5c5578), */
+#define LIST_N      0x64         /* the rows shown (0x5c550c), */
+#define LIST_CURSOR 0x88         /* its cursor frame instance (0x5c56e8: only its PosY is set) */
 #define BTN_LEFT    0x80080u     /* d-pad / stick left (the cursor table 0x162d0c0 rows 2 / 6) */
 #define BTN_RIGHT   0x20020u     /* d-pad / stick right */
 #define BTN_UPDOWN  0x50u        /* the cursor's mode 1: up / down (table 0x162d0c0 row 1) */
@@ -117,6 +131,12 @@ typedef void (*gui_show_t)(void *gui, uint32_t elem, uint32_t a, uint32_t on);
 typedef void *(*ui_mgr_t)(void *mgr, uint32_t a);
 typedef void (*help_text_t)(void *help, const char *text, uint32_t a);
 typedef uint32_t (*fs_entry_type_t)(uint32_t *type, const char *path);
+typedef void (*gui_setf_t)(void *gui, uint32_t elem, float v);
+typedef float (*gui_getf_t)(void *gui, uint32_t elem);
+#define gui_set_x      FN(gui_setf_t, 0x545a40)          /* instance PosX, +0x90 (0xa3682c) */
+#define gui_get_x      FN(gui_getf_t, 0x545a78)
+#define gui_set_sclx   FN(gui_setf_t, 0x54606c)          /* SclX, +0xa0 (0xa368b0); GU never calls it in its menus */
+#define gui_get_sclx   FN(gui_getf_t, 0x5460a4)
 #define provision_open FN(provision_t, 0x191688)
 #define ui_mgr         FN(ui_mgr_t, 0x55d2b4)
 #define fs_entry_type  FN(fs_entry_type_t, 0x13f049c)   /* nn::fs::GetEntryType (port.c) */
@@ -162,7 +182,9 @@ static uint32_t s_lang;          /* items.c LANGS index */
 static uint32_t s_count;         /* menu entries with ours (GU's count + 1), 0 = no entry */
 static uint32_t s_gui_n;         /* menu_left's instances once patched (gui_patch), 0 = not patched */
 static int s_pick = -1;          /* the slot the picker edits, -1 = the slot list */
-static uint8_t s_lv[PICK_ROWS];  /* the picker rows' levels */
+static int s_row, s_col;         /* the picker's cursor cell: row, column (0 = No Wystone / Lv1, 1 = Lv2) */
+static int s_wide;               /* the window is the picker's (doubled), s_sclx / s_curx GU's values to put back */
+static float s_sclx, s_curx;
 static const uint8_t *s_items;   /* the itemData rGUIMessage (items.c) */
 static const char *s_help;       /* the help text we set last */
 
@@ -217,10 +239,14 @@ static const char *slot_text(int slot, int k)
     return s ? s : k ? s_text[s_lang].none_help : s_text[s_lang].none;
 }
 
-/* the picker's row r (k as slot_text) */
-static const char *pick_text(int r, int k)
+/* the stone of the picker's cell (row r, column c): 0 = No Wystone */
+static int cell_type(int r, int c) { return c ? s_order[r] : r ? s_order[r - 1] : 0; }
+
+/* the picker's cell (r, c) (k as slot_text) */
+static const char *pick_text(int r, int c, int k)
 {
-    const char *s = r ? item_text(s_order[r - 1], s_lv[r], k) : 0;
+    int t = cell_type(r, c);
+    const char *s = t ? item_text(t, c + 1, k) : 0;
     return s ? s : k ? s_text[s_lang].none_help : s_text[s_lang].none;
 }
 
@@ -295,90 +321,122 @@ static void gui_insert(uint8_t *out, uint32_t *size, uint32_t at, const uint8_t 
         if (o != GUI_IDX_TRACK && G32(out, o) && G32(out, o) >= at) G32(out, o) += len;
 }
 
-/* rGUI_vt16 0xb7f988 (the file fixup; res+0x64 the loaded raw file), before GU's code: menu_left gets a tenth row (a
- * copy of Anm_mesM_08 one row lower) and a tenth line (a copy of the Anm_line instance, which plays the single-line
- * sequence 0, nine rows lower), in a larger copy from the resource's own allocator that res+0x64 then holds (the
- * fixup reads it from there); any other layout is left alone */
+/* the instances gui_patch adds, index GU_INSTS + k: a copy of instance src (params, instance track and key, own
+ * name), its sibling link from instance link (a copy's index when that one is a copy), its PosY rows main-menu rows
+ * lower (0: its own); the right column's PosX is set at run time (wui_subtext, the window's width) */
+static const struct { uint8_t src, link, rows; char name[12]; } s_add[ADD_N] = {
+    { 31, 31, 1, "Anm_mesM_09" },                 /* the tenth row (Anm_mesM_08's copy) */
+    { LINE_INST, LINE_INST, 9, "Anm_line_09" },   /* the tenth line (Anm_line plays the one-line sequence 0) */
+    { 18, 30, 0, "Anm_mesS_06" },                 /* the picker's right column: Anm_mesS_00 .. 03, after mesS_05 */
+    { 19, COL2_INST, 0, "Anm_mesS_07" },
+    { 20, COL2_INST + 1, 0, "Anm_mesS_08" },
+    { 21, COL2_INST + 2, 0, "Anm_mesS_09" },
+    { 24, 24, 0, "Anm_line_s2" },                 /* its lines (Anm_line_s) */
+};
+/* GU's layout (GU's and HD UI v4's menu_left) */
+static const struct { uint8_t i; char name[12]; } s_layout[] = {
+    { 3, "Anm_mesM_00" }, { LINE_INST, "Anm_line" }, { 13, "Anm_mesM_07" }, { 18, "Anm_mesS_00" },
+    { 19, "Anm_mesS_01" }, { 20, "Anm_mesS_02" }, { 21, "Anm_mesS_03" }, { 24, "Anm_line_s" },
+    { 30, "Anm_mesS_05" }, { 31, "Anm_mesM_08" },
+};
+
+static uint32_t pad16(uint32_t n) { return (n + 15) & ~15u; }
+
+/* rGUI_vt16 0xb7f988 (the file fixup; res+0x64 the loaded raw file), before GU's code: menu_left gets s_add's
+ * instances, in a larger copy from the resource's own allocator that res+0x64 then holds (the fixup reads it from
+ * there); any other layout is left alone. Each insertion is a multiple of 16 bytes (zero padded), the floats and
+ * names go at the file's end (pool / string offsets: unbounded) */
 static void gui_patch(uint8_t *res)
 {
-    uint8_t *f = FIELD(uint8_t *, res, 0x64), *out;
-    uint32_t n, np, size, nid, e1, i1, add;
-    int p31, p13, p12;
-    if (!f || G32(f, 0) != GUI_MAGIC || G32(f, GUI_N_INST) != GU_INSTS) return;
-    n = G32(f, GUI_N_INST);
+    uint8_t *f = FIELD(uint8_t *, res, 0x64), *out, *trk[ADD_N];
+    uint32_t n = GU_INSTS, size, nid, P, K, T, np = 0, at, first[ADD_N];
+    int pp[ADD_N], p13, p31, ok;
+    if (!f || G32(f, 0) != GUI_MAGIC || G32(f, GUI_N_INST) != n) return;
     if (!str_eq(gui_name(f, G32(gui_inst(f, n - 1), 20)), "Anm_mesM_08")) return;     /* not menu_left */
     if (!frenzy_installed()) return;
-    uint8_t *r31 = gui_inst(f, n - 1), *r13 = gui_inst(f, 13), *r12 = gui_inst(f, LINE_INST), *t31, *t12;
-    /* GU's layout: one instance track per instance, the last tracks of the file */
-    if (!str_eq(gui_name(f, G32(r13, 20)), "Anm_mesM_07") || !str_eq(gui_name(f, G32(r12, 20)), "Anm_line") ||
-        !str_eq(gui_name(f, G32(gui_inst(f, 3), 20)), "Anm_mesM_00") || G32(r31, 16) != G32(r12, 16) ||
-        G32(r31, 8) != NONE || G32(r12, 8) != NONE || (p31 = gui_posy(f, r31)) < 0 || (p13 = gui_posy(f, r13)) < 0 ||
-        (p12 = gui_posy(f, r12)) < 0 || G32(f, GUI_N_ITRACK) != n ||
-        G32(f, GUI_IDX_TRACK) + G32(f, GUI_N_ITRACK) != G32(f, GUI_N_TRACK) || !(t31 = gui_itrack(f, G32(r31, 0))) ||
-        !(t12 = gui_itrack(f, G32(r12, 0)))) {
+    /* one instance track per instance, the last tracks of the file */
+    ok = G32(f, GUI_N_ITRACK) == n && G32(f, GUI_IDX_TRACK) + n == G32(f, GUI_N_TRACK) &&
+         (p13 = gui_posy(f, gui_inst(f, 13))) >= 0 && (p31 = gui_posy(f, gui_inst(f, 31))) >= 0;
+    for (uint32_t i = 0; ok && i < sizeof s_layout / sizeof *s_layout; i++)
+        ok = str_eq(gui_name(f, G32(gui_inst(f, s_layout[i].i), 20)), s_layout[i].name);
+    for (int k = 0; ok && k < ADD_N; k++) {
+        uint8_t *s = gui_inst(f, s_add[k].src);
+        pp[k] = gui_posy(f, s);
+        trk[k] = gui_itrack(f, G32(s, 0));
+        ok = pp[k] >= 0 && trk[k] && G32(s, 12) == NONE &&
+             (s_add[k].link >= n || G32(gui_inst(f, s_add[k].link), 8) == NONE);
+        np += G32(s, 16);
+    }
+    if (!ok) {
         logf("wystone ui: menu_left has another layout (%u instances): left alone, no Wystone entry", n);
         return;
     }
-    float sp = gui_float(f, p31) - gui_float(f, p13), y[2] = { gui_float(f, p31) + sp, gui_float(f, p12) + 9 * sp };
-    static const char names[2][12] = { "Anm_mesM_09", "Anm_line_09" };
-    np = G32(r31, 16) + G32(r12, 16);
+    float sp = gui_float(f, p31) - gui_float(f, p13);
     size = G32(f, 8);
-    add = GUI_PARAM_SIZE * np + 2 * GUI_INST_SIZE + 8 + 2 * GUI_TRACK_SIZE + 2 * GUI_KEY_SIZE + 8 + 2 * 12 + 16;
-    out = ((void *(*)(void *, uint32_t))(*(uint32_t **)res)[RES_ALLOC / 4])(res, size + add);
+    out = ((void *(*)(void *, uint32_t))(*(uint32_t **)res)[RES_ALLOC / 4])(res, size + pad16(GUI_PARAM_SIZE * np) +
+          pad16(GUI_INST_SIZE * ADD_N) + pad16(GUI_TRACK_SIZE * ADD_N) + pad16(GUI_KEY_SIZE * ADD_N) + 4 * ADD_N +
+          12 * ADD_N + 16);
     if (!out) return;
     for (uint32_t i = 0; i < size; i++) out[i] = f[i];
-    uint32_t P = G32(out, GUI_N_PARAM), s31 = G32(r31, 28), s12 = G32(r12, 28);
-    /* the two instances' params after the last param (no existing index moves); 22 x 2 x 20 B = a multiple of 16 */
-    e1 = G32(out, GUI_PARAMS) + GUI_PARAM_SIZE * P;
-    gui_insert(out, &size, e1, f + G32(f, GUI_PARAMS) + GUI_PARAM_SIZE * s31, GUI_PARAM_SIZE * G32(r31, 16));
-    gui_insert(out, &size, e1 + GUI_PARAM_SIZE * G32(r31, 16), f + G32(f, GUI_PARAMS) + GUI_PARAM_SIZE * s12,
-               GUI_PARAM_SIZE * G32(r12, 16));
-    /* the two instances after the last one, padded to 16 */
-    nid = G32(out, GUI_NEXT_ID);
-    uint8_t inst[2 * GUI_INST_SIZE + 8] = { 0 };
-    for (uint32_t i = 0; i < GUI_INST_SIZE; i++) inst[i] = r31[i], inst[GUI_INST_SIZE + i] = r12[i];
-    G32(inst, 0) = nid, G32(inst, 8) = NONE, G32(inst, 28) = P;
-    G32(inst, GUI_INST_SIZE) = nid + 1, G32(inst, GUI_INST_SIZE + 28) = P + G32(r31, 16);
-    i1 = G32(out, GUI_INSTS) + GUI_INST_SIZE * n;
-    gui_insert(out, &size, i1, inst, sizeof inst);
-    G32(gui_inst(out, n - 1), 8) = n;                    /* Anm_mesM_08 -> the new row, Anm_line -> the new line */
-    G32(gui_inst(out, LINE_INST), 8) = n + 1;
+    P = G32(out, GUI_N_PARAM), K = G32(out, GUI_N_KEY), T = G32(out, GUI_N_TRACK), nid = G32(out, GUI_NEXT_ID);
+    /* the params after the last param (no existing index moves) */
+    at = G32(out, GUI_PARAMS) + GUI_PARAM_SIZE * P;
+    gui_insert(out, &size, at, 0, pad16(GUI_PARAM_SIZE * np));
+    for (uint32_t k = 0, q = P; k < ADD_N; k++) {
+        const uint8_t *s = gui_inst(f, s_add[k].src);
+        for (uint32_t i = 0; i < GUI_PARAM_SIZE * G32(s, 16); i++)
+            out[at + GUI_PARAM_SIZE * (q - P) + i] = f[G32(f, GUI_PARAMS) + GUI_PARAM_SIZE * G32(s, 28) + i];
+        first[k] = q;
+        q += G32(s, 16);
+    }
+    /* the instances after the last one, then the sibling links */
+    at = G32(out, GUI_INSTS) + GUI_INST_SIZE * n;
+    gui_insert(out, &size, at, 0, pad16(GUI_INST_SIZE * ADD_N));
+    for (uint32_t k = 0; k < ADD_N; k++) {
+        uint8_t *c = out + at + GUI_INST_SIZE * k;
+        for (uint32_t i = 0; i < GUI_INST_SIZE; i++) c[i] = gui_inst(f, s_add[k].src)[i];
+        G32(c, 0) = nid + k, G32(c, 8) = NONE, G32(c, 28) = first[k];
+    }
+    for (uint32_t k = 0; k < ADD_N; k++) G32(gui_inst(out, s_add[k].link), 8) = n + k;
     /* their instance tracks and keys, copies of the originals' after the last ones: the track sets the instance's
      * Execute (0xa33b5c) at the flow's start (0x91bb58), as GU's code sets it on the instances it creates
-     * (0x91b718); an instance without one never runs (playtest: the tenth row drew no text) */
-    uint32_t K = G32(out, GUI_N_KEY);
-    uint8_t trk[2 * GUI_TRACK_SIZE], key[2 * GUI_KEY_SIZE];
-    for (uint32_t i = 0; i < GUI_TRACK_SIZE; i++) trk[i] = t31[i], trk[GUI_TRACK_SIZE + i] = t12[i];
-    for (uint32_t i = 0; i < GUI_KEY_SIZE; i++)
-        key[i] = f[G32(f, GUI_KEYS) + GUI_KEY_SIZE * G32(t31, 16) + i],
-        key[GUI_KEY_SIZE + i] = f[G32(f, GUI_KEYS) + GUI_KEY_SIZE * G32(t12, 16) + i];
-    G32(trk, 8) = nid, G32(trk, 16) = K;
-    G32(trk, GUI_TRACK_SIZE + 8) = nid + 1, G32(trk, GUI_TRACK_SIZE + 16) = K + 1;
-    gui_insert(out, &size, G32(out, GUI_TRACKS) + GUI_TRACK_SIZE * G32(out, GUI_N_TRACK), trk, sizeof trk);
-    gui_insert(out, &size, G32(out, GUI_KEYS) + GUI_KEY_SIZE * K, key, sizeof key);
-    G32(out, GUI_N_TRACK) += 2, G32(out, GUI_N_KEY) += 2, G32(out, GUI_N_ITRACK) += 2;
-    /* their PosY values and names at the file's end (pool / string offsets: unbounded) */
-    uint32_t fpos = size;
-    FIELD(float, out, fpos) = y[0], FIELD(float, out, fpos + 4) = y[1];
-    size += 8;
-    for (int k = 0; k < 2; k++) {
-        for (int c = 0; c < 12; c++) out[size + c] = (uint8_t)names[k][c];
+     * (0x91b718); an instance without one never runs (issue #67: the tenth row drew no text) */
+    at = G32(out, GUI_TRACKS) + GUI_TRACK_SIZE * T;
+    gui_insert(out, &size, at, 0, pad16(GUI_TRACK_SIZE * ADD_N));
+    for (uint32_t k = 0; k < ADD_N; k++) {
+        uint8_t *c = out + at + GUI_TRACK_SIZE * k;
+        for (uint32_t i = 0; i < GUI_TRACK_SIZE; i++) c[i] = trk[k][i];
+        G32(c, 8) = nid + k, G32(c, 16) = K + k;
+    }
+    at = G32(out, GUI_KEYS) + GUI_KEY_SIZE * K;
+    gui_insert(out, &size, at, 0, pad16(GUI_KEY_SIZE * ADD_N));
+    for (uint32_t k = 0; k < ADD_N; k++)
+        for (uint32_t i = 0; i < GUI_KEY_SIZE; i++)
+            out[at + GUI_KEY_SIZE * k + i] = f[G32(f, GUI_KEYS) + GUI_KEY_SIZE * G32(trk[k], 16) + i];
+    G32(out, GUI_N_TRACK) += ADD_N, G32(out, GUI_N_KEY) += ADD_N, G32(out, GUI_N_ITRACK) += ADD_N;
+    /* the moved PosY values and the names at the file's end */
+    for (uint32_t k = 0; k < ADD_N; k++) {
+        if (!s_add[k].rows) continue;
+        FIELD(float, out, size) = gui_float(f, pp[k]) + s_add[k].rows * sp;
+        G32(out + G32(out, GUI_PARAMS) + GUI_PARAM_SIZE * (first[k] + (uint32_t)pp[k] -
+            G32(gui_inst(f, s_add[k].src), 28)), 16) = size - G32(out, GUI_FLOATS);
+        size += 4;
+    }
+    for (uint32_t k = 0; k < ADD_N; k++) {
+        for (int c = 0; c < 12; c++) out[size + c] = (uint8_t)s_add[k].name[c];
         G32(gui_inst(out, n + k), 20) = size - G32(out, GUI_STRINGS);
         size += 12;
     }
-    size = (size + 15) & ~15u;
-    G32(out + G32(out, GUI_PARAMS) + GUI_PARAM_SIZE * (P + (uint32_t)p31 - s31), 16) = fpos - G32(out, GUI_FLOATS);
-    G32(out + G32(out, GUI_PARAMS) + GUI_PARAM_SIZE * (P + G32(r31, 16) + (uint32_t)p12 - s12), 16) =
-        fpos + 4 - G32(out, GUI_FLOATS);
+    size = pad16(size);
     G32(out, GUI_N_PARAM) = P + np;
-    G32(out, GUI_N_INST) = n + 2;
-    G32(out, GUI_NEXT_ID) = nid + 2;
+    G32(out, GUI_N_INST) = n + ADD_N;
+    G32(out, GUI_NEXT_ID) = nid + ADD_N;
     G32(out, 8) = size;
     ((void (*)(void *, void *))(*(uint32_t **)res)[RES_FREE / 4])(res, f);
     FIELD(uint8_t *, res, 0x64) = out;
-    s_gui_n = n + 2;
-    logf("wystone ui: menu_left patched: %u -> %u instances, %u -> %u params, row %u at y %d, line %u at y %d, "
-         "%u -> %u bytes", n, n + 2, P, P + np, n, (int)y[0], n + 1, (int)y[1], G32(f, 8), size);
+    s_gui_n = n + ADD_N;
+    logf("wystone ui: menu_left patched: %u -> %u instances, %u -> %u params, row %u, line %u, right column %u..%u, "
+         "%u -> %u bytes", n, n + ADD_N, P, P + np, ROW9_INST, LINE9_INST, COL2_INST, COL2_LINE, G32(f, 8), size);
 }
 
 /* The fixup runs once per .gui load, and a hook inside it kept the whole 4.7 KB function in MHGU Recomp's interpreter:
@@ -436,7 +494,7 @@ int wui_init_c(uint32_t *regs)
     if (!ten((uint8_t *)regs[R4])) return 0;
     const uint32_t *gu = (const uint32_t *)regs[8];
     for (int i = 0; i < 9; i++) s_rows[i] = gu[i];
-    s_rows[9] = s_gui_n - 2;
+    s_rows[9] = ROW9_INST;
     regs[R1] = 10;
     regs[8] = (uint32_t)(uintptr_t)s_rows;
     regs[8 + 3] = (uint32_t)(uintptr_t)s_lines;
@@ -454,7 +512,7 @@ int wui_menu_setup_c(uint32_t *regs)
         s_count = regs[R2] + 1;
         regs[R2] = s_count;
     }
-    row_show(FIELD(void *, menu, 0x24), s_gui_n - 1, regs[R1] == 0 && regs[R2] >= 10);
+    row_show(FIELD(void *, menu, 0x24), LINE9_INST, regs[R1] == 0 && regs[R2] >= 10);
     return 0;
 }
 
@@ -509,7 +567,7 @@ HI_ENTRY(wui_row)
     if (row == OUR_ROW && row < s_count) set_text(menu, regs[R5], s_text[s_lang].entry);
     else if (row > OUR_ROW && row < s_count) msg_set(menu, regs[R5], 1, 1, hi[4], labels[row - 1]);
     if (row == 8 && s_count > 9) {
-        uint32_t e9 = s_gui_n - 2;      /* our row instance (wui_init); r6's table has 9 rows, its [9] is row 0's 3 */
+        uint32_t e9 = ROW9_INST;        /* our row instance (wui_init); r6's table has 9 rows, its [9] is row 0's 3 */
         msg_set(menu, e9, 1, 1, hi[4], labels[8]);
         ui_colour(menu, e9, 1, row_colour(grey[9], hl == 9, 0, 0));
     }
@@ -520,14 +578,55 @@ HI_ENTRY(wui_row)
     return 0;
 }
 
-/* 0x5c25cc (the menu's sub-list texts done, r8 the menu): our sub-list's rows */
+/* 0x5c25cc (the menu's sub-list texts done, r8 the menu; every frame, any sub-list or none): our sub-list's rows; the
+ * picker's window doubled with its right column (gui_patch's copies one column width to the right, its lines as GU
+ * shows the left column's, the cursor frame on the cursor's column, each cell coloured by the cursor cell); any other
+ * time GU's width and cursor frame back and the right column hidden */
 HI_ENTRY(wui_subtext)
 {
-    uint8_t *menu = (uint8_t *)hi[2];
+    uint8_t *menu = (uint8_t *)hi[2], *list = FIELD(uint8_t *, menu, 0xb4);
+    void *gui = FIELD(void *, menu, 0x24);
+    int ours = FIELD(uint32_t, menu, 0x98) == 0 && FIELD(uint32_t, menu, 0x9c) == OUR_SUBTYPE;
     (void)regs;
-    if (FIELD(uint32_t, menu, 0x98) != 0 || FIELD(uint32_t, menu, 0x9c) != OUR_SUBTYPE) return 0;
-    for (int r = 0; r < (s_pick < 0 ? 2 : PICK_ROWS); r++)
-        set_text(menu, s_sub_elem[r], s_pick < 0 ? slot_text(r, 0) : pick_text(r, 0));
+    if (!ten(menu) || !list) return 0;
+    if (!ours || s_pick < 0) {
+        if (s_wide) {
+            gui_set_sclx(gui, FIELD(uint32_t, list, LIST_WINDOW), s_sclx);
+            gui_set_x(gui, FIELD(uint32_t, list, LIST_CURSOR), s_curx);
+            s_wide = 0;
+        }
+        for (int k = 0; k < COL2_ROWS; k++) row_show(gui, COL2_INST + k, 0);
+        row_show(gui, COL2_LINE, 0);
+        if (ours)
+            for (int r = 0; r < 2; r++) set_text(menu, s_sub_elem[r], slot_text(r, 0));
+        return 0;
+    }
+    if (!s_wide) {
+        s_sclx = gui_get_sclx(gui, FIELD(uint32_t, list, LIST_WINDOW));
+        s_curx = gui_get_x(gui, FIELD(uint32_t, list, LIST_CURSOR));
+        s_wide = 1;
+        logf("wystone ui: picker window %u SclX %d/10, cursor %u x %d, list gui %x menu gui %x",
+             FIELD(uint32_t, list, LIST_WINDOW), (int)(s_sclx * 10), FIELD(uint32_t, list, LIST_CURSOR), (int)s_curx,
+             (uint32_t)(uintptr_t)FIELD(void *, list, 0x24), (uint32_t)(uintptr_t)gui);
+    }
+    float w = WINDOW_UNIT * s_sclx;
+    gui_set_sclx(gui, FIELD(uint32_t, list, LIST_WINDOW), 2 * s_sclx);
+    gui_set_x(gui, FIELD(uint32_t, list, LIST_CURSOR), s_curx + (float)s_col * w);
+    for (int r = 0; r < PICK_ROWS; r++) {
+        set_text(menu, s_sub_elem[r], pick_text(r, 0, 0));
+        ui_colour(menu, s_sub_elem[r], 1, row_colour(menu[0xad + r], !s_col && r == s_row, 0, 0));
+    }
+    for (int r = 0; r < COL2_ROWS; r++) {
+        gui_set_x(gui, COL2_INST + r, w);
+        row_show(gui, COL2_INST + r, 1);
+        set_text(menu, COL2_INST + r, pick_text(r, 1, 0));
+        ui_colour(menu, COL2_INST + r, 1, row_colour(menu[0xad + r], s_col && r == s_row, 0, 0));
+    }
+    gui_set_x(gui, COL2_LINE, w);
+    row_show(gui, COL2_LINE, 1);
+    for (uint32_t k = 0; k < FIELD(uint32_t, list, LIST_LINES); k++)
+        gui_show(gui, COL2_LINE, FIELD(uint32_t *, list, LIST_LINE_OBJ)[k],
+                 k < FIELD(uint32_t, list, LIST_N) && k < COL2_ROWS);
     return 0;
 }
 
@@ -561,26 +660,36 @@ int wui_open_c(uint32_t *regs)
     return 1;
 }
 
-/* the picker opens on slot k: each stone row at the slot's level when it holds that stone, else Lv1; the cursor on
- * the slot's stone */
-static void pick_open(uint8_t *box, int k)
+/* the picker's cursor on cell (r, c): GU's cursor moves up / down in that column's rows only (the right column has 4:
+ * its empty fifth cell is never reached) */
+static void pick_cursor(uint8_t *box, int c, int r)
 {
-    int t = 0, l = 0;
-    uint32_t r = 0;
-    if (!wystone_sel(k, &t, &l)) t = 0;
-    for (int i = 1; i < PICK_ROWS; i++) {
-        s_lv[i] = s_order[i - 1] == t ? (uint8_t)l : 1;
-        if (s_order[i - 1] == t) r = (uint32_t)i;
-    }
-    s_pick = k;
-    sub_open(box, PICK_ROWS, r);
+    cursor_setup(box + 0x150, c ? COL2_ROWS : PICK_ROWS, 1, 0);
+    cursor_mode(box + 0x150, 0);
+    box[0x15d] = (uint8_t)r;
+    FIELD(uint32_t, box, 0x84) = (uint32_t)r;
+    s_row = r, s_col = c;
 }
 
-/* A on picker row r: the slot takes that stone (row 0: none) unless the other slot holds its type */
+/* the picker opens on slot k, the cursor on the slot's stone: Lv1 in the left column (row 1 + its index), Lv2 in the
+ * right (row = its index), none on No Wystone */
+static void pick_open(uint8_t *box, int k)
+{
+    int t = 0, l = 0, r = 0, c = 0;
+    if (!wystone_sel(k, &t, &l)) t = 0;
+    for (int i = 0; i < COL2_ROWS; i++)
+        if (s_order[i] == t) c = l == 2, r = c ? i : i + 1;
+    s_pick = k;
+    sub_open(box, PICK_ROWS, 0);
+    pick_cursor(box, c, r);
+}
+
+/* A on the picker's cell (r, s_col): the slot takes that stone (No Wystone: none) unless the other slot holds its
+ * type */
 static int pick(int r)
 {
     uint8_t *u = userinfo();
-    int t = r ? s_order[r - 1] : 0, ot, ol;
+    int t = cell_type(r, s_col), ot, ol;
     if (!u) return 0;
     if (t && wystone_sel(1 - s_pick, &ot, &ol) && ot == t) {
         logf("wystone ui: slot %u: type %u is the other slot's", s_pick, t);
@@ -588,14 +697,15 @@ static int pick(int r)
         return 0;
     }
     u[SEL_TYPE + s_pick] = (uint8_t)t;
-    u[SEL_LEVEL + s_pick] = t ? s_lv[r] : 0;
+    u[SEL_LEVEL + s_pick] = t ? (uint8_t)(s_col + 1) : 0;
     logf("wystone ui: slot %u = type %u level %u", s_pick, u[SEL_TYPE + s_pick], u[SEL_LEVEL + s_pick]);
     return 1;
 }
 
 /* 0x7140fc (the box's state 3 before its case switch, r4 the box): our sub-list's update, as 0x718084's: A opens
- * the picker / picks, left / right change a picker row's level, B goes back (the slot list, then the top list:
- * 0x713db8's path when the case returns 0), else the cursor moves; the help line follows the cursor */
+ * the picker / picks, left / right change the picker's column (row 4 goes to the right column's last row), B goes
+ * back (the slot list, then the top list: 0x713db8's path when the case returns 0), else the cursor moves; the help
+ * line follows the cursor */
 int wui_sub_c(uint32_t *regs)
 {
     uint8_t *box = (uint8_t *)regs[R4], *pad = *(uint8_t **)MAIN(PAD);
@@ -627,20 +737,24 @@ int wui_sub_c(uint32_t *regs)
         FIELD(uint32_t, box, 0x40) = 1;
         s_help = 0;
         return 0;
-    } else if (s_pick >= 0 && r > 0 && (rep & (BTN_LEFT | BTN_RIGHT))) {
-        s_lv[r] = (uint8_t)(3 - s_lv[r]);
+    } else if (s_pick >= 0 && (rep & (s_col ? BTN_LEFT : BTN_RIGHT))) {
+        pick_cursor(box, !s_col, r < COL2_ROWS ? r : COL2_ROWS - 1);
+        r = s_row;
         play_se(0, 6);
+    } else if (s_pick >= 0 && (rep & (BTN_LEFT | BTN_RIGHT))) {
+        /* no column further out */
     } else {
         static uint32_t s_n;
         uint8_t *cur = box + 0x150;
         cursor_move(cur, rep);
         r = (box[0x15e] * FIELD(uint16_t, box, 0x160) + box[0x15d]) & 0xffff;
         FIELD(uint32_t, box, 0x84) = (uint32_t)r;
+        s_row = r;
         if (s_pick >= 0 && (rep & BTN_UPDOWN) && ++s_n <= 40)     /* playtest 2: the 5th row never reached */
             logf("wystone ui: picker row %d: cursor rows %u, total %u, page %u of %u, count %u", r, cur[0xe],
                  FIELD(uint16_t, cur, 0x14), FIELD(uint16_t, cur, 0x10), FIELD(uint16_t, cur, 0x12),
                  ((uint32_t (*)(void *))(*(uint32_t **)cur)[CURSOR_COUNT / 4])(cur));
     }
-    help(s_pick < 0 ? slot_text(r & 1, 1) : pick_text(r < PICK_ROWS ? r : 0, 1));
+    help(s_pick < 0 ? slot_text(r & 1, 1) : pick_text(r < (s_col ? COL2_ROWS : PICK_ROWS) ? r : 0, s_col, 1));
     return 0;
 }

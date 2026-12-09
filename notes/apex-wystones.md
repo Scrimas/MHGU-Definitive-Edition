@@ -322,6 +322,11 @@ Seregios 0.90 / 0.85), Seregios' slot-19 turn constants, Najarala's slot-127 act
   strings +0x104. The rows Anm_mesM_00..08 have 22 params each, the last ones in the file (0x435..0x44a), placed by
   their own PosY param (0, 36, .., 288), no keyframes. Pol_line00..08 are animation objects of the animation 'line'
   (11 objects, 9 sequences) that the instance Anm_line (12) plays.
+- gui_patch adds 7 instances (index 32 + k, s_add): the tenth row and line below, then the picker's right column
+  (four copies of Anm_mesS_00..03 chained after Anm_mesS_05, a copy of Anm_line_s after it), each insertion zero
+  padded to 16 bytes. Checked offline (host build of the module's gui_patch on GU's 7 languages and HD UI v4's
+  English): GU's instances, the tenth row and line decode as the one-row patch made them, the copies' params, tracks
+  and keys equal their sources'.
 - gui_patch (slot 16 of each rGUI's own copy of the vtable, before GU's fixup: the hook gui_new at the factory's
   vptr store 0xb7f218 gives it; 0xb7f988's bytes, whose first 0x10 Switch Axe Amped checks (issue #70), stay GU's;
   once per .gui load: a name test on the last instance first): menu_left with GU's
@@ -363,14 +368,29 @@ Seregios 0.90 / 0.85), Seregios' slot-19 turn constants, Najarala's slot-127 act
 - Sub-list: confirm opens a 2-row sub-list (wui_open 0x71416c, MID_EXIT 0x714298; subtype 6, which GU's text switch
   skips; texts wui_subtext 0x5c25cc; update wui_sub 0x7140fc in state 3 with +0x74 = 9, past GU's cases), one row per
   slot with its stone's item name. A slot opens the picker in the same window (0x5c4108 with 5 rows, the cursor reset
-  by 0x54edec): No Wystone, Brace, Force, Element, Drive, each stone row showing its item name at the row's level,
-  left / right (pad 0x80 / 0x20, stick 0x80000 / 0x20000: the cursor's direction table 0x162d0c0, inferred) Lv1 <->
-  Lv2; confirm picks (the other slot's type is refused with GU's refusal SE 3, a greyed entry's, 0x7141a8 -> 0x714060,
+  by 0x54edec), two columns: left No Wystone, Lv1 Brace, Force, Element, Drive (GU's sub rows), right Lv2 Brace ..
+  Drive beside the first four rows; the fifth right cell is empty and never reached (the cursor is set up with 4 rows
+  in the right column). Left / right (pad 0x80 / 0x20, stick 0x80000 / 0x20000: the cursor's direction table
+  0x162d0c0, inferred) change the column (row 4 goes to the right column's row 3); confirm picks (the other slot's type is refused with GU's refusal SE 3, a greyed entry's, 0x7141a8 -> 0x714060,
   and a log line), back returns to the slots, then to the top list. GU's cursor has no 4-row clamp (setup 0x54edec:
   +0xe = +0x14 = n, +0x12 = 1; move 0x54ee98 wraps at vt+0x2c = 0x54f2e8 -> 0x557d58, +0x14 % +0xe else +0xe = 5; GU
   opens its own 5-row sub-list the same way at 0x7144bc). No code in 0x712000..0x72c000 writes the sub-cursor
   box+0x15d..0x164. Not settled: one build could not reach the fifth row; wui_sub logs the cursor fields after
   cursor_move on each change.
+- Picker width (C): the sub window Anm_Window_sub is window_main.gui, a 9-slice whose background Pol_Bg is 20 x 20
+  scaled by the instance's SclX / SclY (corners and edges keep their size: ReferenceScale 1), so the window is
+  20 x SclX wide (11.5: 230 px) and the row height 20 x 1.8 = 36 px is its SclY step (setCount 0x5c5500 -> 0x570468:
+  +0xa4 is SclY). Instance fields and setters / getters: PosX +0x90 (0x545a40 / 0x545a78), PosY +0x94 (0x545ac0 /
+  0x545af8), SclX +0xa0 (0x54606c / 0x5460a4), SclY +0xa4 (0x5460ec / 0x546124). No code of the left menu or the
+  Item Box sets SclX (the setter's 13 callers are elsewhere), and the cursor frame (0x5c56e8, list +0x88) only gets
+  its PosY (row x list +0x58), so wui_subtext doubles SclX while the picker is open, puts the right column (gui_patch
+  copies of Anm_mesS_00..03 and Anm_line_s, PosX = one column width at run time) beside it, the cursor frame's PosX
+  one column right in the right column, and every other frame (any sub-list or none; 0x5c25cc runs each frame, the
+  subtype switch 0x5c22d8 skips to it for subtype 0) restores GU's SclX / PosX and hides the copies. The sub lines
+  (Anm_line_s, 'line_s' Pol_line00..04, 226 px) and the cursor (Anm_cursor_s, 225 px) fit one column. The copies'
+  lines follow GU's rule for the left column (line k shown while k < the row count), limited to the 4 right rows.
+  Each cell's colour is set after GU's (0x5c21c0..0x5c22d4 colour the sub rows by the cursor row through 0x54700c,
+  a plain store): highlighted only in the cursor's column.
 - Help line: the highlighted stone's item description, own text on the entry and on "No Wystone": GU's help object =
   object 4 of 0x55d2b4([0x1899458], 0) (0x65e5bc), its text setter vt+0x64 (0x6429a4's), its cache +0x54 (u8) /
   +0x56 (u16) cleared so GU's next help text goes through (inferred).
