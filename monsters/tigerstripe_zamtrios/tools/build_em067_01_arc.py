@@ -458,11 +458,15 @@ def motion_bank(S, b, notes):
 # Area changes: the five per-monster area files (manifest fields 40 area_link, 41 area_eat, 42 map_info, 43
 # area_select, 44 area_patrol) are keyed by map (XFS records mMapNo; map_info = 86-byte blocks per map). GU Zamtrios'
 # cover map 14 only (its other stages are single-area arenas), so on the Dunes (map 5) Tigerstripe had no next area
-# and never left. 4U keeps no area data in the monster arcs (em022 / em092 have none), so ours are GU Diablos'
-# (em007_00: a large ground monster of the Dunes, map 5 areas 1-5, 7, 10 incl. the spawn area 4; no patrol data,
-# as every GU Dunes route of it).
+# and never left. The files are GU Diablos' (em007_00: a large ground monster of the Dunes, map 5 areas 1-5, 7, 10 incl.
+# the spawn area 4; no patrol data, as every GU Dunes route of it) with their map-5 records from 4U em092's own
+# stage-17 data (2026-12-06, the user's rule: every area change as in 4U; until then Diablos' map-5 records, a wrong
+# species: tools/routes_native.py): areas 1 / 3 / 4 / 5 / 7 / 10 and 4U's hops, stay timers and routing; sleep 3 /
+# eat 4 = 4U uEm022 vtable slot 66 0x75a800 on stage 17 (C, the area-move audit). Its 5 -> 7 has no exit / surface
+# point of its group on GU's map; 4U's own exit / entry points (its data file's AR4U, module/area4u.c) carry it.
 AREA_DONOR = ('/nativeNX/arc/enemy/em007_00.arc', 'em007_00')
 AREA_FIELDS = {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select', 44: 'area_patrol'}
+NATIVE_MAPS = [(17, [3], [4])]                  # [(4U stage, sleep, eat)] (routes_native)
 
 
 def area_files(rom, gtype, notes):
@@ -473,9 +477,12 @@ def area_files(rom, gtype, notes):
         src = [(p, t, d) for p, t, d in g if p == 'enemy\\%s\\%s' % (kind, AREA_DONOR[1])]
         assert len(src) == 1 and src[0][1] == gtype[k], (k, kind)
         out[k] = ('enemy\\%s\\em067_01' % kind, src[0][1], src[0][2])
-    notes.append('area data (fields 40-44): GU %s (map 5 / 22 routes; GU em067_00 covers map 14 only)' %
+    notes.append('area data (fields 40-44): GU %s\'s files (GU em067_00 covers map 14 only), map 5 from 4U em092' %
                  AREA_DONOR[1])
-    return out
+    import routes_native, routes4u
+    area, _ = routes_native.area_files(rom, 92, routes4u.emc_of('em092'), {AREA_FIELDS[k]: v[2] for k, v in out.items()},
+                                       NATIVE_MAPS, 'em067_00', notes)
+    return {k: (p, t, area[AREA_FIELDS[k]]) for k, (p, t, d) in out.items()}
 
 
 def attackdata(gu, notes):
@@ -601,7 +608,7 @@ def main():
         assert fid <= FILE_ID_LAST, 'file IDs past the allocations.toml range: widen file_ids'
         new_files.append((fid,) + own[k])
         manifest[k] = fid
-        src_of[k] = 'GU %s (area data)' % AREA_DONOR[1] if k in AREA_FIELDS else 'converted (4U em092)'
+        src_of[k] = 'GU %s + 4U em092 map 5 (area data)' % AREA_DONOR[1] if k in AREA_FIELDS else 'converted (4U em092)'
     for k in range(51):
         if k not in own and manifest[k] != -1: src_of[k] = 'shared (GU em067_00, its file ID)'
 

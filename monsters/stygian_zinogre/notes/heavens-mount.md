@@ -70,9 +70,10 @@ game rule, 1 x 1 grid, first BVH kept, a guess).
   area = the one left, variant 0; none found = no write (the old position stays). Per 4U neighbour: far = the SIS exit
   centre toward it, edge = the SIS arrival from it (hunters' points: 4U keeps no monster points, inferred), angle = the
   arrival facing; + one flags-0x34 point per area (types 0 / 1 / 5 / 6 / 8). Record layout in the tool. Guess: the walk
-  / jump between edge and far point is GU Zinogre's own motion (4U's area-6 -> 7 exit is a climb of several wall jumps;
-  GU's exit script is one move).
-- Deviation: way_point stays GU's empty form (no 4U waypoints: the route follower walks straight to the edge point);
+  / jump between edge and far point is GU Zinogre's own motion (corrected 2026-12-08: 4U's area-6 -> 7 route is a plain
+  walk over its route steps, no jump in any step script, C; core 4.2.0 walks it by AR4W, maps/dunes_night/notes
+  section 8).
+- Deviation: way_point stays GU's empty form (no 4U waypoints; since core 4.2.0 the walk follows 4U's route steps from AR4W);
   area_patrol emptied (no patrol walks).
 
 ### Partners on the alias

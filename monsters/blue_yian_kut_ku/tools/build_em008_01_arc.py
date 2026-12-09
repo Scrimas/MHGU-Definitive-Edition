@@ -66,6 +66,15 @@ P0 = 'enemy\\em008\\em008_00\\'  # GU variant 0
 P = 'enemy\\em008\\em008_01\\'   # ours
 # manifest fields with our own file: IDs are given in this order (append only: IDs never move once shipped)
 OWN_ORDER = [0, 3, 8, 33, 32, 17, 22, 46, 47, 48, 49, 50, 12]
+OWN_LATE = [40, 41, 42, 43]      # own since 2026-12-06 (below), IDs after the shipped ones (append only); each only when
+                                 # it differs from GU's
+# His area files (2026-12-06, the area-move audit's group 2, the user's rule: every area change as in 4U): GU
+# em008_00's map-11 area_link lacks 4U em008's one-hops 3>6, 7>5, 8>6 (C), so his area files carry the Ancestral Steppe
+# (map 11) from 4U em008's stage-1 data (tools/routes_native.py: hops, stay timers, routing). Sleep 5 = 4U uEm007
+# vtable slot 66 0x6f6cd8 on stage 1 (C); no eating area: uEm007 has no hunger move (C, no caller of 0x942358). GU's
+# other maps untouched.
+NATIVE_MAPS = [(1, [5], [])]
+AREA_KINDS = {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select'}
 DT_DIR = os.path.join(ROOT, 'dump/converted/em008')            # build.py step dt
 # His look (the user, 2026-11-29, after Black Diablos 0.2.5: "Bekommen wir das auch so beim blauen Yian Kut-Ku hin";
 # a preview, then "Yes, Blue too"). In 4U Blue Yian Kut-Ku IS Kut-Ku's model with other albedo maps (C: all 13 em008
@@ -463,6 +472,15 @@ def main():
         ents.append((path, typ, data))
         own[k] = (path, typ)
     notes.append('carves: 4U em008 High / G tables in hagi s2 / s4 (tools/hagi_em008_01.py)')
+    import routes_native                 # his area files: the Ancestral Steppe from 4U em008's stage-1 data (OWN_LATE)
+    files = {kind: gfile(k) for k, kind in AREA_KINDS.items()}
+    area, _ = routes_native.area_files(rom, 8, S[('enemy\\em007\\data\\em007_cmd', 0x3AABBA02)], files,
+                                       NATIVE_MAPS, 'em008_00', notes)
+    for k, kind in AREA_KINDS.items():
+        if area[kind] == files[kind]: continue
+        typ = ghash[fileid_entry(img, gman[k])][1]
+        ents.append(('enemy\\%s\\em008_01' % kind, typ, area[kind]))
+        own[k] = ('enemy\\%s\\em008_01' % kind, typ)
 
     # ---- the shared GU em008_00 files: everything but what ours replace and em008_00's model (MOD, MRL, textures)
     replaced = {ghash[fileid_entry(img, gman[k])] for k in own if gman[k] != -1}
@@ -480,15 +498,18 @@ def main():
 
     # ---- manifest: own fields -> our IDs (field order: IDs only ever grow), the rest = em008_00's IDs
     new_files, manifest, src_of = [], list(gman), {}
-    assert set(own) <= set(OWN_ORDER), 'add new own fields at the end of OWN_ORDER: %s' % (set(own) - set(OWN_ORDER))
-    for k in [k for k in OWN_ORDER if k in own]:
+    assert set(own) <= set(OWN_ORDER) | set(OWN_LATE), 'add new own fields at the end of OWN_LATE: %s' % (
+        set(own) - set(OWN_ORDER) - set(OWN_LATE))
+    for k in [k for k in OWN_ORDER + OWN_LATE if k in own]:
         fid = FILE_ID_BASE + len(new_files)
         assert fid <= FILE_ID_LAST, 'file IDs past the allocations.toml range: widen file_ids'
         new_files.append((fid,) + own[k])
         manifest[k] = fid
         src_of[k] = 'GU em008_00 model, albedo in his 4U colours' if k == 0 else \
                     'GU em008_00 parts states' if k == 3 else \
-                    'GU em008_00 + 4U em007 bank-4 records' if k == CALL_FIELD else 'converted (4U em008)'
+                    'GU em008_00 + 4U em007 bank-4 records' if k == CALL_FIELD else \
+                    'GU em008_00 %s, map 11 from 4U em008\'s stage-1 data' % AREA_KINDS[k] if k in AREA_KINDS else \
+                    'converted (4U em008)'
     for k in range(51):
         if k not in own and manifest[k] != -1: src_of[k] = 'shared (GU em008_00, its file ID)'
 

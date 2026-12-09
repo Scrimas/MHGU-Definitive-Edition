@@ -4,7 +4,13 @@ kind = "monster"
 title = "Blue Yian Kut-Ku"
 class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.2.7 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.2.7"       # bump on every published change of this monster's files (data, assets or code); 0.2.6:
+version = "0.2.8"       # bump on every published change of this monster's files (data, assets or code); 0.2.8
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                         # (2026-12-06, area moves): his Ancestral Steppe (map 11) records from 4U em008's stage-1 data
+                         # (4U's one-hops 3 > 6, 7 > 5, 8 > 6 were missing, stay timers, routing; sleep 5, no eating
+                         # area: 4U's Kut-Ku class has no hunger move; tools/routes_native.py, the user's rule: every
+                         # area change as in 4U): own area files, file IDs after the shipped ones; 0.2.6:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura); his
                         # frenzy eye self-lit, eye and veins on his own 4U em008 texture (em008_01_01_BM);
                         # the 4U frenzy layer for the core frenzy engine (his em008 tint, frenzy eye and veins in

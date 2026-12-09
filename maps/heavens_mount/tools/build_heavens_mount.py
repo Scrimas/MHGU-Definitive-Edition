@@ -41,7 +41,9 @@ unchanged), GU area 9 is left over: no 4U SIS exit leads there (S: unreachable),
     relation\\m24\\m24aNN regenerated from the 4U floors (stage4u2gu relation_for), point_pos / way_point of areas
     0..8 = GU's own empty forms (m24a00's), area_patrol\\_map24 emptied (GU patrol points sit on GU terrain); the
     per-area camera XFS etc\\m24aNNd-cam of areas 0..8 removed (GU rail cameras of GU terrain; the Sanctuary / 4U
-    m08 ship none).
+    m08 ship none). Monster routes (1.3.0): package.toml [routes], each listed area file of a GU-native monster with
+    its map-24 records from its 4U stage-5 data, at alloc.route_path (tools/routes_heavens_mount.py, which checks
+    them against 4U and holds the monsters left out).
 Kept GU: area 9's files, the stage SE (snd_m24d), pec_m24d, snd_fs_ase24, setItemData, stage shells, area_select\\_map24
 (empty in GU). Deviations / G: see monsters/stygian_zinogre/notes/heavens-mount.md.
 """
@@ -701,6 +703,13 @@ def build_map_com(rep):
     wmap = ('stage\\%sd\\%sd' % (G, G), T_WMAP)
     out = [(p, t, s4.rocket_spots(d, spots) if (p, t) == wmap else d) for p, t, d in out]
     rows.append((wmap[0], 'supply rocket landing points -> %s (4U m05 points, areas 0 / 4 rocket_spot)' % spots))
+    # the GU-native monsters' own area data on this map (package.toml [routes], routes_heavens_mount.py: checked
+    # against 4U there; new paths, appended)
+    import routes_heavens_mount
+    for p, t, d in routes_heavens_mount.routes_entries(graph, rep):
+        out.append((p, t, d))
+        rows.append((p, 'GU %s with map 24 from 4U %s stage 5 (routes_heavens_mount)' % (
+            p.split('\\')[1], routes_heavens_mount.M4U[p.split('\\')[-1][:8]])))
     rep['map_com'] = rows + rel
     rep['map_com_dropped'] = dropped
     assert len([r for r in rows if r[0].endswith(('-g00', '-w00', '-g00-shell', '-w00-shell', '-cam'))]) == 5 * N4

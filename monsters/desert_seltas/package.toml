@@ -8,7 +8,24 @@ main = "desert_seltas_queen"  # the entry the installer shows (name, icon; "with
                               # keeps him first (its order orders the appended quests)
 class = "Neopteron"        # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.24 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.24"      # bump on every published change of this package's files (data, assets or code); 0.1.23:
+version = "0.1.26"      # bump on every published change of this package's files (data, assets or code); 0.1.26
+                        # (2026-12-08, his area moves by digging as in 4U): Desert Seltas walks his 4U route on the
+                        # surface, digs in (his g1 s34), and surfaces at his own point 0 of the next area (4U's g20 s0)
+                        # on every map: his own area-move record (data file section AATO: move types 3, kinds 1 / 4 / 5;
+                        # the core's module/area_kinds.c, older cores ignore it), kind scripts g1 s102 / s103 appended to
+                        # his AI table (build_seltas_arc.py area_kinds), AR4U entries at own point 0 (tools/leave4u.py
+                        # ENTRY_OWN_POINT_0); not played; 0.1.25
+                        # (2026-12-08, night Dunes): the Queen's 11374 (with Desert Seltas) on the night Dunes (allocations.toml quest_maps, maps/dunes_night: 4U's night
+                        # area moves there from its stage-18 data, its data file's AR4U for stage 18, Hot Drinks); requires dunes_night;
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of their area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                         # (2026-12-06, area moves): the Queen's Ancestral Steppe (map 11) records from 4U's stage-1
+                         # data (she had none there: 4U's one-hops, stay timers, routing; sleep 9 / eat 8;
+                         # tools/routes_native.py, the user's rule: every area change as in 4U);
+                        # (2026-12-06): the first area move after Desert Seltas or the Desert Seltas Queen appears is
+                        # 4U's own case (area_select Status 4 = 4U's 0xff case 'came from no area', first; it was an
+                        # invented rule), as Red Khezu / Purple Gypceros already do;
+                        # 0.1.23:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura);
                         # requires the frenzy package: 11140's Seltas and 11373's Cephadrome are frenzied (4U m10818 /
                         # m10928, their em0NN_15 arcs, module/frenzy.c); 11138's Rajang intruder is 4U m10805's Apex
@@ -85,7 +102,7 @@ version = "0.1.24"      # bump on every published change of this package's files
 requires_core = "3.0.0"    # oldest core module (exefs) that runs this version: 3.0.0 plus their hooks, the guests of
                            # a quest (allocations.toml guest_in) and per-entry GU classes (package.toml gu_classes):
                            # the next core release (the maintainer sets its number, as for PR #23)
-requires = ["frenzy"]      # packages it needs besides the core (maps/<name>): the Dunes and the Ancestral Steppe are
+requires = ["frenzy", "dunes_night"]      # packages it needs besides the core (maps/<name>): the Dunes and the Ancestral Steppe are
                            # GU's own stages
 
 [classes]                  # C prefix of each entry's module code (hooks gated on its ID)

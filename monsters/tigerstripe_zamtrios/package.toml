@@ -4,7 +4,15 @@ kind = "monster"
 title = "Tigerstripe Zamtrios"
 class = "Amphibian"        # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 1.1.10 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "1.1.10"      # bump on every published change of this monster's files (data, assets or code); 1.1.9:
+version = "1.1.11"      # bump on every published change of this monster's files (data, assets or code); 1.1.11
+                        # (2026-12-06, area moves): its Dunes (map 5) records from 4U em092's own stage-17 data instead
+                        # of GU Diablos' (4U's one-hops incl. 5 -> 7, stay timers, routing; sleep 3 / eat 4;
+                        # tools/routes_native.py), and its data file carries 4U's own exit / entry points of its area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c: its 5 -> 7 needs them, GU's map
+                        # has no point for it); its leaves from areas 4 and 10 dive in place and enter at 4U's
+                        # point, as 4U dives there before its route (tools/leave4u.py DIVE_FIRST; the user's test
+                        # 2026-12-07: it walked that route on the ground into a wall on 10 -> 7);
+                        # 1.1.9:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura);
                         # second quest 11376 = 4U m10830 "Advanced: Tiger-sharq" (frenzied at spawn, core 3.2.0's
                         # frenzy engine; quest_slot 1111011), 11493's 4U random intruder GU has (Rajang, frenzied: 3 %,
@@ -18,7 +26,7 @@ version = "1.1.10"      # bump on every published change of this monster's files
                         # 4U's fully random reward lists (flags 0x8003) as GU condition 2 (tools/quest4u.py rem_4u;
                         # was 1: their first item always drawn): 11493's row B; 1.1.5:
                         # its Chinese text (lang/zh_TW.toml, zh_CN.toml; core 2.1.0)
-requires_core = "1.6.0"    # oldest core module (exefs) that runs this version: its quest's board icon (byte 202)
+requires_core = "4.2.0"    # 4.2.0 (the area-move core, #77; main's 4.1.0 lacks it): oldest core module (exefs) that runs this version: its Dunes 5 -> 7 needs 4U's own exit / entry points (module/area4u.c); before 1.6.0 for its quest's board icon (byte 202)
                            # is the core's own atlas
 requires = ["frenzy"]      # packages it needs besides the core: 11493's frenzied Rajang intruder (em0NN_15 arcs)
 code = "em067_01"          # C prefix of its module code (hooks gated on GU variant 1)

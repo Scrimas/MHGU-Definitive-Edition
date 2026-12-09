@@ -433,6 +433,7 @@ def build(G, H, exe, nando, gu_item, map_id, em_gu, out, k, spec_q, hp_table=Non
     st = G.arc(st_id) if st_id != tpl_id else tpl
     supp = st['quest\\supp\\' + link_names(st, st_id)[1][13]][1]
     qd[0x58:0x60] = G.qd.get(st_id, qd)[0x58:0x60] if st_id != tpl_id else qd[0x58:0x60]
+    supp = quest4u.night_drinks(G.R, qid, supp)   # a quest on the night Dunes (Apex Diablos' 11393): Hot Drinks
     if village:                     # GU's village boxes: 0 (Sanctuary) or 1 Map at the start, the hub's 4 (porting guide)
         slots = [struct.unpack_from('<HBB', supp, 8 + 4 * s) for s in range(40)]
         start = slots[:next((s for s in range(40) if slots[s][2]), 40)]

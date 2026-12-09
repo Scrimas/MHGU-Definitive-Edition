@@ -14,7 +14,7 @@ import copy, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import paths, emc, emdata4u, xfs   # noqa: E402
+import paths, emc, emdata4u, xfs, routes4u   # noqa: E402
 sys.path.insert(0, paths.GU_PY)
 import arcpack                      # noqa: E402
 
@@ -283,7 +283,7 @@ def _donor_eat(rom):
 
 
 def area_select_file(data, rom, P, notes):
-    """map-5 rows from her 4U routing (Monoblos' rule), over the links GU's stage has: Status 2 per neighbour she came from, Status 4 = first step toward her sleep area, Status 0 = 4U's 'from nowhere' or default"""
+    """map-5 rows from her 4U routing (tools/routes4u.py select_4u: Status 4 = 4U's 0xff case, Status 2 = its case for the area she came from, Status 0 = its ELSE case; Next = 4U's destination, GU walks the areas on the way without stopping)"""
     root, mine_list = _merge(data, _donor(rom, 'area_select'), MAP_GU)
     arr = root['RouteFindDataResource']['mpArray']
     mine = {o['mAreaNo']: o for o in mine_list}
@@ -292,36 +292,9 @@ def area_select_file(data, rom, P, notes):
     tpl = mine_list[0]
     adj, links, route, sleep = P['adj'], P['links'], P['route'], P['sleep']
 
-    def conv(a, dests):
-        acc = {}
-        for w, z in dests:
-            p = _path(links, a, z) if z != a else None
-            if p and len(p) > 1: acc[p[1]] = acc.get(p[1], 0) + w
-        return acc
-
-    def entry(status, back, acc):
-        e = copy.deepcopy(e0)
-        ns = sorted(acc, key=lambda x: (-acc[x], x))[:4]
-        tot = sum(acc[x] for x in ns) or 1
-        share = [int(100 * acc[x] / tot) for x in ns]
-        if share: share[0] += 100 - sum(share)
-        e.update(Status=status, RouteNo=0, Param=0, BackArea=back)
-        for i in range(4):
-            e['Next%dArea' % (i + 1)] = ns[i] if i < len(ns) else 255
-            e['Next%dRand' % (i + 1)] = share[i] if i < len(ns) else 255
-        return e
-
     log, out = {}, []
     for a in P['areas']:
-        r, ns, out_of, rows = route.get(a, {}), adj[a], links[a], []
-        for b in ns:
-            acc = conv(a, r[b] if b in r else (r.get(None) or [(1.0, x) for x in out_of if x != b] or [(1.0, out_of[0])]))
-            rows.append(entry(2, b, acc or {x: 1.0 for x in out_of if x != b} or {out_of[0]: 1.0}))
-        p = _path(links, a, sleep[0]) if a != sleep[0] else None
-        if p and len(p) > 1:
-            rows.append(entry(4, 255, {p[1]: 1.0}))
-        acc = conv(a, r.get(255) or r.get(None) or [])
-        rows.append(entry(0, 255, acc or {x: 1.0 for x in out_of}))
+        rows = routes4u.select_4u(route.get(a, {}), e0, P['areas'], a)   # Next = 4U's destination (tools/routes4u.py)
         o = copy.deepcopy(mine.get(a) or tpl)
         o['mAreaNo'] = a
         o['mAreaSelDataArray']['mpArray'] = rows

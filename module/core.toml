@@ -3,7 +3,58 @@
 # version (tools/release.py). Bump on every published change of the module or of any data file.
 name = "core"
 title = "MHGU Definitive Edition core"
-version = "4.1.1"          # 4.1.1: the box scans with the size read once (item count, empty entries), the
+version = "4.2.0"          # 4.2.0 (2026-12-06 .. 08): 4U's WAY of the area moves, from 4U's code and data (the user's rule:
+                           #        every area move as in 4U and provable; side-session notes audit-ways-*.md); also 4U's own
+                           #        sleep / eat spots (SP4U, tools/spots4u.py, module/spots4u.c @0xb29bc / 0xb3088:
+                           #        no more sleeping at the entrance on our 4U maps) and 4U's area change on reaching
+                           #        the exit (no GU walk-out turn, @0x8f7f4; the user's Stygian report):
+                           #        diggers dig where 4U's route-step scripts dig (AR4U byte 9, tools/leave4u.py
+                           #        dig_way: Diablos class / Cephadrome / weakened Queen at the start, Daimyo / Queen /
+                           #        Black Gravios at the step before), the Zinogre class leaps from 4U's jump step
+                           #        (3/7), flyers cross 4U's half-way plane between the area origins and fly to 4U's
+                           #        fly-in own point (module/flyin4u.c, tools/flyin4u.py), walks follow 4U's route
+                           #        steps in order (section AR4W, area4u_follow), Desert Seltas digs (module/
+                           #        area_kinds.c: a port's own area_act_tbl record, section AATO);
+                           #        and 4U's own exit / entry points of the area moves (module/area4u.c,
+                           #        the packages' AR4U sections, tools/leave4u.py): at a move's setup the entry for the
+                           #        monster, map, hop, normal / weakened state and, where 4U's targets depend on one,
+                           #        its class condition (GU's own op-0x6f evaluator 0x81ff8) is picked; GU's exit search
+                           #        0xb3640 and entry search 0xb3e4c then give 4U's points (hooks area4u_exit /
+                           #        area4u_entry), and a walk before the leave turns GU's in-place types into their
+                           #        walking twins (0 -> 1, 6 -> 5, 4 -> 3), a dig where it stands 3 into 4 (GU's
+                           #        interpreter runs 4U's route op 0x06 as a no-op, so GU walked to its own exits);
+                           #        Heaven's Mount's own data file (allocations.toml [map.append] area_moves);
+                           #        and: a map package's [stage] ceiling_areas = [] means no ceiling area (port.h
+                           #        has_ceiling; stage_alias.c stage_ceiling hands GU's move setup a zero mask;
+                           #        absent = the host's, as before), Heaven's Mount's first user; on every stage
+                           #        alias each area move start is logged (quest, monster, from / next / destination,
+                           #        move type, reason; 40 lines per quest run, stage_alias.c move_log);
+                           #        new route file hashes: Heaven's Mount's twelve [routes] monsters on their 4U
+                           #        hops as they are (GU's non-direct move, no walk-overs), the Sunken Hollow's
+                           #        13 monsters on their 4U links, a map's [port_routes] own = true (Apex Tigrex
+                           #        em032_03's own copies on the Sunken Hollow); a walk_areas hop whose
+                           #        walk has no exit for the monster's point group (GU's own exit search, as
+                           #        0xb3640) takes off where it stands at once instead of after 900 frames
+                           #        (stage_alias.c walk_exit: 18 Sunken Hollow hops), and where 4U walks to a
+                           #        point of its own first (AR4U, area4u_walks) it walks there and takes off
+                           #        there (Tigrex / Apex Tigrex, Rathian / Pink Rathian,
+                           #        Khezu / Red Khezu, Gypceros / Purple Gypceros,
+                           #        Rajang weakened: every one of the 18 where 4U walks first);
+                           #        a walk to a 4U point has no 210-frame clock (GU's own switch, bit 6 of
+                           #        enemy+0xba44; 4U counts passes per route step, no frames), the stall watch
+                           #        follows it instead (stage_alias.c walk_4u, every map);
+                           #        a move over several areas: the AR4U entries of a move that passes an area
+                           #        (4U runs only its run script there), and a weakened / hunger move that 4U ends
+                           #        at the first stay area on the way (op 03 kind 2) ends there (section AR4S,
+                           #        hook area4u_keep at GU's transfer 0xb5e74; GU's own move goes on to the
+                           #        destination); route exits = 4U's step 0 (where 4U leaves), the Rath class's
+                           #        usual move selector (s24) and nested ones (Desert Seltas) read; a move that
+                           #        4U makes straight to its destination (op 03 kind 6: the Rath class weakened when
+                           #        its condition 12 is not 1, Congalala / Rajang / Apex Rajang hungry, Tidal
+                           #        Najarala weakened from 2 / 3) takes the destination as its next area (section
+                           #        AR4D, hook area4u_direct at the setup's vt+0x470 question 0x8f15c); class
+                           #        condition op 0x35 (HP low) asked through GU's 0x817a4;
+                           # 4.1.1: the box scans with the size read once (item count, empty entries), the
                            #        Melding Pot's list past other equipment (MHGU Recomp frame drops);
                            # 4.1.0: frenzied and Apex monsters' virus areas (GU Gore's, infecting), the Wystone
                            #        gate on overcome / weakening counts, the Apex bounce (Mind's Eye, spark), Apex

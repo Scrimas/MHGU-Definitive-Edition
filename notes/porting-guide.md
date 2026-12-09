@@ -813,6 +813,13 @@ Notes: monsters/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missing-a
   tools/routes4u.py; module/port.c route_c), [stage] ceiling_areas / links (module/stage_alias.c stage_ceiling /
   stage_direct) and battle_sound_khezu (GU silences Khezu's battle music off its arena maps; 4U does not). A map
   without them keeps the host's.
+- area_select Next = 4U's destination, never the first area on the way (tools/routes4u.py select_4u). GU walks a
+  multi-area move hop by hop itself (0xb31a0, as 4U 0x68eb34) and keeps the move while it passes areas (transfer
+  0xb5e74 compares +0x73f9, the destination, with the area entered); naming the first hop made GU stop in every area,
+  where 4U passes areas without a stay timer. Where 4U's class code ends a weakened / hunger move at the first stay
+  area on the way (op 03 kind 2), the core does that from the data file's AR4S section (tools/leave4u.py stops);
+  where it goes straight to the destination (op 03 kind 6: no area on the way), from section AR4D (directs): GU's
+  setup then takes the destination as the next area, its own path for move reasons 6 / 9 (vt+0x470, 0x8f15c).
 - Board name: a map that no monster names yet gets a data file of its own (allocations.toml [[map]] append =
   {stage_name = 1}: maps/<map>/gen/<map>.bin with the TXTA string, in the core zip). When a monster of the map takes
   [monster.append] stage_name later, the map's goes.

@@ -4,7 +4,26 @@
 name = "heavens_mount"
 kind = "map"
 title = "Heaven's Mount"
-version = "1.2.0"          # bump on every published change of this map's files. 1.2.0: 4U's stage battle theme
+version = "1.3.1"          # bump on every published change of this map's files. 1.3.1 (2026-12-08, core 4.2.0):
+                           # 4U's way of each area move in AR4U (Zinogre class 7>5 jump from its route step 3, C;
+                           # Stygian's own GU-12 hops) and 4U's in-area route steps in AR4W (area 6: the straight
+                           # walk of issue #8, GU has no way points here). 1.3.0 (2026-12-06): its own area
+                           # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of the GU
+                           # monsters' area moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores
+                           # ignore it);
+                           # data for the twelve GU-native monsters of its quests (Rathian, Rathalos, Congalala,
+                           # Rajang, Tigrex, Deviljho, Savage Deviljho, Zinogre, Seltas Queen, Gore Magala, Seltas,
+                           # Seregios; [routes]: 4U's stage-5 areas, links as they are, stay timers, routing, sleep /
+                           # eating areas, copies in map_com m30.arc, tools/routes_heavens_mount.py; they had the Ruined
+                           # Pinnacle's map-24 records or none, Savage Deviljho and Tigrex never moved; a 4U hop with no
+                           # exit point is GU's non-direct move by the species' sub move type, no detour),
+                           # [stage] links = 4U's exits (the direct-exit test) and
+                           # ceiling_areas = [] (no ceiling area: GU's Ruined Pinnacle mask 3 / 4 / 5 made flyers walk
+                           # out of 3 / 4 / 5; 4U has no such area here); area_select names 4U's destination itself
+                           # (GU walks the areas on the way), and a 4U "destination" of the area it is in (Deviljho /
+                           # Savage Deviljho in 3 after spawning: 80 %) is no move, as in 4U (Next 255, tools/
+                           # routes4u.py select_4u); the other map files byte-equal to 1.2.0.
+                           # 1.2.0: 4U's stage battle theme
                            # bgm_stage_05 for monsters without a theme of their own (battle STQR in m30d.arc, core
                            # 3.2.0 module/bgm.c; an older core keeps GU's) and 4U's quest-start jingle bgm_map_05 (both
                            # were the Ruined Pinnacle's); 1.1.3: 4U's sun for the shadow and 4U's camera light on monsters (GU's EM02, camera-space: tools/stage4u2gu.py
@@ -14,8 +33,12 @@ version = "1.2.0"          # bump on every published change of this map's files.
                            # its floors (map_com landing points, issue #47); 1.1.0: its Harvest Tours
                            # (core 2.2.0 lists them; an older core leaves the files unused); 1.0.1: the gathering
                            # lists in GU item IDs (1.0.0 copied 4U's IDs: wrong items; tools/items_heavens_mount.py)
-requires_core = "2.0.0"    # oldest core that knows map packages (module/port.c port_installed: a monster whose
-                           # map is missing counts as not installed)
+requires_core = "4.2.0"    # 4.2.0 (the area-move core, #77; main's 4.1.0 lacks it): [stage] ceiling_areas = [] (no ceiling area instead of the host's) and the area
+                           # move log (module/stage_alias.c). Its routes and links are served since core 3.2.0
+                           # (module/port.c route_c, stage_alias.c stage_direct_c); a 3.2.0..4.0.1 core keeps the
+                           # Ruined Pinnacle's ceiling areas 3 / 4 / 5; a core before 3.2.0 ignores all three (as 1.2.0).
+                           # 2.0.0: the oldest core that knows map packages (module/port.c port_installed: a monster
+                           # whose map is missing counts as not installed)
 gu_stage = 24              # the GU stage it is an alias of (the Ruined Pinnacle): = allocations.toml
                            # stage_alias[0] of every monster requiring it (tools/alloc.py checks it)
 folder = 30                # its RomFS stage folder m30 = allocations.toml stage_alias[1] of every monster
@@ -35,6 +58,107 @@ maprec = [[2.8, 0, 0], [1.6, 4, -12], [1.8, 0, 10], [1.3, -4, 16]]   # area maps
                            # (4U table 0xeebe0c + 0x18 * 5, checked by tools/build_heavens_mount_ui.py); the core
                            # holds 4: areas 4..8 keep GU's m24 records, their pictures are resampled to them
 wholemap_k = 1.0           # whole map: GU dims[24] / 4U m05 W = 60000 / 60000 (build_heavens_mount_ui.py)
+links = [[1, 2], [1, 3], [1, 5], [2, 6], [3, 4], [3, 5], [3, 8], [4, 5], [4, 6], [4, 8], [5, 6], [6, 7]]
+                           # the exits monsters use: 4U m05's SIS exits made two-way (the alias' point_pos gives each
+                           # one exit / entry points: tools/build_heavens_mount.py area_graph; asserted by
+                           # tools/routes_heavens_mount.py check_stage): GU's "direct exit" test of the area moves
+                           # (module/stage_alias.c stage_direct), which read the Ruined Pinnacle's hop table before
+                           # (1 [2 3 6], 2 [1 7], 3 [4], 4 [3 5], 5 [4 6], 6 [1 5], 7 [2], C: resident area_link map 24)
+ceiling_areas = []         # no ceiling area (core 4.0.2, module/stage_alias.c stage_ceiling): GU's resident area_link
+                           # record of map 24 gives the Ruined Pinnacle's mCeilingArea 3 / 4 / 5 (C), so a flyer's
+                           # area move out of 3 / 4 / 5 walked (type 0 -> 1, 6 -> 5) and had no time-out; 4U lists no
+                           # no-take-off ledge on stage 5 for any monster (emd word 16, every 4U class read: C;
+                           # asserted, check_stage). An absent key keeps the host's mask, as before 1.3.0. Not traced:
+                           # whether 4U's m05 areas have rock overhead a flight could cross (no walk_areas here, G)
+
+[routes]                   # GU-native monsters' area files rebuilt for 4U's stage 5 (tools/routes_heavens_mount.py with
+                           # tools/routes_hm.py, the frenzy arcs' writer; module/port.c route_c serves the copies for
+                           # the monsters' own file IDs while a quest on the alias runs, also when a frenzy arc
+                           # emNNN_15 is loaded): the GU-native monsters of its quests (boss, intruder, tour, frenzy
+                           # row: the built quest arcs' stage-24 quests, module/frenzy.c rows; the ports keep their own
+                           # files), each 4U stage-5 hop (emd word 14 value 1) as it is (no hop walked over other
+                           # areas, no pass-through): one without an alias exit is GU's non-direct move, made by the
+                           # species' sub move type (area_act_tbl; asserted to need no exit point: routes_hm.
+                           # check_moves). GU's map-24 records are the Ruined
+                           # Pinnacle's (or missing: Savage Deviljho never moved). A kind is listed where its copy
+                           # differs from GU's file (asserted both ways): area_eat only for species without a map-24
+                           # record (their eating row in GU Rathalos' record shape), area_patrol only for Congalala (the
+                           # one species with map-24 patrol points: 5 records on Ruined Pinnacle ground, removed as on
+                           # the Sunken Hollow).
+                           # Non-direct 4U hops (no alias exit): Rathian em001_00 (2 <-> 5, 5 <-> 8), Rathalos
+                           # em002_00 (2 -> 3, 5 -> 2, 5 <-> 8), Gore Magala em071_00 (1 <-> 8, 5 <-> 8), Seregios
+                           # em077_00 (5 <-> 8): sub type 0 (take off) / 1 (weakened: walk); Zinogre em057_00 (7 -> 5):
+                           # sub type 6 (leap off) / 5 (weakened: walk) (C; they were left out until 2026-12-06)
+em001_00 = ["area_link", "map_info", "area_select"]                  # Rathian
+em002_00 = ["area_link", "map_info", "area_select"]                  # Rathalos
+em021_00 = ["area_link", "map_info", "area_select", "area_patrol"]   # Congalala
+em023_00 = ["area_link", "area_eat", "map_info", "area_select"]      # Rajang (no map-24 records: Rathalos' shapes)
+em032_00 = ["area_link", "area_eat", "map_info", "area_select"]      # Tigrex (the same)
+em043_00 = ["area_link", "map_info", "area_select"]                  # Deviljho
+em043_05 = ["area_link", "area_eat", "map_info", "area_select"]      # Savage Deviljho (no map-24 records)
+em057_00 = ["area_link", "map_info", "area_select"]                  # Zinogre
+em069_00 = ["area_link", "area_eat", "map_info", "area_select"]      # Seltas Queen (no map-24 records)
+em071_00 = ["area_link", "map_info", "area_select"]                  # Gore Magala
+em076_00 = ["area_link", "area_eat", "map_info", "area_select"]      # Seltas (no map-24 records)
+em077_00 = ["area_link", "area_eat", "map_info", "area_select"]      # Seregios
+
+[behaviour]                # where each [routes] monster sleeps / eats on Heaven's Mount (map_info word 2 = sleep, word
+                           # 1 = eat): the 4U class's vtable slot 66 on stage 5 (the area handed to 0x93e0ac, the
+                           # weakened move = sleep, and to 0x942358, the hunger move = eating); = tools/frenzy_arc.py
+                           # HEAVENS_MOUNT where it has the species (asserted). Areas, links, stay timers and routing
+                           # come from the 4U data itself ([monsters_4u], tools/routes4u.py / routes_hm.py)
+[behaviour.em001_00]       # Rathian: uEm001 0x6ec464, no species test on stage 5 (C)
+sleep = [8]
+eat = [6]
+[behaviour.em002_00]       # Rathalos: uEm001 too (4U has no uEm002 class; S)
+sleep = [8]
+eat = [6]
+[behaviour.em021_00]       # Congalala: uEm017 0x72d314 (C): eats from area 1 (in 3, or 2) or area 5 (in 6, or 3),
+sleep = [7]                # elsewhere never; GU's map_info has one eating mask: all three (DEVIATION, frenzy_arc's)
+eat = [2, 3, 6]
+[behaviour.em023_00]       # Rajang: uEm019 0x7392cc (C)
+sleep = [7]
+eat = [3]
+[behaviour.em032_00]       # Tigrex: uEm011 0x716548 (C)
+sleep = [3]
+eat = [6]
+[behaviour.em043_00]       # Deviljho: uEm042 0x817a78: stage 5 -> 7 for 0x93e0ac, 6 for 0x942358, no species test (C)
+sleep = [7]
+eat = [6]
+[behaviour.em043_05]       # Savage Deviljho: 4U em 43 shares em 42's factory case 0x690b44 (class uEm042), the same
+sleep = [7]                # slot 66 (C)
+eat = [6]
+[behaviour.em057_00]       # Zinogre: uEm048 0x8589c8 (C)
+sleep = [7]
+eat = [6]
+[behaviour.em069_00]       # Seltas Queen: uEm026 0x79953c, no species test (C)
+sleep = [7]
+eat = [6]
+[behaviour.em071_00]       # Gore Magala: uEm028 0x7bc4ac: stage 5 sleeps in 8, eats in 1 (C)
+sleep = [8]
+eat = [1]
+[behaviour.em076_00]       # Seltas: uEm025 0x788c64 (C)
+sleep = [3]
+eat = [6]
+[behaviour.em077_00]       # Seregios: uEm088 0x8b53fc (C)
+sleep = [8]
+eat = [6]
+
+[monsters_4u]              # each [routes] monster's 4U data class (dump/romfs/data/emNNN.arc: its em_cmd reduced to the
+                           # em, em_data.arc emd words 14 / 15 / 17): = tools/frenzy_arc.py SPECIES where it has the
+                           # species (asserted)
+em001_00 = "em001"         # Rathian
+em002_00 = "em002"         # Rathalos
+em021_00 = "em017"         # Congalala
+em023_00 = "em019"         # Rajang
+em032_00 = "em011"         # Tigrex
+em043_00 = "em042"         # Deviljho
+em043_05 = "em043"         # Savage Deviljho
+em057_00 = "em048"         # Zinogre
+em069_00 = "em026"         # Seltas Queen
+em071_00 = "em097"         # Gore Magala (frenzy_arc AREA_ONLY)
+em076_00 = "em025"         # Seltas
+em077_00 = "em088"         # Seregios
 
 # Harvest Tours (allocations.toml [[map]] heavens_mount quests; tools/tour4u.py builds them into romfs/): GU's
 # Volcanic Hollow tours are the precedent (the maintainer, 2026-11-10): Village 8*, Hub 5*, G3; 4U's low-rank tours

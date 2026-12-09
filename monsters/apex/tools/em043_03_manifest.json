@@ -3,7 +3,7 @@
  "id": "0x32b",
  "registry_index": 154,
  "file_id_base": "0x10b00",
- "file_count": 13,
+ "file_count": 16,
  "manifest": [
   {
    "field": 0,
@@ -254,10 +254,10 @@
   },
   {
    "field": 40,
-   "file_id": "0x7bbe",
-   "path": "enemy\\area_link\\em043_00",
+   "file_id": "0x10b0d",
+   "path": "enemy\\area_link\\em043_03",
    "type": "0x4bf84f6f",
-   "source": "shared (em043_00, its file ID)"
+   "source": "Apex (own, 4U area data)"
   },
   {
    "field": 41,
@@ -268,17 +268,17 @@
   },
   {
    "field": 42,
-   "file_id": "0x7bc0",
-   "path": "enemy\\map_info\\em043_00",
+   "file_id": "0x10b0e",
+   "path": "enemy\\map_info\\em043_03",
    "type": "0x197e4d7a",
-   "source": "shared (em043_00, its file ID)"
+   "source": "Apex (own, 4U area data)"
   },
   {
    "field": 43,
-   "file_id": "0x7bc1",
-   "path": "enemy\\area_select\\em043_00",
+   "file_id": "0x10b0f",
+   "path": "enemy\\area_select\\em043_03",
    "type": "0x15e98d21",
-   "source": "shared (em043_00, its file ID)"
+   "source": "Apex (own, 4U area data)"
   },
   {
    "field": 44,
@@ -408,6 +408,24 @@
    "path": "enemy\\body_data\\em043_03_bodydata",
    "type": "0x1ac7b52d",
    "path_hash": "0x882da2b7"
+  },
+  {
+   "file_id": "0x10b0d",
+   "path": "enemy\\area_link\\em043_03",
+   "type": "0x4bf84f6f",
+   "path_hash": "0xe56d988e"
+  },
+  {
+   "file_id": "0x10b0e",
+   "path": "enemy\\map_info\\em043_03",
+   "type": "0x197e4d7a",
+   "path_hash": "0xc33f584a"
+  },
+  {
+   "file_id": "0x10b0f",
+   "path": "enemy\\area_select\\em043_03",
+   "type": "0x15e98d21",
+   "path_hash": "0x5201ce92"
   }
  ],
  "notes": [
@@ -440,6 +458,11 @@
   "dtbase: the 4U em042 and em113 conversions are equal: the parent's file",
   "hardness: 4U em113 hard records [0, 1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 28, 29] (18); GU records flagged [0, 1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 28, 29] (GU had []); 4U hard volumes no GU record is: []; GU records with no 4U twin (left soft): []",
   "NOT converted: 4U emd sections differing Apex / base (word: bytes) [(45, 92)] (S: part / hitzone tables, Phase 5a)",
+  "GU map 13 from 4U em113 stage 3: areas [1, 3, 4, 5, 9], 4U links {1: [4, 5], 3: [4, 5], 4: [1, 3, 5], 5: [1, 3, 9], 9: [5]}, move types of em043_00 ([2, 2, 3, 3], 0); without GU points (left out, the user decides): none; without GU points but with the 4U exit / entry points (module/area4u.c, kept): none; routing g0 s1, sleep [9], eat [9]",
+  "area_link map 13 (its own, kinds [3, 4]): its 4U hops over the links {1: [4, 5], 3: [4, 5], 4: [1, 3, 5], 5: [1, 3, 9], 9: [5]}; the weak way to area 9: {1: [1, 5, 9], 3: [3, 5, 9], 4: [4, 5, 9], 5: [5, 9], 9: [9]}",
+  "area_eat map 13: GU's record of the species kept",
+  "map_info block 13 (GU's species: masks 023a 0020 0200): areas [1, 3, 4, 5, 9], eat [9], sleep [9], stay timers its 4U (s) {1: (60, 90, 210), 3: (60, 60, 240), 4: (90, 60, 240), 5: (90, 90, 300), 9: (90, 60, 240)}",
+  "area_select map 13 (its own) from its 4U routing (g0 s1), sleep [9]: {1: [(2, 4, [(5, 100)]), (2, 5, [(4, 100)]), (0, 255, [(5, 100)])], 3: [(2, 4, [(5, 100)]), (2, 5, [(4, 100)]), (0, 255, [(5, 100)])], 4: [(4, 255, [(1, 20), (3, 80)]), (2, 1, [(3, 100)]), (2, 3, [(1, 100)]), (0, 255, [(1, 20), (3, 80)])], 5: [(2, 1, [(3, 100)]), (2, 3, [(1, 100)]), (2, 9, [(1, 20), (3, 80)]), (0, 255, [(1, 20), (3, 80)])], 9: [(0, 255, [(5, 100)])]}",
   "parent files kept beside their own copies (named by path): ['effect\\\\pel\\\\em\\\\em043_00u']",
   "shell family shell\\em\\em043_03_shell04\\em043_03_04: GU shell\\em\\em043_00_shell04\\em043_00_04 (row 213) + kinds [1, 2] = 4U uShell026 kinds (sh float, HDS entry), snd of kind 0, ef = GU Savage's (PEL u 60 / 70), def on his PEL u (15 files, def 1752 -> 2180 bytes)",
   "shell family shell\\em\\em043_03_shell01\\em043_03_01: GU shell\\em\\em043_00_shell01\\em043_00_01 (row 212) + kind 5 = kind 4 hitting with HDS 4 (4U uShell003 241), HDS 5 (4U 200, HTS group 4 r300) for the module's line shell (27 files, def 2618 -> 2892 bytes)",

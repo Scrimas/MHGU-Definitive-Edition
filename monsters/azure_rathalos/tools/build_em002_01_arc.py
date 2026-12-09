@@ -93,6 +93,9 @@ AREA_ORDER = [40, 41, 42, 43,
               22,                # his bank-4 PSL (GU's + Silver's 0x407 dust entry, effects_em002_01.py, phase 3)
               17]                # his PEL u with the frenzy aura (frenzy_model, add_aura; phase 3)
 HM_SLEEP, HM_EAT = [8], [6]
+# His Volcanic Hollow (GU map 12) area records from 4U em004's stage-15 data (tools/routes_native.py, 2026-12-06:
+# every area change as in 4U); sleep 9 / eat 8 = uEm001 slot 66 0x6ec464 on stage 15 (C).
+NATIVE_MAPS = [(15, [9], [8])]                # [(4U stage, sleep, eat)]
 EM_4U = 4
 DT_DIR = os.path.join(ROOT, 'dump/converted/em004')            # build.py step dt
 # His look: in 4U Azure Rathalos IS Rathalos' model with other albedo maps (C: recolour_em002_01.py), so he is built as
@@ -382,7 +385,9 @@ def main():
     cmd = [d for (p, t), d in S.items() if re.search(r'\\data\\em\d{3}_cmd$', p)]
     assert len(cmd) == 1, '4U em004.arc: %d AI tables' % len(cmd)
     area = routes_hm.area_files(rom, EM_4U, cmd[0], {kind: gfile(k) for k, kind in AREA_FIELDS.items()},
-                                HM_SLEEP, HM_EAT, notes)
+                                HM_SLEEP, HM_EAT, notes, gu_em='em002_00')   # his donor's move types (area_act_tbl)
+    import routes_native                 # her / his 4U areas on GU's own maps (NATIVE_MAPS)
+    area, _ = routes_native.area_files(rom, EM_4U, cmd[0], area, NATIVE_MAPS, 'em002_00', notes)
     # his AI table: GU's with 4U's no-target think (g0 s1) of the two Rath ports' quest stages (Pink Rathian's tool:
     # 4U's em001_cmd is one table for em 1..6 and GU's em001_00_cmdtbl one for every Rath arc, so both variants' tables
     # are built alike; AI condition 9 = the species picks his Rathalos cases)

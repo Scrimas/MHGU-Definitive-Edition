@@ -84,7 +84,8 @@ Sources (C unless marked):
                  set 1 differs). m10815 needs its Bnahabra and Konchu: GU's Dunes sets hold few (C: q605).
   Supply box     village: the 4U quest's (quest4u.supp_4u) with one Map at the start (map_only_start), Hot Drinks -> Cool
                  Drinks on GU's Dunes. Hub: a GU hub box of the same stars, objective type and map (supp_tpl, else the
-                 template's) with its delivery groups (+0x58): 4 Maps for 4 players, Cool Drinks on the Dunes (q11111 G1,
+                 template's) with its delivery groups (+0x58): 4 Maps for 4 players, Cool Drinks on the Dunes, Hot
+                 Drinks on the night Dunes (the Queen's 11374: quest4u.night_drinks, 2026-12-08) (q11111 G1,
                  q11327 / q11352 G3).
   Rewards        their own materials (items_seltas.py, appended IDs), the other 4U items as items_seltas OTHER_4U_GU /
                  SUBSTITUTES, else by English name in GU itemData_eng; a 4U item GU lacks is left out, logged. Reward slots
@@ -449,7 +450,8 @@ def build(R, exe, nando, gu_item, names, zmap, out, spec, hp_table=None):
         qd[0x58:0x60] = groups or bytes(8)
         supp = map_only_start(supp, names['Map'][0], m4)
         ia, ib, supp = names['Hot Drink'][0], names['Cool Drink'][0], bytearray(supp)
-        hits = [s for s in range(40) if struct.unpack_from('<H', supp, 8 + 4 * s)[0] == ia] if stage == 5 else []
+        hits = [s for s in range(40) if struct.unpack_from('<H', supp, 8 + 4 * s)[0] == ia] \
+            if stage == 5 and not quest4u.night_quest(qid) else []
         for s in hits:
             struct.pack_into('<H', supp, 8 + 4 * s, ib)
         supp = bytes(supp)
@@ -463,6 +465,7 @@ def build(R, exe, nando, gu_item, names, zmap, out, spec, hp_table=None):
             'supp_tpl of another rank / objective type / map', st_id)
         qd[0x58:0x60] = sq[0x58:0x60]
         box = 'GU q%d' % st_id
+    supp = quest4u.night_drinks(R, qid, supp)   # 11374 on the night Dunes: Hot Drinks (quest4u.night_drinks)
 
     # --- boss records: GU's own record of the species (rows, restore, difficulty, size table, stamina), 4U's size
     recs, info = [bytes(13)] * 5, []

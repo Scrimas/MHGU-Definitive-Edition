@@ -3,7 +3,15 @@ name = "shrouded_nerscylla"
 title = "Shrouded Nerscylla"
 class = "Temnoceran"       # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.20 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.20"      # bump on every published change of this monster's files (data, assets or code); 0.1.19:
+version = "0.1.21"      # bump on every published change of this monster's files (data, assets or code); 0.1.21
+                        # (2026-12-08, night Dunes): 1062 / 11370 / 11371 on the night Dunes (allocations.toml quest_maps, maps/dunes_night: 4U's night
+                        # area moves there from its stage-18 data, its data file's AR4U for stage 18, Hot Drinks); requires dunes_night;
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of her area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                        # (2026-12-06): the first area move after it appears is 4U's own case (area_select Status 4 =
+                        # 4U's 0xff case 'came from no area', first; it was an invented rule), as Red Khezu / Purple
+                        # Gypceros already do; nothing else in the arc changed;
+                        # 0.1.19:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura);
                         # the 4U frenzy aura in the arc (PEL u 4013..4015 from 4U MEF 1013..1015) for the core frenzy
                         # engine; her 4U AI's op 0x87 blocks (a target test, not frenzy) whole again; 11370 gets 4U
@@ -34,7 +42,7 @@ version = "0.1.20"      # bump on every published change of this monster's files
                         # debris (cm200_067) no longer on her moves, 4U's dust at her dig-in again; 0.1.1: GU's ground trail while she travels under the ground; 0.1.0: the first build
 requires_core = "2.0.0"    # oldest core module (exefs) that runs this version: the first with her hooks, the
                            # weapons' own sharpness (KIRX, module/gear.c) and armor past the 576 "listed" bits
-requires = ["frenzy"]      # packages it needs besides the core: 11370's frenzied intruders (em0NN_15 arcs)
+requires = ["frenzy", "dunes_night"]      # packages it needs besides the core: 11370's frenzied intruders (em0NN_15 arcs)
 code = "em070_01"          # C prefix of its module code (hooks gated on her ID)
 gu_class = "uEm070_00"     # GU's Nerscylla class runs it as variant 1 (module/build.py: registry DTI = donor's)
 

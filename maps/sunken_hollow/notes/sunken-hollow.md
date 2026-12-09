@@ -187,9 +187,50 @@ Facts are read in code or data unless marked "inferred" or "not verified".
 - Per monster: its 4U areas, its 4U routing as area_select (Status 0 = 4U's "came from nowhere" / default, Status 2
   per origin, Status 4 toward its sleep area), hop counts over its graph, map_info = its areas / eat / sleep / 4U
   timers (word 3 = 0). Every area of the map has rows and timers (a monster GU puts outside its areas walks back).
-- Deviation: 4U links that are no hunters' exit (Khezu / Gendrome 3 <-> 9, Gypceros 1 -> 3, Tigrex 1 / 4 -> 8,
-  Rathian 4 -> 8, Rajang 7 -> 8: monster-only ways, positions not known) are walked over the hunters' exits (report
-  monsters_4u; Gendrome and Tigrex cross area 8 / 2 as transit).
+- 0.4.7 (2026-12-06): Next = 4U's destination itself (tools/routes4u.py select_4u), not the first area on the way:
+  GU walks there hop by hop like 4U (both pick a neighbour nearest the destination at every step: 4U 0x68eb34, GU
+  0xb31a0, C) and keeps the move in the areas it passes (transfer 0xb5e74 keeps it while +0x73f9, the destination,
+  is not the area entered, C). Status 2 only for an origin 4U has a case for; an area with no 4U neighbour and no
+  4U case gets no row. Areas 4U only passes through (Khezu 1 / 6, Gypceros 2 / 4: no 4U stay timer) get no timer
+  (0; asserted that 4U never routes to them). A weakened / hunger move that 4U ends at the first stay area on the
+  way (op 03 kind 2) ends there in GU too (core section AR4S, hook area4u_keep). Congalala's and Rajang's hunger
+  moves go straight to the eating area as in 4U (op 03 kind 6, core section AR4D, hook area4u_direct).
+- Graph = the monster's 4U one-hop links as they are, one way where 4U's are (0.4.5, 2026-12-06; hop counts = 4U's
+  emd word 14, asserted). 4U moves a monster between areas without an exit (Khezu 3 -> 9, Gypceros 1 -> 3, Tigrex
+  1 / 4 -> 8, Rathian 4 -> 8, Rajang 7 -> 8), and GU does too by its move type (area_act_tbl, gu_move, C): walkers
+  1 / 5 leave by any flags-4 point of their group and enter by a flags-0x10 one, fliers 0 / 6 take off where they
+  stand; types 2 / 3 / 4 / 9 need an exit point for the next area and an entry point (check_points, asserted).
+  Move types here: Rathian / Khezu / Gypceros / Tigrex 0 1 0 1, Congalala 5, Rajang 6, Kecha Wacha / Seltas 1,
+  Deviljho / Savage / Nerscylla 2 2 3 3, Tetsucabra 3 4 3 4, Gendrome 2 2 2 2.
+- Gendrome (type 2 2 2 2, group 3): its 4U 3 <-> 4 and 3 <-> 9 have no exit; GU's Volcanic Hollow (m12, this map's
+  geometry) gives the drome group its own jump records (exit flags 0x4002, entry 0x8001, mask bit 3; as Capcom's
+  Primal Forest 6 -> 5): 4 -> 3, 3 -> 9, 9 -> 3 and the entry 3 -> 4, all on 4U ground (DROME_M12, C). m12 has no
+  drome exit 3 -> 4 (its walking exit masks group 3 out): the 3 -> 9 jump pair, where m12's drome entries from 4 and
+  9 both land, serves as the exit to 4 too: 4U leaves area 3 for 4 and for 9 from the same own point (em013 own
+  point 11, route step 0, C, tools/leave4u.py), and core 4.1.0 puts both moves on that point and on 4U's entry
+  points (4: own point 7, 9: own point 0; AR4U, module/area4u.c), so only GU's jump action comes from m12. Area 9 (own way-point graph) gets a chain to the jump edge (-3200 237
+  -300) at clearance 50 (three ~150 diagonal steps fail the 50 line test, pass at 10; G for its body). User
+  2026-12-06: "Punkte wie Capcom". Until 0.4.4 every graph was made two-way and such links were walked over other
+  areas, which the user ruled out (no invented detours); OPEN_LINKS (now empty) keeps such a monster's old plan until
+  decided.
+- [port_routes] own = true (0.4.5): a port whose 4U stage-2 data differ from its [routes] monster's gets copies of its
+  own at alloc.route_path(port, kind), built from that monster's GU files with the port's 4U class (module/build.py
+  map_routes hashes them). Apex Tigrex em032_03 (4U em121 = em011 but area 7's second stay timer 5400 / 3600, C);
+  before, his fields 40..43 were his own files with the Primal Forest's map-13 records (C).
+- Gypceros' area 4 is a 4U dead end (in from 5, no link out; 4U's routing never sends it there, asserted): since
+  0.4.6 it has no way out there, as in 4U (no area_select record, area_link row "no way", GU's default stay timer;
+  before, a spawn there led back as from an area outside its graph, an invented fallback, removed); no quest of the
+  map starts a monster there (all 16 checked).
+- Khezu / Red Khezu leaving area 8 (to 3 / 6 / 9; core 4.1.0, 2026-12-07, C): 4U walks to own point 1 when he
+  stands on floor 4 (op 0x51), else to own point 2 when it is at most 4000 away in the ground plane (op 0x18
+  `18 00 02`, case 40), else to own point 3; the AR4U entries carry both conditions (tools/leave4u.py COND_FLOOR /
+  COND_NEAR, module/area4u.c), so these 12 hop-states are no longer GU's.
+- No exit for a hop's point group (walk_areas, core 4.0.2 walk_exit): the monster takes off where it stands (the
+  user's choice, 2026-12-06); where 4U walks to a point of its own first (its route's step 0: Tigrex / Apex Tigrex
+  1 <-> 8 and 4 <-> 8, Rathian / Pink Rathian 4 <-> 8, Khezu / Red Khezu 3 -> 9, Gypceros / Purple Gypceros 1 -> 3, Rajang 7 <-> 8
+  weakened; Rajang's normal 7 <-> 8 has no 4U walk and leaves where it stands, as in 4U), it walks there and takes off there
+  (core 4.1.0 area4u_walks, 2026-12-07, C for the point). The earlier reading of 4U's op `06 n 00` as an in-area
+  patrol only was wrong: it is also 4U's route exit (module/area4u.c).
 - Hunters' graph (SIS exits made two-way): 1 [2 4 7 10], 2 [1 3 8 4], 3 [2 8], 4 [1 2 5 6], 5 [4 8], 6 [4 7 8], 7 [1 4
   6], 8 [3 5 6 9], 9 [8], 10 [1]. area_graph keeps every neighbour (points, way points, hops); only area_select rows
   take 4 next areas (pitfall: cutting the neighbour lists to 4 left 2 -> 8 and 7 -> 4 without entry points; 0xb3e4c

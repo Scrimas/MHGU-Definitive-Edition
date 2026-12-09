@@ -120,7 +120,7 @@ def map_entry(name, reg=None):
 
 def map_data(reg=None):
     """the [[map]] entries with a data file of their own ([map.append]: a map no monster names, Sunken Hollow, carries
-    its board name), in allocations.toml order: data slots PORT_N + k (module/port.h, port_data_names), their records
+    its board name; area_moves: Heaven's Mount, 4U's exit / entry points of its GU monsters), in allocations.toml order: data slots PORT_N + k (module/port.h, port_data_names), their records
     after every monster's and shared package's (data_entries)"""
     return [mp for mp in maps(reg) if mp.get('append')]
 
@@ -484,11 +484,11 @@ def check_maps(reg, seen):
                 errs.append('map %s: bgm_id %#x outside the pool' % (name, v))
             if ('bgm_ids', v) in seen: errs.append('map %s: bgm_id %#x already taken by %s' % (name, v, seen['bgm_ids', v]))
             seen['bgm_ids', v] = name
-        if set(mp.get('append', {})) - {'stage_name'} or mp.get('append', {}).get('stage_name', 1) != 1:
-            errs.append('map %s: [map.append] holds only stage_name = 1 (its board name)' % name)
+        if set(mp.get('append', {})) - {'stage_name', 'area_moves'} or                 any(v != 1 for v in mp.get('append', {}).values()):
+            errs.append('map %s: [map.append] holds only stage_name = 1 (its board name) / area_moves = 1 (AR4U)' % name)
         named = [m['name'] for m in monsters(reg) if m.get('append', {}).get('stage_name') and
                  m.get('stage_alias', [0, 0])[1] == paths.package_toml(name).get('folder')]
-        if mp.get('append') and named:
+        if mp.get('append', {}).get('stage_name') and named:
             errs.append('map %s: its board name is also %s\'s ([monster.append] stage_name)' % (name, named))
         if mp.get('quests') and mp.get('append_after') not in names:     # where its tours go in the quest list
             errs.append('map %s: append_after %r is no monster entry' % (name, mp.get('append_after')))
@@ -501,7 +501,7 @@ def check_maps(reg, seen):
         if sorted(listed) != sorted(mp.get('quests', [])):
             errs.append('map %s: quests %s, its package.toml tours name %s' % (name, mp.get('quests'), listed))
         for t in ts:
-            extra = set(t) - {'quest', 'from_4u', 'template'}
+            extra = set(t) - {'quest', 'from_4u', 'template', 'drinks_4u', 'standin'}   # tools/tour4u.py
             if extra: errs.append('map %s: tour %s: unknown keys %s' % (name, t.get('quest'), sorted(extra)))
             for key in ('from_4u', 'template'):
                 if not isinstance(t.get(key), int): errs.append('map %s: tour %s: no %s' % (name, t.get('quest'), key))

@@ -192,8 +192,11 @@ the arc only once the quest is known (a GU parent's arc is in GU quests too).
 Each Apex boss spawns as the Apex (em_create log 0x3NN); its state (9 / 22: the Apex at spawn / after the countdown);
 the hunt / subquest clears on it; 1065's guests (Seregios, the Deviljho intruder); 11386's waves and its hunt-all
 clear; 11138 / 11430 with and without apex (log line "intruder slot 3 (4d) out" without); the Battlequarters quests
-(start area 0; area moves of GU classes on the alias, with no map-26 area data in their arcs, behaviour unknown;
-Gogmazios' stage code on m28); Apex Zinogre on Heaven's Mount (area data from frenzy_arc).
+(start area 0; Gogmazios' stage code on m28). Area moves there: none, a DEVIATION the user chose (2026-12-06, "die
+map fassen wir nicht an"): 4U moves Apex Tigrex / Seregios / Rajang between its areas 2 and 3 on m19, but the alias
+has 4U's areas 0, 1 and 3 only (maps/battlequarters), so 4U area 2 and its moves would need a map rebuild; their arcs
+carry no map-26 area data, and a GU class without a map's area data never starts a move (C, the 11396 Tigrex log),
+so they stay in the area they start in; Apex Zinogre on Heaven's Mount (area data from frenzy_arc).
 
 ## Rewards (tools/items_apex.py; static checks only)
 - Items: 4U 1646 Zenith Wyvern Gem / 1647 Zenith Wyvern Gem L -> GU 3079 / 3080 (placed after the frenzy package's

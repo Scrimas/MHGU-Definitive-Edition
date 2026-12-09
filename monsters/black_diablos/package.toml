@@ -4,7 +4,15 @@ kind = "monster"
 title = "Black Diablos"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.2.9 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.2.9"       # bump on every published change of this monster's files (data, assets or code); 0.2.8:
+version = "0.2.10"       # bump on every published change of this monster's files (data, assets or code); 0.2.10
+                        # (2026-12-08, night Dunes): 11378 / 11380 on the night Dunes (allocations.toml quest_maps, maps/dunes_night: 4U's night
+                        # area moves there from its stage-18 data, its data file's AR4U for stage 18, Hot Drinks); requires dunes_night;
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                        # (2026-12-06): the first area move after it appears is 4U's own case (area_select Status 4 =
+                        # 4U's 0xff case 'came from no area', first; it was an invented rule), as Red Khezu / Purple
+                        # Gypceros already do; nothing else in the arc changed;
+                        # 0.2.8:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura); his
                         # frenzy eye self-lit with 4U em100's own constants (tools/frenzy_arc.py EYE_TEMPLATE);
                         # the 4U frenzy layer for the core frenzy engine (his em100 tint and group-50 frenzy meshes on
@@ -24,7 +32,7 @@ version = "0.2.9"       # bump on every published change of this monster's files
                         # table, 2/17, eating cost, carves, gear, 3 hub quests, Notes 134; core 3.2.0); 0.0.1: its
                         # allocations.toml IDs only (the draft PR)
 requires_core = "3.2.0"    # oldest core module (exefs) that runs this version
-requires = ["frenzy"]      # packages it needs besides the core (maps/<name>; later shared utilities)
+requires = ["frenzy", "dunes_night"]      # packages it needs besides the core (maps/<name>; later shared utilities)
 code = "em007_02"          # C prefix of its module code (hooks gated on GU variant 2)
 gu_class = "uEm007_00"     # GU's Diablos class runs it as variant 2 (module/build.py: registry DTI = donor's)
 

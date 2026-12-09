@@ -3,7 +3,7 @@
  "id": "0x109",
  "registry_index": 162,
  "file_id_base": "0x10d80",
- "file_count": 18,
+ "file_count": 20,
  "manifest": [
   {
    "field": 0,
@@ -257,10 +257,10 @@
   },
   {
    "field": 40,
-   "file_id": "0x78c7",
-   "path": "enemy\\area_link\\em009_00",
+   "file_id": "0x10d92",
+   "path": "enemy\\area_link\\em009_01",
    "type": "0x4bf84f6f",
-   "source": "shared (GU em009_00, its file ID)"
+   "source": "GU em009_00 area_link, map 13 from 4U em010's stage-3 data"
   },
   {
    "field": 41,
@@ -271,17 +271,17 @@
   },
   {
    "field": 42,
-   "file_id": "0x78c9",
-   "path": "enemy\\map_info\\em009_00",
+   "file_id": "0x10d93",
+   "path": "enemy\\map_info\\em009_01",
    "type": "0x197e4d7a",
-   "source": "shared (GU em009_00, its file ID)"
+   "source": "GU em009_00 map_info, map 13 from 4U em010's stage-3 data"
   },
   {
    "field": 43,
    "file_id": "0x10d90",
    "path": "enemy\\area_select\\em009_01",
    "type": "0x15e98d21",
-   "source": "GU em009_00 area_select, map 13 from 4U em010's stage-3 routing"
+   "source": "GU em009_00 area_select, map 13 from 4U em010's stage-3 data"
   },
   {
    "field": 44,
@@ -438,6 +438,18 @@
    "path": "enemy\\cmd_tbl\\em009_01_cmdtbl",
    "type": "0x3aabba02",
    "path_hash": "0xc1537710"
+  },
+  {
+   "file_id": "0x10d92",
+   "path": "enemy\\area_link\\em009_01",
+   "type": "0x4bf84f6f",
+   "path_hash": "0x915ebf06"
+  },
+  {
+   "file_id": "0x10d93",
+   "path": "enemy\\map_info\\em009_01",
+   "type": "0x197e4d7a",
+   "path_hash": "0xb70c7fc2"
   }
  ],
  "notes": [
@@ -474,10 +486,14 @@
   "  ef_em009: colourless BSSolid groups 0 / 1 (em010_000) at vertex (127, 127, 127, 255), colourless blended group 3 (em010_202) at (109, 109, 109, 255) = Capcom's em009_00_001",
   "effects: PEL u effect\\pel\\em\\em009_01u = GU em009_00u (lists 1 / 2: 8 / 18 records) with his colours and cloud EFLs, + his charged crest's record; 11 converted 4U files",
   "carves: 4U em010 High / G tables in hagi s2 / s4 (tools/hagi_em009_01.py)",
+  "GU map 13 from 4U em010 stage 3: areas [2, 3, 5, 6, 7, 8, 9], 4U links {2: [5, 6], 3: [8], 5: [2, 8, 9], 6: [2, 5, 7], 7: [5, 6, 8], 8: [3, 5, 7], 9: [5]}, move types of em009_00 ([0, 1, 0, 1], 0); without GU points (left out, the user decides): none; without GU points but with the 4U exit / entry points (module/area4u.c, kept): none; routing g0 s5, sleep [9], eat [5]",
+  "area_link map 13 (its own, kinds [1, 2, 4]): its 4U hops over the links {2: [5, 6], 3: [8], 5: [2, 8, 9], 6: [2, 5, 7], 7: [5, 6, 8], 8: [3, 5, 7], 9: [5]}; the weak way to area 9: {2: [2, 5, 9], 3: [3, 8, 5, 9], 5: [5, 9], 6: [6, 5, 9], 7: [7, 5, 9], 8: [8, 5, 9], 9: [9]}",
+  "area_eat map 13: GU's record of the species kept",
+  "map_info block 13 (GU's species: masks 03e4 0020 0200): areas [2, 3, 5, 6, 7, 8, 9], eat [5], sleep [9], stay timers its 4U (s) {2: (90, 30, 210), 5: (90, 60, 180), 6: (90, 30, 180), 7: (90, 60, 210), 8: (90, 120, 300), 9: (90, 60, 240)}",
+  "area_select map 13 (its own) from its 4U routing (g0 s5), sleep [9]: {2: [(4, 255, [(5, 100)]), (2, 6, [(5, 100)]), (0, 255, [(6, 100)])], 3: 'no 4U case: no record', 5: [(2, 6, [(8, 100)]), (2, 7, [(2, 100)]), (2, 8, [(2, 100)]), (2, 9, [(2, 100)]), (0, 255, [(8, 100)])], 6: [(2, 7, [(2, 100)]), (0, 255, [(7, 100)])], 7: [(2, 8, [(6, 100)]), (0, 255, [(8, 100)])], 8: [(4, 255, [(5, 10), (7, 90)]), (2, 5, [(7, 100)]), (0, 255, [(5, 100)])], 9: [(0, 255, [(5, 100)])]}",
   "AI table em009_01_cmdtbl: GU em009_00_cmdtbl with g0 s1 = 4U em009_cmd g0 s1's stage-2 area switch as stage 254 (area 3: g1 s70, areas 2 / 4: g1 s41, areas 1 / 5 / 6 / 7 / 8: GU's patrol body) and its stage-3 area switch as 13 (areas 1 / 3 / 4 / 10: g1 s41, areas 2 / 5 / 6 / 7 / 8 / 9: GU's patrol body) + GU's body for every other stage; 14 -> 201 bytes, every other script GU's (tools/ai_em009_01.py)",
-  "area_select: map 13 from 4U em010 stage 3 routing g0 s5 (GU area_link / map_info there = 4U's but ['hunger 3 -> 5: GU [], 4U [8]', 'sleep 3 -> 9: GU [], 4U [8]']); where GU's pick differed: area 2 came from 255: GU ((5, 90), (6, 10)), 4U ((5, 100),); area 5 came from 255: GU ((2, 100),), 4U ((8, 100),)",
   "kept effect\\pel\\em\\em009_00u although replaced: named by ['shell\\\\em\\\\em009_00_shell00\\\\em009_00_00', 'shell\\\\em\\\\em009_00_shell01\\\\em009_00_01', 'shell\\\\em\\\\em009_00_shell13\\\\em009_00_13', 'shell\\\\em\\\\em009_00_shell44\\\\em009_00_44']",
-  "shared from em009_00: 539 files kept, 15 dropped (replaced or its model)",
+  "shared from em009_00: 537 files kept, 17 dropped (replaced or its model)",
   "own shot family for GU shell 118 (em009_00_shell00):",
   "  shell00 HDS 0: status 02 00 00 00 32 -> 00 00 01 00 1e",
   "  shell00 HDS 1 (GU's own): status 02 00 00 00 32 -> 00 00 01 00 1e",

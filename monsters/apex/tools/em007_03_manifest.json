@@ -3,7 +3,7 @@
  "id": "0x307",
  "registry_index": 157,
  "file_id_base": "0x10bc0",
- "file_count": 10,
+ "file_count": 13,
  "manifest": [
   {
    "field": 0,
@@ -260,10 +260,10 @@
   },
   {
    "field": 40,
-   "file_id": "0x846d",
-   "path": "enemy\\area_link\\em007_00",
+   "file_id": "0x10bca",
+   "path": "enemy\\area_link\\em007_03",
    "type": "0x4bf84f6f",
-   "source": "shared (em007_00, its file ID)"
+   "source": "Apex (own, 4U area data)"
   },
   {
    "field": 41,
@@ -274,17 +274,17 @@
   },
   {
    "field": 42,
-   "file_id": "0x846f",
-   "path": "enemy\\map_info\\em007_00",
+   "file_id": "0x10bcb",
+   "path": "enemy\\map_info\\em007_03",
    "type": "0x197e4d7a",
-   "source": "shared (em007_00, its file ID)"
+   "source": "Apex (own, 4U area data)"
   },
   {
    "field": 43,
-   "file_id": "0x8470",
-   "path": "enemy\\area_select\\em007_00",
+   "file_id": "0x10bcc",
+   "path": "enemy\\area_select\\em007_03",
    "type": "0x15e98d21",
-   "source": "shared (em007_00, its file ID)"
+   "source": "Apex (own, 4U area data)"
   },
   {
    "field": 44,
@@ -396,6 +396,24 @@
    "path": "effect\\psl\\enemy\\em007\\em007_03\\mot\\em007_03_4",
    "type": "0x254309c9",
    "path_hash": "0x73409e7f"
+  },
+  {
+   "file_id": "0x10bca",
+   "path": "enemy\\area_link\\em007_03",
+   "type": "0x4bf84f6f",
+   "path_hash": "0x9f8fa919"
+  },
+  {
+   "file_id": "0x10bcb",
+   "path": "enemy\\map_info\\em007_03",
+   "type": "0x197e4d7a",
+   "path_hash": "0xb9dd69dd"
+  },
+  {
+   "file_id": "0x10bcc",
+   "path": "enemy\\area_select\\em007_03",
+   "type": "0x15e98d21",
+   "path_hash": "0x28e3ff05"
   }
  ],
  "notes": [
@@ -432,6 +450,11 @@
   "dtbase: the 4U em099 and em119 conversions are equal: the parent's file",
   "hardness: 4U em119 hard records [2, 3, 4, 5, 7, 9, 10, 11, 13, 14, 15, 24] (12); GU records flagged [2, 3, 4, 5, 7, 9, 10, 11, 13, 14, 15, 24] (GU had [2, 3, 4, 5, 7, 9, 10, 11, 13, 14, 15, 24]); 4U hard volumes no GU record is: []; GU records with no 4U twin (left soft): []",
   "NOT converted: 4U emd sections differing Apex / base (word: bytes) [(44, 20)] (S: part / hitzone tables, Phase 5a)",
+  "GU map 5 from 4U em119 stage 17: areas [1, 2, 3, 4, 5, 7, 10], 4U links {1: [3, 4], 2: [7], 3: [1, 4], 4: [1, 3, 5, 10], 5: [4], 7: [2, 10], 10: [4, 7]}, move types of em007_00 ([9, 9, 9, 9], 14); without GU points (left out, the user decides): none; without GU points but with the 4U exit / entry points (module/area4u.c, kept): none; routing g0 s1, sleep [5], eat [7]",
+  "area_link map 5 (its own, kinds [1, 2, 4]): its 4U hops over the links {1: [3, 4], 2: [7], 3: [1, 4], 4: [1, 3, 5, 10], 5: [4], 7: [2, 10], 10: [4, 7]}; the weak way to area 5: {1: [1, 4, 5], 2: [2, 7, 10, 4, 5], 3: [3, 4, 5], 4: [4, 5], 5: [5], 7: [7, 10, 4, 5], 10: [10, 4, 5]}",
+  "area_eat map 5: GU's record of the species kept",
+  "map_info block 5 (GU's species: masks 04be 0080 0020): areas [1, 2, 3, 4, 5, 7, 10], eat [7], sleep [5], stay timers its 4U (s) {1: (120, 90, 180), 2: (180, 150, 240), 3: (90, 60, 210), 4: (120, 90, 210), 5: (120, 120, 210), 7: (180, 150, 270), 10: (60, 60, 90)}",
+  "area_select map 5 (its own) from its 4U routing (g0 s1), sleep [5]: {1: [(2, 4, [(3, 30), (4, 70)]), (0, 255, [(3, 70), (4, 30)])], 2: [(0, 255, [(7, 100)])], 3: [(2, 1, [(1, 30), (4, 70)]), (0, 255, [(1, 70), (4, 30)])], 4: [(0, 255, [(5, 50), (1, 16), (3, 15), (10, 19)])], 5: [(0, 255, [(4, 100)])], 7: [(4, 255, [(2, 70), (10, 30)]), (2, 2, [(2, 30), (10, 70)]), (2, 10, [(2, 70), (10, 30)]), (0, 255, [(2, 70), (10, 30)])], 10: [(2, 4, [(4, 30), (7, 70)]), (0, 255, [(4, 70), (7, 30)])]}",
   "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_00u; 3 files added, 10301 bytes"
  ]
 }

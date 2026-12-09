@@ -4,7 +4,15 @@ title = "Tidal Najarala"
 class = "Snake Wyvern"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.2.17: her water jet also in the Apex numbers 7/68-75 (em068_01_jet.c), so Apex Tidal shoots it
 # 0.2.16 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.2.17"      # bump on every published change of this monster's files (data, assets or code); 0.2.15:
+version = "0.2.18"      # bump on every published change of this monster's files (data, assets or code); 0.2.18
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of her area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c), and with them 4U's step
+                        # 2 -> 3 on the Frozen Seaway is hers again (GU's map has no point for it: she walks to 4U's
+                        # own point and surfaces at 4U's, so she needs core 4.1.0; the user's wish, 2026-12-06);
+                        # (2026-12-06): the first area move after it appears is 4U's own case (area_select Status 4 =
+                        # 4U's 0xff case 'came from no area', first; it was an invented rule), as Red Khezu / Purple
+                        # Gypceros already do; nothing else in the arc changed;
+                        # 0.2.17: her water jet also in the Apex numbers (above); 0.2.15:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura);
                         # the 4U frenzy aura in the arc (PEL u 4013..4015 from 4U MEF 1013..1015) for the core frenzy
                         # engine; 11368 gets 4U m10822's frenzied intruders Lagombi and Rajang (GU's intruder
@@ -35,8 +43,9 @@ version = "0.2.17"      # bump on every published change of this monster's files
                         # are GU's; 0.1.1: her routes on GU's stage, her way to her sleep area, her eating data on the Frozen
                         # Seaway; 0.1.0: the first build, which the core's data pool refused in game, so she ran as a plain
                         # Najarala (notes/plan.md)
-requires_core = "2.0.0"    # oldest core module (exefs) that runs this version: the first with her hooks and the
-                           # weapons' own sharpness (KIRX, module/gear.c)
+requires_core = "4.2.0"    # 4.2.0 (the area-move core, #77; main's 4.1.0 lacks it): oldest core module (exefs) that runs this version: her Frozen Seaway step 2 -> 3 needs
+                           # 4U's own exit / entry points (module/area4u.c); before 2.0.0, the first with her hooks and
+                           # the weapons' own sharpness (KIRX, module/gear.c)
 requires = ["frenzy"]      # packages it needs besides the core: 11368's frenzied intruders (em0NN_15 arcs)
 code = "em068_01"          # C prefix of its module code (hooks gated on GU variant 1)
 gu_class = "uEm068_00"     # GU's Najarala class runs it as variant 1 (module/build.py: registry DTI = donor's)

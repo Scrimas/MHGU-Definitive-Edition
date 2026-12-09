@@ -85,6 +85,9 @@ EXTRA_ORDER = ['shell01']        # own files without a manifest field, IDs after
 # ([port_routes] em001_01).
 AREA_FIELDS = {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select'}
 HM_SLEEP, HM_EAT = [8], [6]
+# Her Dunes (GU map 5) area records from 4U em003's stage-17 data (tools/routes_native.py, 2026-12-06: every area
+# change as in 4U); sleep 5 / eat 4 = uEm001 slot 66 0x6ec464 on stages 17 / 18 (C).
+NATIVE_MAPS = [(17, [5], [4])]                # [(4U stage, sleep, eat)]
 EM_4U = 3
 DT_DIR = os.path.join(ROOT, 'dump/converted/em003')            # build.py step dt
 # Her look: in 4U Pink Rathian IS Rathian's model with other albedo maps (C: recolour_em001_01.py), so she is built as
@@ -350,7 +353,9 @@ def main():
     cmd = [d for (p, t), d in S.items() if re.search(r'\\data\\em\d{3}_cmd$', p)]
     assert len(cmd) == 1, '4U em003.arc: %d AI tables' % len(cmd)
     area = routes_hm.area_files(rom, EM_4U, cmd[0], {kind: gfile(k) for k, kind in AREA_FIELDS.items()},
-                                HM_SLEEP, HM_EAT, notes)
+                                HM_SLEEP, HM_EAT, notes, gu_em='em001_00')   # her donor's move types (area_act_tbl)
+    import routes_native                 # her / his 4U areas on GU's own maps (NATIVE_MAPS)
+    area, _ = routes_native.area_files(rom, EM_4U, cmd[0], area, NATIVE_MAPS, 'em001_00', notes)
     for k, kind in AREA_FIELDS.items():
         gp, typ = ghash[fileid_entry(img, gman[k])]
         assert gp == 'enemy\\%s\\em001_00' % kind, (k, gp)

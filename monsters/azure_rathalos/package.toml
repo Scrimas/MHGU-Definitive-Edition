@@ -4,7 +4,16 @@ kind = "monster"
 title = "Azure Rathalos"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.1 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.1"       # bump on every published change of this monster's files (data, assets or code); 0.1.0: the
+version = "0.1.2"       # bump on every published change of this monster's files (data, assets or code); 0.1.2
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                         # (2026-12-06, area moves): his Volcanic Hollow (map 12) records from 4U's stage-15 data (4U's
+                         # one-hops 4 > 2 and 8 > 9 were missing, stay timers, routing; sleep 9 / eat 8;
+                         # tools/routes_native.py, the user's rule: every area change as in 4U);
+                        # (2026-12-06): his Heaven's Mount area files take his 4U hops as they are (2 -> 3, 5 -> 2,
+                        # 5 <-> 8 without an alias exit are GU's non-direct move, his donor's sub move types;
+                        # tools/routes_hm.py check_moves), no walk over other areas (user rule: no invented detours);
+                        # 0.1.0: the
                         # foundation (GU Rathalos' model in his 4U colours, his 4U tuning on GU's balance with his own
                         # dt / bodydata / dtbparts (eating cost 20), 4U's motion 0x407 GU's Rathalos bank lacks (GU
                         # Silver's tracks), his own shell families em002_01 (GU Rathalos' + the kinds GU posts for

@@ -4,7 +4,17 @@ kind = "monster"
 title = "Pink Rathian"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.1 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.1"       # bump on every published change of this monster's files (data, assets or code); 0.1.0: the
+version = "0.1.2"       # bump on every published change of this monster's files (data, assets or code); 0.1.2
+                        # (2026-12-08, night Dunes): 843 on the night Dunes (allocations.toml quest_maps, maps/dunes_night: 4U's night
+                        # area moves there from its stage-18 data, its data file's AR4U for stage 18, Hot Drinks); requires dunes_night;
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of her area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                         # (2026-12-06, area moves): her Dunes (map 5) records from 4U's stage-17 data (4U's one-hops,
+                         # stay timers, routing; sleep 5 / eat 4; tools/routes_native.py, the user's rule: every area
+                         # change as in 4U);
+                        # (2026-12-06): her Heaven's Mount area files take her 4U hops as they are (2 <-> 5, 5 <-> 8
+                        # without an alias exit are GU's non-direct move, her donor's sub move types; tools/routes_hm.py
+                        # check_moves), no walk over other areas (user rule: no invented detours); 0.1.0: the
                         # foundation (GU Rathian's model in her 4U colours and 4U shine, her 4U tuning on GU's balance
                         # with her own dt / bodydata / dtbparts (eating cost 20), six 4U animations GU's Rathian bank
                         # lacks (GU Gold's tracks, 4U's events), her shell families, materials, carves, Rath Heart /
@@ -14,7 +24,7 @@ version = "0.1.1"       # bump on every published change of this monster's files
                         # her intruder entry in Tigerstripe Zamtrios' 11493, added by core 3.4.0 while installed
                         # (2026-12-02, not played)
 requires_core = "3.4.0"    # oldest core module (exefs) that runs this version
-requires = ["sunken_hollow", "heavens_mount", "frenzy"]   # 10552 / 10553 on the Sunken Hollow, 11395 on Heaven's
+requires = ["sunken_hollow", "heavens_mount", "frenzy", "dunes_night"]   # 10552 / 10553 on the Sunken Hollow, 11395 on Heaven's
                            # Mount, whose Zinogre loads the frenzy package's em057_15.arc for its Heaven's Mount area
                            # data (module/frenzy.c FRENZY_ARC_ONLY row, as Stygian Zinogre's partners)
 code = "em001_01"          # C prefix of its module code (hooks gated on GU variant 1)

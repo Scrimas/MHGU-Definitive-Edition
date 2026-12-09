@@ -3,7 +3,10 @@ name = "red_khezu"
 kind = "monster"
 title = "Red Khezu"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.0"       # bump on every published change of this monster's files (data, assets or code); 0.1.0: the port
+version = "0.1.1"       # bump on every published change of this monster's files (data, assets or code); 0.1.1
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                        # 0.1.0: the port
                         # (GU Khezu's model in his 4U colours, his 4U AI, quests, gear, Notes 136; core 3.3.0;
                         # his 4U stage answers: condition 3 on his alias, his entry on the Frozen Seaway; his own
                         # AI table, GU's with 4U's g1 s87 stage-2 case: the way down from the Sunken Hollow's ledges;

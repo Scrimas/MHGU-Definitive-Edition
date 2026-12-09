@@ -439,6 +439,34 @@ def port_items(pkg, mod):
     return {k: first + i for i, k in enumerate(items)}
 
 
+NIGHT_MAPS = ('dunes_night',)    # map packages whose quests need Hot Drinks (night_drinks)
+
+
+def night_quest(qid):
+    """True when allocations.toml quest_maps puts quest qid on a NIGHT_MAPS map (2026-12-08: the night Dunes, whose
+    areas 2 / 7 are cold: 4U m18's temperatures, maps/dunes_night/tools/build_dunes_night.py temperatures)"""
+    import alloc
+    return any(q == qid and mp in NIGHT_MAPS for m in alloc.monsters(alloc.load()) for q, mp in m.get('quest_maps', []))
+
+
+def night_drinks(R, qid, supp, log=print):
+    """the supply box of quest qid with Hot Drinks for Cool Drinks when it runs on a night map (night_quest; else
+    unchanged): 4U's night Dunes boxes hold Hot Drinks (C: m00812 / m00818 / m01014 / m10902 / m10914 / m10921 /
+    m10924 / m11011 / m11020), GU's Dunes boxes Cool Drinks (the hot day map). The builders took GU's day boxes or
+    swapped 4U's Hot Drinks for Cool ones while these quests ran on GU's Dunes; slots, counts and groups stay"""
+    if not night_quest(qid):
+        return supp
+    import gmd as gmdlib, gear4u
+    it = gmdlib.gmd_strings(gear4u.gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\itemData_eng'])
+    cool, hot = (next(i // 2 for i in range(0, len(it), 2) if it[i] == n) for n in ('Cool Drink', 'Hot Drink'))
+    supp = bytearray(supp)
+    hits = [s for s in range(40) if struct.unpack_from('<H', supp, 8 + 4 * s)[0] == cool]
+    for s in hits:
+        struct.pack_into('<H', supp, 8 + 4 * s, hot)
+    log('q%d (night Dunes): supply Cool Drink -> Hot Drink in %d slot(s)' % (qid, len(hits)))
+    return bytes(supp)
+
+
 def guest_add_rows():
     """allocations.toml [[monster.guest_add]] (module/quest.c port_guest_add): [(quest, id, slot, weight, restore,
     vital, attack, other, diff, size, size_tbl, stamina, area, yaw, x, y, z)] (floats as float32)"""

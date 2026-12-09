@@ -37,7 +37,8 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           1065, 11391, 11392, 11393, 11381, 11382, 11383, 11384, 11385, 11386, 11387, 11388, 11389, 11390,
           525, 11315, 11394,
           842, 10549, 10550, 11256, 11259, 738, 10451, 11142, 843, 10552, 10553, 11260, 11395,
-          1069, 1070, 10796, 10797, 10798, 10799, 11396, 11397, 11398]
+          1069, 1070, 10796, 10797, 10798, 10799, 11396, 11397, 11398,
+          844, 11399]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
                                         # 10NN = village ★10 (Stygian Zinogre, 2026-10-28); 10780 / 11430 / 10781 /
@@ -553,6 +554,8 @@ quests = [1057, 1058, 1059, 10784, 10785, 11452]
                                         # m01018 (caravan ★10 G) -> GU village ★10 HR / HR / G (single player; in the
                                         # checked free run 1056..1099 of stygian_zinogre/notes/quests.md 3.), and the
                                         # same three as hub quests HR7 / HR7 / G4 (multiplayer, the user 2026-11-05)
+quest_maps = [[1058, "dunes_night"], [10785, "dunes_night"]]   # 4U m00818 / m10802 on the night Dunes
+                                        # (GU's Dunes 5 -> folder m32, 2026-12-08)
 board_after = [[1057, 1042], [1058, 1042]]   # shipped places kept: High Rank quests after the G quest 1042 (from
                                         # before board_order.py kept to the rank class; by the rule now: after 1050)
 quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots
@@ -665,6 +668,9 @@ quests = [1062, 11370, 11371]           # 4U m01014 caravan -> village; m10902 /
                                         # (GU's rank of its solo Nerscylla hunt q11332; free: no q%07d.arc in the v1.4 RomFS, no
                                         # quest_group entry, C). All on 4U's night Dunes, all G rank. m22003 (arena, fixed gear):
                                         # not ported, as the earlier ports' preset-gear Arena quests
+quest_maps = [[1062, "dunes_night"], [11370, "dunes_night"], [11371, "dunes_night"]]
+                                        # her three 4U quests are on the night Dunes (GU's Dunes 5 -> folder m32,
+                                        # 2026-12-08)
 quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots
 items = [3051, 3054]                    # appended after Tidal Najarala's: her 4 materials, 4U 1406..1409
                                         # (monsters/shrouded_nerscylla/tools/items_em070_01.py)
@@ -725,6 +731,8 @@ quests = [1068, 11138, 11139, 11140]    # 4U m01030 caravan -> village; m10805 /
                                         # 11140, the rank of GU's Seltas hunt q11103. Not his: m10812 (Purple
                                         # Gypceros on the Sunken Hollow, he is its 50 % intruder) = Purple Gypceros'
                                         # 11142, he its guest (guest_in below)
+ai_stage_maps = ["dunes_night"]         # his 4U stage-18 cases (GU's 248, his cmdtbl holds them) on the night
+                                        # Dunes, where he is the Queen's 11374 guest (2026-12-08)
 quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots
 standin_alt = [0x45, 11140]             # m10818 has a real Seltas next to him: that quest names him by Seltas Queen
                                         # (none in it), swapped like standin_id (module/port.c port_standin)
@@ -769,6 +777,7 @@ quests = [11374, 11373]                 # 4U m10924 (G2, night Dunes) and m10928
                                         # with her Desert Seltas) -> hub G3, GU's lowest G rank of its Seltas Queen (q11305
                                         # / q11346). Guild quests only, so she has no village quest (the contributor's
                                         # rule). m10924 was 11372 until Heaven's Mount's G3 tour took it (not shipped)
+quest_maps = [[11374, "dunes_night"]]   # 4U m10924 on the night Dunes (GU's Dunes 5 -> folder m32, 2026-12-08)
 quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots
 items = [3058, 3062]                    # her 5 materials, 4U 1397..1401 (4U 1396 D.S.QueenConcentrate is GU's item 1032:
                                         # GU's Seltas Queen gives it; monsters/desert_seltas/tools/items_seltas.py)
@@ -874,6 +883,9 @@ quests = [11378, 11379, 11380]          # 4U m10921 / m10926 (guild G2) and m110
                                         # 2026-11-29): no 114NN ID is free, so 113NN IDs with questData star 14 (the ID's
                                         # digits give the hub and the rank class, the star byte the board; the core's
                                         # quest_award_star hook covers GU's one ID-star reader, module/quest.c)
+quest_maps = [[11378, "dunes_night"], [11380, "dunes_night"]]   # 4U m10921 / m11011 on the night Dunes
+                                        # (GU's Dunes 5 -> folder m32, 2026-12-08); 11379 (m10926)
+                                        # stays on the Dunes by day, as in 4U
 quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots
 standin_alt = [0x407, 11378, 11379]     # m10921 (a Diablos intruder) and m10926 (a Diablos target) hold a real Diablos:
                                         # those quests name him by Bloodbath Diablos (em007_04, the same GU class
@@ -1062,6 +1074,7 @@ name_entry = 114                    # the parent's (GU's entry = its registry in
 notes = false
 standin_id = 0x7                    # its quests name the parent (loader-visible), swapped to its ID at spawn
 quests = [1065, 11393, 11389]       # 4U m01028 m11020 m60246 (monsters/apex/tools/build_apex_quest.py)
+quest_maps = [[11393, "dunes_night"]]   # 4U m11020 on the night Dunes (GU's Dunes 5 -> folder m32, 2026-12-08)
 quest_append = true                 # new quest list entries after GU's (module/quest.c), no quest_slots
 
 [[monster]]
@@ -1294,10 +1307,14 @@ quests = [843, 10552, 10553, 11260, 11395]   # 4U m00812 (caravan 8, Dunes at ni
                                         # map), m21005 (Arena).
 quest_append = true                     # new quest list entries after GU's (module/quest.c), no quest_slots
 stage_alias = [13, 31]                  # the Primal Forest (13) loads folder m31 = Sunken Hollow (maps/sunken_hollow)
-stage_alias_quests = [10552, 10553]     # ... for her Sunken Hollow quests; 843 / 11260 run on GU's Dunes (5)
-quest_maps = [[11395, "heavens_mount"]]  # 4U m10915 on Heaven's Mount (the Ruined Pinnacle 24 -> folder m30)
-ai_stage_maps = ["sunken_hollow", "heavens_mount"]   # her 4U stage-2 / stage-5 cases (GU's 254 / 182) on both
+stage_alias_quests = [10552, 10553]     # ... for her Sunken Hollow quests; 843 on the night Dunes, 11260 on GU's Dunes (5)
+quest_maps = [[11395, "heavens_mount"], [843, "dunes_night"]]   # 4U m10915 on Heaven's Mount (the Ruined
+                                        # Pinnacle 24 -> folder m30), 4U m00812 on the night Dunes
+                                        # (GU's Dunes 5 -> folder m32, 2026-12-08)
+ai_stage_maps = ["sunken_hollow", "heavens_mount", "dunes_night"]   # her 4U stage-2 / stage-5 cases (GU's
+                                        # 254 / 182) on both
                                         # aliases (module/stage_alias.c port_ai_stage, her em001_01.c condition 2)
+                                        # + her 4U stage-18 cases (GU's 248, her cmdtbl holds them) on the night Dunes
 guest_in = [10797, 11493]               # 10797: Azure Rathalos' 4U m10609 (guild 6, Heaven's Mount), his partner
                                         # there (another package: swapped in only while installed, else GU's Rathian
                                         # comes, which loads
@@ -1453,6 +1470,11 @@ quests = [841, 10547, 11372]
 append_after = "shrouded_nerscylla"
 bgm_ids = [0x90a]                       # its own battle theme, 4U bgm_stage_05, for monsters without a theme of their
                                         # own (Sunken Hollow's rule; GU kept the Ruined Pinnacle's before 1.2.0)
+append = {area_moves = 1}               # its own data file (maps/heavens_mount/gen/heavens_mount.bin, with the core's,
+                                        # 2026-12-06): 4U's own exit / entry points of the GU monsters' area moves here
+                                        # (AR4U, tools/leave4u.py; module/area4u.c); its board name stays Stygian
+                                        # Zinogre's. Its data slot comes before Sunken Hollow's (map order), but it
+                                        # appends no records (no TBLA / TXTA / items), so no shipped ID moves
 
 [[map]]
 name = "sunken_hollow"                  # maps/sunken_hollow (4U m02, issue #14)
@@ -1472,6 +1494,18 @@ append = {stage_name = 1}               # its own data file (maps/battlequarters
                                         # core's): the board name "Battlequarters" (TXTA) of every quest on it
                                         # (playtest 2, 2026-11-30: they showed GU's "Fortress"); no Harvest Tours,
                                         # so no quests / append_after
+
+[[map]]
+name = "dunes_night"                    # maps/dunes_night (4U m18, the night Dunes; stage alias of GU's Dunes, stage 5)
+quests = [844, 11399]                   # Harvest Tours as Heaven's Mount's (GU's Volcanic Hollow templates): Village 8*
+                                        # 844 (4U caravan q813), G3 11399 (4U G2 q10908). 844 / 11399 (2026-12-07): no
+                                        # q%07d.arc, no loose questData, no quest_group entry in the v1.4 RomFS, in no
+                                        # worktree's allocations.toml (11369 is the old MHF worktree's, skipped), C
+append_after = "azure_rathalos"         # after the last monster entry's quests: no index moves
+append = {stage_name = 1}               # its own data file (maps/dunes_night/gen/dunes_night.bin): the board name
+                                        # "Dunes (Night)" (TXTA), as no monster of it names the stage yet
+bgm_ids = [0x90b]                       # its own battle theme, 4U bgm_stage_18, for monsters without a theme of their
+                                        # own (Sunken Hollow's rule, module/bgm.c map_theme)
 
 # ---- shared packages (shared/<name>) that own quest IDs, never a registry index ------------------------------------
 # Their quests ([[quest]] in the package's package.toml) are appended to the quest list right after the quests (and

@@ -168,13 +168,20 @@ def esl_gu(recs):
     """GU emSetList (C: GU's z_m07d_033 / z_m24d_024 layouts): 'esl\\0', u32 2, 14 u32 block offsets, blocks 'ESD\\0' u32
     0x20151214, u16 n, n x 0x24 B {u16 em, u8 area, 0xcd, u8 link (0xff = none), u8 block number, 1, 0, 0, 0, 0xcd, 0xcd,
     f32 x, y, z, u32 0, u16 angle, u16 0, u32 0}. One block per 4U area list; a 4U record = one GU record (G: 4U's
-    count n, 3..5 for Ioprey, has no GU field: GU respawns small monsters itself, S)"""
+    count n, 3..5 for Ioprey, has no GU field: GU respawns small monsters itself, S).
+    The block of area a sits in head slot a - 1 and an area without small monsters leaves its slot 0 (C: all 873 GU
+    lists, 23051 records: byte +5 = slot + 1 always, empty areas as offset 0 between filled ones, e.g. z_m03d_018
+    `###.####`). Until 2026-12-08 the blocks were packed in a row, so after an area with no list every later area's
+    monsters were read as the area before (the night Dunes' tour 844: no list in area 7 (Delex, not in GU) put area
+    10's Apceros into area 9 at area 10's coordinates; the user's test: "in a cave the herbivores jump ~2 m each time
+    I come in"). Lists without such a gap are byte for byte as before."""
     blocks = {}
     for em, n, link, area, pos, ang in recs:
         blocks.setdefault(area, []).append((em, link, pos, ang))
-    assert len(blocks) <= 14
+    assert all(1 <= a <= 14 for a in blocks), ('an area list GU has no slot for', sorted(blocks))
     head, body = bytearray(b'esl\0' + struct.pack('<I', 2) + bytes(56)), bytearray()
-    for b, area in enumerate(sorted(blocks)):
+    for area in sorted(blocks):
+        b = area - 1
         struct.pack_into('<I', head, 8 + 4 * b, 64 + len(body))
         body += b'ESD\0' + struct.pack('<IH', 0x20151214, len(blocks[area]))
         for em, link, pos, ang in blocks[area]:
