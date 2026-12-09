@@ -58,9 +58,12 @@ its `id >= REGULAR_MAX` line.
 - Permit tickets (S): the save byte +0x51 + line (0x525e38, signed, capped at 99). The list greys a quest whose cost is
   above it (0x54cb3c, +0x114c); accepting from the permit list (0x784e94, list mode +7 == 0x11) takes the cost
   (0x525e98) and keeps line and cost at manager +0xd78 / +0xd76; 0x3c1244 and 0x3c7234 give it back on some quest
-  endings (0x525e44). The cost is record +0xdf (record = 0x39b848(res, 0), 0x110 bytes parsed from questData). File
-  byte +0xd5 is 0 on regular quests and 1, 3, 5, 8, 8, 9, 10 on permit levels 1, 5, 10, 11, 12, 14, 16 (C): probably
-  that field (G, the parser is not traced).
+  endings (0x525e44). The cost is record +0xdf (0x54cf10 through 0x3b9fd4 = 0x39b848(res, 0), 0x110 bytes parsed from
+  questData) = file byte +0xD9 (C: the parser 0x37539c stores file +0xD0..+0xDE in record +0xd6..+0xe4, after the
+  byte / u16 / u16 triples ending at record +0xd5 and before the u32 at record +0xe8 = the GMD hash at file +0xDF). It
+  is 0 in all 228 GU permit quests, so the 54 Apex quests (copied from them) are free with no builder change. File
+  +0xD5 (0 on regular quests; 1, 3, 5, 8, 8, 9, 10 on permit levels 1, 5, 10, 11, 12, 14, 16) is record +0xdb, not the
+  cost.
 - Index mismatch (C): the list functions (0x54cb3c, 0x54d030) read a line by compact position, the accept / refund
   cost 0x54cf10(line, ID % 100 - 1) by level (minus 10 on lines 13..18). GU's lists keep both the same; a compact Apex
   line does not: 2040112 reads index 11 (lines 01..12) or 1 (lines 13..18), not 0. Ways out:
@@ -68,7 +71,8 @@ its `id >= REGULAR_MAX` line.
   b. They take their source's tickets: an Apex-mode hook on 0x54cf10 (level 12 / 14 / 16 -> position 0 / 1 / 2).
   c. IDs whose last two digits give the position (01..03, 11..13 on lines 13..18): no hook, but the ID no longer
      names its source.
-  Chosen: a (the maintainer, 2026-12-09). Apex quests take no tickets.
+  Chosen: a (the maintainer, 2026-12-09). Apex quests take no tickets: their +0xD9 is GU's 0 (above), so the slot
+  read by position holds 0 too.
 
 ## Counter category
 
