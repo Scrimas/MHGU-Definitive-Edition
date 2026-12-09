@@ -305,7 +305,12 @@ The look arcs (shared/apex_deviants/tools/look_arc.py: emNNN_14.arc = GU's emNNN
   shared and its envelopes copied, on a copy of the eye material (its own vertex format and IA state) with
   fAlbedoColor (1, 0.12, 0.12) and fEmissionColor 1 (GU's eyes already have emission 0.5..1, C), hidden in every
   parts state; s_dev `eye` shows it and `hide` hides GU's eye groups (both state groups for Silverwind and Boltreaver)
-  while Apex, and Deviants never show the frenzy groups 50 / 51 (Soulseer's 50..53 are its own).
+  while Apex, and Deviants never show the frenzy groups 50 / 51 (Soulseer's 50..53 are its own). The copy has material
+  type 0 (w6 bits 21-28; the eye's was 8 on Nightcloak, 2 on Grimclaw, nonzero on Dreadqueen and Drilltusk): classes
+  find materials by type (C: Nightcloak's 0xff2a0c takes types 2 / 3 / 4 / 8 for its cloak fade, 8 the eye), and with
+  the eye's type the copy replaced the eye there, its fade never ended (no fade_out entry) and he stayed cloaked.
+- Nightcloak's cloak (mode this+0xcafc, 2 = cloaked, GU's test 0xff3b4c, C) swaps the body materials for stealth ones;
+  the red eye and the aura are not part of it, so frenzy.c `cloaked` hides both while it holds.
 - Aura: the donor's 4U Apex MEF 1013 / 1027 / 1028 / 1030 / 1031 (frenzy_arc.aura on the 4U Apex arc, which holds the
   base family's 1013 and 1031 EFLs too) as PEL 4013..4031, the joint-attached 1013 moved to the Deviant's head joint:
   the base's s_aura joint where it has one (C), else the bone the eye mesh is skinned to (every eye vertex on one bone,

@@ -151,6 +151,11 @@ def red_eye(dg, mg, rg, xfs, eyes, red):
     w, block = list(src['words']), bytearray(src['block'])
     mrl_build.set_constant(w, block, '$Globals', 'fAlbedoColor', red)
     mrl_build.set_constant(w, block, '$Globals', 'fEmissionColor', (1.0, 1.0, 1.0))
+    # material type 0 (w6 bits 21-28, mrl_build 'mtype'), the default most materials carry: classes find materials by
+    # type (C: Nightcloak's 0xff2a0c takes types 2 / 3 / 4 / 8 for its cloak fade, 8 its eye), and a copy keeping the
+    # eye's type replaced the eye there, so the eye's fade_out was played on a material without it and the cloak never
+    # finished (2026-12-09 playtest: fade step 1 for the rest of the fight)
+    w[6] &= ~(0xFF << 21)
     new_name = name + '_apex'
     assert new_name not in mg['material_names']
     w[1] = mrl_build.name_hash(new_name)

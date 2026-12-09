@@ -1964,6 +1964,15 @@ static const struct { uint16_t gu_id; uint8_t group; } s_head_light[] = { { 0x39
 
 static uint32_t *vis_word(void *self, uint32_t g) { return &FIELD(uint32_t, self, EN_GROUP_VIS + 4 * (g >> 5)); }
 
+/* Nightcloak's cloak (its class, variant 4: mode this+0xcafc, bit 0 masked, 2 = cloaked: GU's own test 0xff3b4c, C).
+ * The cloak swaps the body materials for its stealth ones (0xff4cfc: XfBAN__E0__m03_stealth01 ...), which our red eye
+ * copy and the aura are not part of, so both drew on the invisible monster (playtest 2026-12-09) */
+#define NC_MODE    0xcafc
+static int cloaked(const struct frz *f, void *self)
+{
+    return f->id == 0x44f && (FIELD(uint32_t, self, NC_MODE) & ~1u) == 2;
+}
+
 int frenzy_look_c(uint32_t *regs)
 {
     typedef int (*blocked_t)(void *);
@@ -1981,7 +1990,7 @@ int frenzy_look_c(uint32_t *regs)
     if (show && !f->dev) *w |= 1u << (GROUP_A & 31) | 1u << (GROUP_B & 31);
     if (show && row && row->show) *vis_word(self, row->show) |= 1u << (row->show & 31);
     /* an Apex Deviant: its red eye for GU's and no overlay groups (Soulseer's 50..53 are GU's own) */
-    if (show && f->dev && f->dev->eye) {
+    if (show && f->dev && f->dev->eye && !cloaked(f, self)) {
         *vis_word(self, f->dev->eye) |= 1u << (f->dev->eye & 31);
         for (uint32_t i = 0; i < 2; i++)
             if (f->dev->hide[i]) *vis_word(self, f->dev->hide[i]) &= ~(1u << (f->dev->hide[i] & 31));
@@ -2222,6 +2231,7 @@ int frenzy_aura_c(uint32_t *regs)
         return 1;
     }
     if (!ACTIVE(f)) return 0;                           /* GU's own rage / tired posts */
+    if (cloaked(f, self)) return 1;
     if (f->apex) {      /* 4U 0x91a1b0: MEF 1030 (the Apex em's own EFL) on its own timer W+0x793c and 1013 on W+0x7938,
                            neither in state class 4, no enraged / tired records (C) */
         const struct apex_row *ar = apex_row_of(f->sid);
