@@ -55,6 +55,9 @@ its `id >= REGULAR_MAX` line.
   `ldr r1, [r4, #0x1b4]` then the allocator's vtable +0x34). Without the last two, a quest accepted from an Apex list
   left it on, the departure's release 0x3b651c freed our static table and the "Resource" heap's lock word became
   0x41848000: the game froze at departure (C: gdb on the frozen MHGU Recomp, 2026-12-09).
+- Screens with the Frenzy look (module/apex_tab.c s_look, from the Frenzy row to the category menu): purple
+  "Frenzy" headers on the Deviant and quest lists, their ticket parts hidden, "Frenzy" on the quest card; the parts
+  and hook sites are listed there.
 - Deviant rows (C): 0x783fb0 lists a line when its first listed quest is available, 0x54af8c(ID, 0xff, 0): not an
   event (0x3b9870), then 0x3b2174(ID) == 1, then the pair table 0x162cde4 with save bits +0x35d4 (an ID not listed
   there is available). 0x3b2174 = the mod's quest_unlocked_c (mid hook 0x3b2194): for an Apex ID, cleared

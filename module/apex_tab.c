@@ -9,7 +9,8 @@
  * or High Rank before G), a cursor of one more row; while they are on, the input and the draw are ours (GU's
  * code per row, the Frenzy row with Special Permit's flow, the purple sequence and our label), and the confirm
  * hands GU the row's slot. Confirming the Frenzy row turns Apex mode on (quest.c apex_dev_mode: GU's Special Permit
- * screens then list the Apex quests); the menu's draw turns it off, so does a board pass.
+ * screens then list the Apex quests); the menu's draw turns it off, so do the accept and GU's release or rebuild
+ * of the boards (quest.c).
  *
  * The rows are counter.gui's tabs Anm_list_v00..v07 (elements 8..13, 14, 24), 50 px apart, which the quest list
  * fills up to 8 (C): the sixth row is Anm_list_v05 (13), no window to grow. Rows only with the package's quests
@@ -195,6 +196,11 @@ int apex_tab_input_c(uint32_t *regs)
     return 1;
 }
 
+/* the Frenzy look of GU's Special Permit screens (below): from the Frenzy row's confirm to the category menu's next
+ * draw. Apex mode itself ends earlier, at the quest's accept (quest.c), and the screens draw on until they close:
+ * tied to it, the header turned yellow for those frames (playtest 2026-12-09) */
+static int s_look;
+
 /* 0x782018 in the confirm (r0 = the cursor row, r4 = the menu): GU's slot for the row; the Frenzy row is Special
  * Permit's in Apex mode */
 int apex_tab_pick_c(uint32_t *regs)
@@ -202,7 +208,7 @@ int apex_tab_pick_c(uint32_t *regs)
     uint8_t *menu = (uint8_t *)(uintptr_t)regs[R4];
     uint32_t row = regs[R0] & 0xff;
     if (!rows_on(menu) || row >= s_n) return 0;
-    if (row == s_frenzy) apex_dev_mode(1);
+    if (row == s_frenzy) apex_dev_mode(1), s_look = 1;
     regs[R0] = s_slot[row];
     return 0;
 }
@@ -216,6 +222,7 @@ int apex_tab_draw_c(uint32_t *regs)
     uint32_t cursor = regs[R1];
     void *gui, *msg;
     apex_dev_mode(0);
+    s_look = 0;
     if (!rows_on(menu)) return 0;
     gui = FIELD(void *, panel, 0x24);
     msg = *(void **)MAIN(MSG_MGR);
@@ -247,4 +254,66 @@ int apex_tab_draw_c(uint32_t *regs)
         gui_set_x(gui, elem, row == cursor ? -32.0f : 0.0f);
     }
     return 1;
+}
+
+/* GU's Special Permit screens with the Frenzy look (s_look; the maintainer, 2026-12-09: the Frenzy look on every screen
+ * after the row). GU draws them every frame from the counter's draw 0x782af8 on counter.gui (C): its state 10 the
+ * Deviant list 0x617dd8, states 5 / 7 / 11 the quest list 0x618324 (through 0x54d030), both then join at 0x782e04; the
+ * quest card 0x6135fc is on counter_down.gui. The same code draws GU's own Special Permit, so each hook tests s_look
+ * (the card: the quest ID).
+ * - Header (element 15 Anm_list_title, C): its sequence is set at 0x617e94 / 0x618408 (r2 = Yellow 0xf4245; the
+ *   list_L animation has Purple 0xf4247 too), its title at 0x617ec0 / 0x618434 (r2 = part 4, r3 = "Special
+ *   Permit"). Both are changed before GU's call: setting a sequence after GU's would switch it twice a frame.
+ * - Tickets (C, S for the parts' meaning): the header's part 14 holds the [ Owned ] / [ Req. ] bracket, each row
+ *   16..23's part 9 Null_ticket the count (part 10) and the ticket image (part 11), element 61 Anm_ticket the quest
+ *   list's owned count. Apex quests are free (decision 8), so all of them are hidden after GU's draw shows them.
+ *   The rows keep GU's yellow; part 2 is the row's own permit icon.
+ * - Card (C): 0x613790 labels element 44's title part with "Special Permit" (r5 = the quest record, ID at +8; its
+ *   decoration title07 has no purple sequence in counter_down.gui, so only the text changes). */
+#define SEQ_YELLOW   0xf4245u
+#define HDR_ELEM     15
+#define HDR_TITLE    4           /* part: Mes_other */
+#define HDR_TICKET   14          /* part: Null_ticket (the bracket) */
+#define ROW_FIRST    16          /* Anm_list_S00..07 */
+#define ROW_TICKET   9           /* part: Null_ticket, holding 10 Mes_number and 11 Tex_img */
+#define OWNED_ELEM   61          /* Anm_ticket */
+#define CARD_ELEM    44
+
+static void hdr_seq(uint32_t *regs)
+{
+    if (s_look && regs[R1] == HDR_ELEM && regs[R2] == SEQ_YELLOW) regs[R2] = SEQ_PURPLE;
+}
+
+static void hdr_text(uint32_t *regs)
+{
+    if (s_look && regs[R1] == HDR_ELEM && regs[R2] == HDR_TITLE)
+        regs[R3] = (uint32_t)(uintptr_t)s_text[wui_lang()].tab;
+}
+
+int apex_dev_hdr_seq_c(uint32_t *regs)   { hdr_seq(regs); return 0; }      /* 0x617e94, the Deviant list */
+int apex_quest_hdr_seq_c(uint32_t *regs) { hdr_seq(regs); return 0; }      /* 0x618408, the quest list */
+int apex_dev_hdr_text_c(uint32_t *regs)  { hdr_text(regs); return 0; }     /* 0x617ec0 */
+int apex_quest_hdr_text_c(uint32_t *regs) { hdr_text(regs); return 0; }    /* 0x618434 */
+
+/* 0x782e04, after the state's draw (r4 = the menu) */
+int apex_list_tickets_c(uint32_t *regs)
+{
+    uint8_t *menu = (uint8_t *)(uintptr_t)regs[R4];
+    uint32_t state = menu[0x3c];
+    void *panel;
+    if (!s_look || (state != 5 && state != 7 && state != 10 && state != 11)) return 0;
+    panel = ui_obj(menu, 2);
+    part_on(panel, HDR_ELEM, HDR_TICKET, 0);
+    for (uint32_t e = ROW_FIRST; e < ROW_FIRST + 8; e++)
+        for (uint32_t p = ROW_TICKET; p <= ROW_TICKET + 2; p++) part_on(panel, e, p, 0);
+    if (state != 10) elem_on(panel, OWNED_ELEM, 0);
+    return 0;
+}
+
+/* 0x613790, the card's category line */
+int apex_card_text_c(uint32_t *regs)
+{
+    if (regs[R1] == CARD_ELEM && regs[R5] && apex_dev_source(FIELD(uint32_t, regs[R5], 8)))
+        regs[R3] = (uint32_t)(uintptr_t)s_text[wui_lang()].tab;
+    return 0;
 }
