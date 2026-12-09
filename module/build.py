@@ -388,6 +388,9 @@ HOOKS = [
     ('frenzy_frame', 0xADB3C),     # uEnemy update entry: timers, arming, the overcome request, the material animations
     ('frenzy_act', 0xA5CB0),       # 0xa5c40 before its slot-125 call: the frenzy start / overcome actions (MID_EXIT)
     ('frenzy_pick', 0x85A10),      # the AI selector's setAction of an EMC pick: a pending frenzy starts (+ nextact.c)
+    ('frenzy_dev_wait', 0x841A0),  # the selector's op 0x2f after its think-wait store: an Apex Deviant's shorter wait
+    ('frenzy_dev_idle', 0x846D4),  # the selector's `00 00 ff` idle pick before 0x76008: marked for an Apex Deviant
+    ('frenzy_dev_tired', 0xBCFC0), # the tired gauge's gain: an Apex Deviant's slowed by level, none at EX
     ('frenzy_hit', 0x9D818),       # 0x9d6f8 after the hit's damage scaling: the overcome counter
     # just before the five calls of 0x9d6f8: the hit's source (other, monster, hunter shot, Palico, hunter melee)
     ('frenzy_hit_0', 0x171B68), ('frenzy_hit_1', 0x1733B0), ('frenzy_hit_2', 0x174200), ('frenzy_hit_3', 0x1752F8),

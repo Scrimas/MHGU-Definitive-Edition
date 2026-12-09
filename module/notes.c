@@ -74,8 +74,6 @@ void notes_data_loaded(int m)
  * sets the unlock bits S+0x35b0) and talk condition 44, i.e. only from NPC dialogue scripts. Diagnostic (test
  * 2026-10-20 18:32: quest 11491 marked cleared, entry still hidden): log a ported entry's check and whether the
  * cleared map [0x1897f78]+0x42c holds its quest (0x523da4, the same lookup the condition uses). */
-typedef int (*quest_cleared_t)(void *bitmap, uint32_t id);
-#define questCleared FN(quest_cleared_t, 0x523da4)
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 int notes_unlock_check_c(uint32_t *regs)
 {

@@ -178,6 +178,28 @@
  *    so an Apex whose variant byte holds its parent's (the alias) passes them (MID_EXIT into each test's variant-3
  *    path); hooks that need r6..r11 read them through HI_ENTRY.
  *
+ * Apex Deviants, a NON-4U ADDITION (notes/apex-deviants.md, apex_dev.h): in an Apex Deviant quest the line's Deviant
+ * is Apex at spawn (quest_state 9). Its arc is emNNN_14.arc (variant nibble 14, unused by GU: frenzy_arc_path), its
+ * frenzy block and Apex row a donor's, its own rows by its ID (s_dev, s_apex_start); GU's op 0x91 em switches stay
+ * GU's for it (frenzy_op91: Dread Raths' em001_00_cmdtbl), no crystal (frenzy_tally). Aggression while Apex, by the
+ * quest's level (s_dev_level, decision 15), from GU's own AI and rage (C unless marked):
+ *  - think wait: the AI think 0x82ddc picks nothing while the float this+0x7300 > 0 (it counts it down, 0x72128);
+ *    only EMC op 0x2f sets it (u8 frames, 0x8418c; the 18 Deviant tables hold 47 of them, 46 Bloodbath's):
+ *    frenzy_dev_wait 0x841a0 scales it.
+ *  - idles: an action that ends (slot 247) idles and requests a think, so the next pick follows at once; the idle
+ *    pick `00 00 ff` (selector 0x846b8 -> 0x76008: 0 / 1 in combat on the ground, other numbers for the calm, tired
+ *    and flying states) and the explicit picks (frenzy_pick 0x85a10) are marked; the ground idle in combat they
+ *    start ends at once (dev_idle), the next update's think picks again. frenzy_dev_idle 0x846d4 marks the first.
+ *    An idle that plays lasts one pass of its loop motion (setMotionLoop 0xaffac, isMotionEnd, slot 247 in all 17
+ *    classes; no timer, C).
+ *  - rage: rec+0x518 = 0 / 1 enraged / 2 tired, rec+0x514 its time left (0xbce6c sets both, 0xc9818 counts down);
+ *    the rage gauge 0xbcc04 starts a rage through the request bit 4 of rec+0x362, which the event pass 0x7f8a8 runs:
+ *    AI group 6 (the rage roar script) and 0xbce6c(this, 1). G2 / G4 lengthen each rage's time (dev_frame); EX
+ *    calls 0xbce6c(this, 1) itself in combat (alert 1) whenever it is not enraged, so the rage starts with the Apex or
+ *    discovery roar and has no roar of its own, and keeps the time from running out while Apex.
+ *  - tiredness: the tired gauge rec+0x51a (0xbcfc0) turns a rage into tiredness when full; frenzy_dev_tired 0xbcfc0
+ *    slows its gain by level, none at EX, for the whole quest.
+ *
  * Virus patches: a LABELLED ADDITION (the maintainer's decision of 2026-12-07 from 4U footage, which shows frenzied
  * and Apex monsters leaving Gore's lingering virus patches): "GU Gore's rule, applied to frenzied and Apex monsters".
  * The 4U trace found no poster for them: 4U's patch class uShell035 is created only by uEm028 (Gore, Shagaru, Chaotic
@@ -227,6 +249,7 @@
 #include "efx.h"
 #include "wystone.h"
 #include "se4u.h"
+#include "apex_dev.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define STACK(regs) ((uint8_t *)&(regs)[8])   /* the hooked function's sp: the trampoline pushed 8 words */
@@ -691,13 +714,113 @@ static const struct start_step s_apx_deviljho[] = APEX_STEP(0x5, 0, 6, 100, 432)
 static const struct start_step s_apx_zinogre[] = APEX_STEP(0x314, 0, 4, 66, 432);       /* 0x847274(5) */
 static const struct start_step s_apx_seregios[] = APEX_STEP(0x4, 0, 10, 66, 432);       /* 0x8aafcc(5) */
 static const struct start_step s_apx_diablos[] = APEX_STEP(0x4, 0, 10, 110, 432);       /* 0x8ccb68(5) */
+/* the Apex Deviants' GU roars (notes/apex-deviants.md "Roar": GU's roar function of the class, motion / flags / blend,
+ * the roar record's attack frame; motion lengths 203..431 f, C) */
+/* the Raths 0xcf5f64, Nightcloak 0xffc2a4, Boltreaver 0x101e97c */
+static const struct start_step s_dev_m4[] = APEX_STEP(0x4, 0, 10, 110, 432);
+static const struct start_step s_dev_deadeye[] = APEX_STEP(0x435, 0, 4, 60, 432);      /* 0xdaa59c */
+static const struct start_step s_dev_drilltusk[] = APEX_STEP(0x4, 0, 6, 73, 432);      /* 0xf5c9dc */
+static const struct start_step s_dev_snowbaron[] = APEX_STEP(0x2, 0, 0, 64, 432);      /* 0xf2854c */
+static const struct start_step s_dev_stonefist[] = APEX_STEP(0x2, 0, 8, 72, 432);      /* Daimyo's later roar row */
+static const struct start_step s_dev_redhelm[] = APEX_STEP(0xd, 0, 4, 100, 432);       /* 0xf1e498, frame G (289 f) */
+static const struct start_step s_dev_silverwind[] = APEX_STEP(0x1a, 0, 6, 110, 432);   /* 0xe4db70, frame G (293 f) */
+static const struct start_step s_dev_crystalbeard[] = APEX_STEP(0xb, 0, 6, 100, 432);  /* 0xe94c28 */
+static const struct start_step s_dev_hellblade[] = APEX_STEP(0x5, 0, 10, 100, 432);    /* 0x10042b8 */
+static const struct start_step s_dev_rustrazor[] = APEX_STEP(0x3, 0, 4, 80, 432);      /* no roar record: G (243 f) */
+static const struct start_step s_dev_soulseer[] = APEX_STEP(0x3, 0, 6, 88, 432);       /* 0x103d150 */
+static const struct start_step s_dev_elderfrost[] = APEX_STEP(0x3, 0, 6, 150, 432);    /* 0x1058424 */
 /* aura: the interval of the Apex em's MEF record 1030 (its own EFL, em1NN_100; 4U 0x919f38's Apex branch posts it, C) */
 struct apex_row { uint16_t gu_id; const struct start_step *chain; uint8_t aura; };
 static const struct apex_row s_apex_start[] = {
     { 0x20, s_apx_tigrex, 18 }, { 0x17, s_apx_rajang, 18 }, { 0x44, s_apx_najarala, 18 }, { 0x144, s_apx_najarala, 18 },
     { 0x05, s_apx_gravios, 18 }, { 0x2b, s_apx_deviljho, 18 }, { 0x39, s_apx_zinogre, 18 }, { 0x4d, s_apx_seregios, 24 },
     { 0x07, s_apx_diablos, 18 },
+    /* the Apex Deviants (s_dev): the later Apex is the Deviant's GU roar (its bank 0 is the base's, C: a base's row
+     * carries over), Apex on at the roar record's attack frame (S; G where marked: a frame inside the motion), the
+     * aura interval of the Apex row's donor */
+    { 0x420, s_apx_tigrex, 18 }, { 0x439, s_apx_zinogre, 18 }, { 0x407, s_apx_diablos, 18 },
+    { 0x401, s_dev_m4, 24 }, { 0x402, s_dev_m4, 24 }, { 0x44f, s_dev_m4, 24 }, { 0x451, s_dev_m4, 24 },
+    { 0x412, s_dev_deadeye, 24 }, { 0x442, s_dev_drilltusk, 18 }, { 0x43d, s_dev_snowbaron, 18 },
+    { 0x413, s_dev_stonefist, 18 }, { 0x43c, s_dev_redhelm, 18 }, { 0x425, s_dev_silverwind, 18 },
+    { 0x42d, s_dev_crystalbeard, 18 }, { 0x450, s_dev_hellblade, 18 }, { 0x414, s_dev_rustrazor, 18 },
+    { 0x452, s_dev_soulseer, 18 }, { 0x453, s_dev_elderfrost, 18 },
 };
+
+/* Apex Deviants, a non-4U addition (notes/apex-deviants.md; apex_dev.h: their quests). A Deviant runs its base's GU
+ * class and AI; its Apex state is the engine's, with the frenzy block (`frenzy`: speed, power, thresholds) and the
+ * Apex row (`apex`: weakening thresholds, normal time) of a donor species, its base's own 4U data where it has one
+ * (notes: "Donors", the maintainer's nearest body plan). The weakening topple is the frenzy block's 4U script
+ * (`topple` 0) where the Deviant keeps those motions, else a GU topple of its class (notes: "Topple"). No crystal
+ * (rewards = the matching permit quest's, frenzy_tally). */
+#define TR(m, b, s, fl, c) { 0, &(const struct frenzy_mrec){ m, b, s, fl, c, 0 } }
+#define TW(n) { 3, (const void *)(n) }
+#define TEND { 255, 0 }
+/* GU's 10/167 (10/148 where marked) motions, blends, start frames, flags; 4U's 240-f wait after the fall and its end
+ * at the rise (GU's trailing motion left out), G */
+static const struct frenzy_step s_top_redhelm[] = {
+    TR(0x319, 2, 0, 0, 1), TR(0x303, 0, 26, 0, 1), TW(240), TR(0x304, 4, 0, 0, 4), TR(0x305, 6, 0, 0, 1), TEND };
+static const struct frenzy_step s_top_snowbaron[] = {   /* 10/210: Lagombi's 4U script is empty (tools/frenzy4u.py) */
+    TR(0x302, 2, 0, 0, 1), TW(240), TR(0x306, 4, 0, 0, 4), TR(0x308, 6, 0, 0, 1), TEND };
+static const struct frenzy_step s_top_silverwind[] = {
+    TR(0x30a, 2, 0, 0, 1), TW(240), TR(0x30b, 0, 0, 0, 4), TR(0x30c, 12, 12, 0, 1), TEND };
+static const struct frenzy_step s_top_crystalbeard[] = {
+    TR(0x306, 2, 0, 0, 1), TW(240), TR(0x312, 0, 0, 0, 4), TR(0x30d, 6, 0, 0, 1), TEND };
+static const struct frenzy_step s_top_hellblade[] = {
+    TR(0x304, 2, 0, 0, 1), TW(240), TR(0x306, 2, 0, 0, 4), TR(0x308, 6, 0, 0, 1), TEND };
+static const struct frenzy_step s_top_nightcloak[] = {
+    TR(0x303, 4, 0, 0, 1), TW(240), TR(0x305, 0, 0, 0, 4), TR(0x307, 4, 0, 0, 1), TEND };
+static const struct frenzy_step s_top_rustrazor[] = {   /* 10/148 */
+    TR(0x305, 4, 0, 0, 1), TW(240), TR(0x307, 4, 0, 0, 4), TR(0x309, 4, 0, 0, 1), TEND };
+static const struct frenzy_step s_top_soulseer[] = {
+    TR(0x303, 2, 0, 0x11, 1), TW(240), TR(0x304, 2, 0, 0x11, 4), TR(0x305, 4, 0, 0x11, 1), TEND };
+static const struct frenzy_step s_top_boltreaver[] = {  /* 10/148 as GU's */
+    TR(0x303, 4, 0, 0, 1), TW(240), TR(0x305, 0, 0, 0, 4), TR(0x307, 4, 0, 0, 1), TEND };
+static const struct frenzy_step s_top_elderfrost[] = {
+    TR(0x306, 6, 0, 0, 1), TW(240), TR(0x307, 0, 0, 0, 4), TR(0x308, 6, 0, 0, 1), TEND };
+/* `idle`: the AI picks besides the combat idle (0, 1) that dev_idle ends, {cat, num} pairs up to 0xff: display-only
+ * actions of the Deviant's table (motions and an end slot: no attack, move, state write or chain, C), each list
+ * reviewed by the maintainer, never a state move (Hellblade's heat, Elderfrost's snow coat); 0 = none yet */
+struct dev_row { uint16_t gu_id, frenzy, apex; const struct frenzy_step *topple; const uint8_t *idle; };
+static const struct dev_row s_dev[] = {
+    { 0x43c, 0x3d, 0x17, s_top_redhelm, 0 },       /* Redhelm Arzuros: Lagombi, Rajang */
+    { 0x43d, 0x3d, 0x17, s_top_snowbaron, 0 },     /* Snowbaron Lagombi: own, Rajang */
+    { 0x413, 0x13, 0x05, 0, 0 },                   /* Stonefist Hermitaur: own (Daimyo), Gravios */
+    { 0x401, 0x01, 0x4d, 0, 0 },                   /* Dreadqueen Rathian: own, Seregios */
+    { 0x442, 0x42, 0x07, 0, 0 },                   /* Drilltusk Tetsucabra: own, Diablos */
+    { 0x425, 0x20, 0x20, s_top_silverwind, 0 },    /* Silverwind Nargacuga: Tigrex, Tigrex */
+    { 0x42d, 0x2b, 0x2b, s_top_crystalbeard, 0 },  /* Crystalbeard Uragaan: Deviljho, Deviljho */
+    { 0x412, 0x12, 0x4d, 0, 0 },                   /* Deadeye Yian Garuga: own, Seregios */
+    { 0x402, 0x02, 0x4d, 0, 0 },                   /* Dreadking Rathalos: own, Seregios */
+    { 0x439, 0x39, 0x39, 0, 0 },                   /* Thunderlord Zinogre: own, own */
+    { 0x420, 0x20, 0x20, 0, 0 },                   /* Grimclaw Tigrex: own, own */
+    { 0x450, 0x2b, 0x2b, s_top_hellblade, 0 },     /* Hellblade Glavenus: Deviljho, Deviljho */
+    { 0x44f, 0x12, 0x4d, s_top_nightcloak, 0 },    /* Nightcloak Malfestio: Yian Garuga, Seregios */
+    { 0x414, 0x13, 0x05, s_top_rustrazor, 0 },     /* Rustrazor Ceanataur: Daimyo, Gravios */
+    { 0x452, 0x39, 0x39, s_top_soulseer, 0 },      /* Soulseer Mizutsune: Zinogre, Zinogre */
+    { 0x451, 0x4d, 0x4d, s_top_boltreaver, 0 },    /* Boltreaver Astalos: Seregios, Seregios */
+    { 0x453, 0x15, 0x17, s_top_elderfrost, 0 },    /* Elderfrost Gammoth: Congalala, Rajang */
+    { 0x407, 0x07, 0x07, 0, 0 },                   /* Bloodbath Diablos: own, own */
+};
+#undef TR
+#undef TW
+#undef TEND
+
+static const struct dev_row *dev_row_of(uint16_t id)
+{
+    for (uint32_t i = 0; i < sizeof s_dev / sizeof s_dev[0]; i++) if (s_dev[i].gu_id == id) return &s_dev[i];
+    return 0;
+}
+
+/* Aggression while Apex, by the quest's level G2 / G4 / EX (the maintainer's decision 15 of 2026-12-09, non-4U):
+ * `skip` % of the AI's idle picks end at once, so the next think picks again (dev_idle), `wait` x an AI think wait
+ * (frenzy_dev_wait), `rage` x a rage's length; EX holds the rage the whole Apex time in combat instead (dev_frame).
+ * `tired` x the tired gauge's gain the whole quest (frenzy_dev_tired): tiredness fades out by level, none at EX.
+ * Harder to weaken (the maintainer, 2026-12-09): `thr` x the weakening threshold (apex_threshold, its +140 steps
+ * too), `normal_s` the seconds it stays normal after a weakening, at least `min_s` (apex_weaken; 4U: 130 / 60) */
+static const struct { uint8_t skip; float wait, rage, tired, thr; uint8_t normal_s, min_s; } s_dev_level[3] = {
+    { 35, 0.75f, 1.5f, 0.6f, 1.25f, 100, 45 }, { 70, 0.5f, 2.0f, 0.3f, 1.5f, 75, 35 },
+    { 100, 0.25f, 0.0f, 0.0f, 2.0f, 50, 25 } };
+#define DEV_SKIP_MAX 4          /* idles ended in a row before one plays: an AI that only idles there (no target) */
 
 /* the aura per species: 4U's MEF records 1013 / 1014 / 1015 (frenzied / + enraged / + tired) and the pose's 1018 have the
  * same ids in every species' MEF (4U 0x919f38 posts them by id, C), so a row holds only their intervals (record +0x14)
@@ -773,6 +896,10 @@ struct frz {
     const struct frenzy_apex *ap;          /* the Apex row of an Apex state (type >= 9), else 0 */
     uint8_t apex, apex_once, apex_pending; /* W+0x7e80 bit 0x20, W+0x545, the Apex action due (0x94ca24) */
     uint8_t weak_times;         /* W+0x7ae6 */
+    const struct dev_row *dev;  /* an Apex Deviant's row (s_dev), else 0 */
+    uint8_t level;              /* its quest's level: 0 G2, 1 G4, 2 EX (s_dev_level) */
+    uint8_t ai_pick, skips;     /* the next action start is an AI pick (dev_idle); idles it ended in a row */
+    uint8_t raged;              /* GU's rage state seen at the last update (dev_frame) */
     int16_t weak, weak_thr;     /* W+0x7aea, W+0x7ae8 */
     float apex_wait, weak_decay;           /* mPerfectVirusWaitTimer W+0x7ae0, W+0x7aec */
     /* playtest 3's Battlequarters diagnostics (silence at alert 2, slow Apex): bgm_diag, frenzy_frame, frenzy_speed_act */
@@ -822,9 +949,12 @@ static uint32_t rnd(void)
     return s_rand;
 }
 
-/* the state of ID id in boss slot `slot` of the quest (slot < 0: any row of the ID, for the arc) */
+/* the state of ID id in boss slot `slot` of the quest (slot < 0: any row of the ID, for the arc); an Apex Deviant
+ * quest's Deviant is Apex at spawn (state 9) in any slot (apex_dev.h) */
 static uint8_t quest_state(uint32_t quest, uint16_t id, int slot)
 {
+    uint32_t src = apex_dev_source(quest);
+    if (src) return id == apex_dev_monster(src) ? 9 : 0;
     for (const struct frenzy_quest *q = s_quests; quest && q->quest; q++)
         if (q->quest == quest && q->em_id == id && (slot < 0 || !q->slot || q->slot == slot + 1)) return q->state;
     return 0;
@@ -842,26 +972,31 @@ static int boss_slot(void *self)
     return -1;
 }
 
-/* the species' frenzy arc enemy\emNNN_15.arc is installed (checked once per species) */
+/* the species' frenzy arc enemy\emNNN_15.arc is installed (checked once per species); a Deviant's (variant 4) is its
+ * Apex Deviant arc emNNN_14.arc (frenzy_arc_path) */
 typedef uint32_t (*fsEntryType_t)(uint32_t *type, const char *path);
 #define fsEntryType FN(fsEntryType_t, 0x13f049c)     /* nn::fs::GetEntryType (port.c) */
 static int arc_installed(uint16_t id)
 {
-    static uint8_t s_state[256];                    /* by em number: 0 not checked, 1 yes, 2 no */
-    uint32_t em = id & 0xff, type = 0;
+    static uint8_t s_state[2][256];                 /* by Deviant or not, em number: 0 not checked, 1 yes, 2 no */
+    uint32_t em = id & 0xff, type = 0, dev = (id >> 8 & 15) == 4;
+    uint8_t *st = &s_state[dev][em];
     char path[48], *p = path;
-    if (!s_state[em]) {
+    if (!*st) {
         for (const char *c = "app:/nativeNX/arc/enemy/em"; *c; ) *p++ = *c++;
         *p++ = (char)('0' + em / 100); *p++ = (char)('0' + em / 10 % 10); *p++ = (char)('0' + em % 10);
-        for (const char *c = "_15.arc"; (*p++ = *c++); ) ;
-        s_state[em] = !fsEntryType(&type, path) && type == 1 ? 1 : 2;
-        logf("frenzy: %s %s", path, s_state[em] == 1 ? "installed" : "NOT installed (no frenzy package)");
+        for (const char *c = dev ? "_14.arc" : "_15.arc"; (*p++ = *c++); ) ;
+        *st = !fsEntryType(&type, path) && type == 1 ? 1 : 2;
+        logf("frenzy: %s %s", path, *st == 1 ? "installed" : dev ? "NOT installed (no Apex Deviants package)" :
+             "NOT installed (no frenzy package)");
     }
-    return s_state[em] == 1;
+    return *st == 1;
 }
 
 int frenzy_quest_ready(uint32_t quest)
 {
+    uint32_t src = apex_dev_source(quest);
+    if (src) return arc_installed(apex_dev_monster(src));
     for (const struct frenzy_quest *q = s_quests; quest && q->quest; q++)
         if (q->quest == quest && port_by_em(q->em_id) < 0 && !arc_installed(q->em_id)) return 0;
     return 1;
@@ -898,6 +1033,7 @@ static int16_t apex_threshold(const struct frz *f)
 {
     void *q = *(void **)MAIN(QUEST_MGR);
     int16_t t = (int16_t)((q && questRank(q) == 2 ? 115 : f->ap->thr) + WEAK_STEP * f->weak_times);
+    if (f->dev) t = (int16_t)(t * s_dev_level[f->level].thr);   /* an Apex Deviant: harder by level (s_dev_level) */
 #ifdef TEST_FRENZY
     logf("frenzy: %x test weaken threshold %d instead of 4U's %d", f->id, TEST_THR, t);
     t = TEST_THR;
@@ -969,21 +1105,29 @@ static uint16_t species_id(uint16_t id)
 static struct frz *state_of(void *self)
 {
     struct frz *f = find(self);
-    uint16_t id = FIELD(uint16_t, self, EN_ID);
+    uint16_t id = FIELD(uint16_t, self, EN_ID), sid, aid;
+    const struct dev_row *dv;
     uint32_t quest;
     uint8_t type;
     if (f) return f;
     quest = port_quest_id();
     if (!(type = quest_state(quest, id, boss_slot(self))) || type == FRENZY_ARC_ONLY) return 0;
+    dv = dev_row_of(id);                                /* a Deviant: its donors' tables, its own rows by its ID */
+    sid = dv ? dv->frenzy : species_id(id);
+    aid = dv ? dv->apex : sid;
     for (int k = 0; k < FRENZY_SPECIES_N; k++) {
-        uint16_t sid = species_id(id);
         if (frenzy_species[k].gu_id != sid) continue;
         for (int i = 0; i < FRZ_N; i++) {
             if (s_frz[i].self) continue;
             f = &s_frz[i];
-            *f = (struct frz){ .self = self, .sp = &frenzy_species[k], .quest = quest, .id = id, .sid = sid,
-                               .type = type, .serial = FIELD(uint16_t, self, EN_ACT_SERIAL) };
-            for (int a = 0; type >= 9 && a < FRENZY_APEX_N; a++) if (frenzy_apex[a].gu_id == sid) f->ap = &frenzy_apex[a];
+            *f = (struct frz){ .self = self, .sp = &frenzy_species[k], .quest = quest, .id = id, .sid = dv ? id : sid,
+                               .type = type, .serial = FIELD(uint16_t, self, EN_ACT_SERIAL), .dev = dv,
+                               .level = (uint8_t)(dv ? apex_dev_level(apex_dev_source(quest)) : 0) };
+            for (int a = 0; type >= 9 && a < FRENZY_APEX_N; a++)
+                if (frenzy_apex[a].gu_id == aid) f->ap = &frenzy_apex[a];
+            if (dv)
+                logf("frenzy: Deviant %x, quest level %u: frenzy block of %x, Apex row of %x, %s topple", id, f->level,
+                     sid, aid, dv->topple ? "GU" : "4U");
             uint8_t *q = *(uint8_t **)MAIN(QUEST_MGR);
             /* +0x1776: the siege phase of GU's stage-26 tests (0x3a5ec4 / 0x3ae904 / 0x3aed0c), for the slow Apex */
             logf("frenzy: %x is boss slot %d (quest siege phase %u)", id, boss_slot(self), q ? q[0x1776] : 0xff);
@@ -1092,9 +1236,11 @@ static void apex_weaken(struct frz *f)
 {
     void *q = *(void **)MAIN(QUEST_MGR);
     int32_t s = q && questRank(q) == 2 && f->ap->em4u == 122 ? 180 : f->ap->normal_s;   /* - 0 x s: factor G */
+    int32_t min = f->dev ? s_dev_level[f->level].min_s : WEAK_MIN_S;
+    if (f->dev) s = s_dev_level[f->level].normal_s;     /* an Apex Deviant: back to Apex sooner by level */
     if (s < 0) s = 0;
     s -= WEAK_STEP_S * f->weak_times;
-    if (s < WEAK_MIN_S) s = WEAK_MIN_S;
+    if (s < min) s = min;
     f->apex = 0;
     f->apex_pending = 0;
     f->weak = 0;
@@ -1310,6 +1456,99 @@ static void patch_frame(struct frz *f, void *self)
     }
 }
 
+/* ---- Apex Deviants' aggression (s_dev_level) ---- */
+#define REC_RAGE     0x518      /* u8 0, 1 enraged (rageOn 0x8172c), 2 tired (0x81774); set by 0xbce6c (C) */
+#define REC_RAGE_T   0x514      /* float the time left of that state: 0xbce6c from the species' table, 0xc9818 counts
+                                   it down and ends the state at 0 (C) */
+#define RAGE_HOLD_F  600.0f     /* EX: the rage time left never drops below it while Apex */
+/* the state setter itself, without the request's roar (AI group 6): some GU classes enrage this way (0xe5da18,
+ * 0xf4dc98, C) */
+typedef void (*setRageState_t)(void *self, uint32_t state);
+#define setRageState FN(setRageState_t, 0xbce6c)
+
+/* an action start that an AI pick asked for: the ground idle in combat (0, 1: 0x76008's pick for alert 1, not tired,
+ * C) or one of the row's `idle` picks ends at once with GU's slot 247, as the idle's own end does (an idle again, a
+ * think request: the next update's think picks anew), `skip` % of the time while Apex, at most DEV_SKIP_MAX in a row.
+ * Other idles (calm, tired, flying states 0x76008 picks by rec+0x1ba) stay. The action is the one setAction started,
+ * after slot 127's rewrite (Elderfrost's 1/6 -> the snow coat, C). 1 = ended (frenzy_act skips the class's step) */
+static int dev_idle(struct frz *f, void *self, uint8_t cat, uint8_t num)
+{
+    static uint32_t s_logged;
+    const uint8_t *l = f->dev->idle;
+    int pick = f->ai_pick, listed = cat == 0 && num == 1;
+    f->ai_pick = 0;
+    if (!pick) return 0;                                /* GU's idle after an action's end: the next think follows */
+    for (; l && !listed && l[0] != 0xff; l += 2) listed = l[0] == cat && l[1] == num;
+    if (!listed || !f->apex) {
+        f->skips = 0;
+        return 0;
+    }
+    if (f->skips >= DEV_SKIP_MAX || rnd() % 100 >= s_dev_level[f->level].skip) {
+        f->skips = 0;
+        return 0;
+    }
+    f->skips++;
+    if (s_logged < 40 && ++s_logged)
+        logf("frenzy: Deviant %x level %u: idle %u/%u ended (%u in a row)", f->id, f->level, cat, num, f->skips);
+    VCALL0(self, SLOT_ACTION_END);
+    return 1;
+}
+
+/* every update of an Apex Deviant on the machine that controls it: its rage while Apex */
+static void dev_frame(struct frz *f, void *self)
+{
+    uint8_t *rec = REC(self), rage = rec[REC_RAGE];
+    float *t = &FIELD(float, rec, REC_RAGE_T);
+    int started = rage == 1 && !f->raged;
+    f->raged = rage == 1;
+    if (!f->apex) return;
+    if (started && f->level < 2) {
+        *t *= s_dev_level[f->level].rage;
+        logf("frenzy: Deviant %x level %u: rage %u f", f->id, f->level, (uint32_t)*t);
+    }
+    if (f->level == 2) {
+        if (rage == 1 && *t < RAGE_HOLD_F) *t = RAGE_HOLD_F;
+        else if (!rage && rec[REC_ALERT] == 1) {       /* in combat: with the Apex or discovery roar, no own roar */
+            setRageState(self, 1);
+            logf("frenzy: Deviant %x level EX: enraged", f->id);
+        }
+    }
+}
+
+/* the tired gauge's gain 0xbcfc0(this, amount): rec+0x51a += amount x the HP band's factor (table +0x78); full while
+ * enraged it requests tiredness (bit 16 of rec+0x362: AI group 17, 0xbce6c(this, 2)), and a full gauge turns the next
+ * rage into tiredness (0xbcc04). Its only callers: damage taken while enraged (0x98e3c) and a timer (0xc8f18); other
+ * 0x51a uses are resets or motion IDs (C). An Apex Deviant gains `tired` x as much, none at EX (the body skipped) */
+int frenzy_dev_tired_c(uint32_t *regs)
+{
+    struct frz *f = find((void *)regs[R0]);
+    float k;
+    if (!f || !f->dev) return 0;
+    if (!(k = s_dev_level[f->level].tired)) return 1;
+    regs[R1] = (uint32_t)(int32_t)(k * (float)(int32_t)regs[R1]);
+    return 0;
+}
+
+/* EMC op 0x2f (the selector 0x82f80's case 0x840fc): the think wait this+0x7300 = the op's u8 frames (vstr 0x8419c),
+ * which the think 0x82ddc counts down before its next pick (C). Hook 0x841a0: r0 = &this+0x7300 (0x83680) */
+#define EN_THINK_WAIT 0x7300
+int frenzy_dev_wait_c(uint32_t *regs)
+{
+    float *w = (float *)regs[R0];
+    struct frz *f = find((uint8_t *)w - EN_THINK_WAIT);
+    if (f && f->dev && f->apex) *w *= s_dev_level[f->level].wait;
+    return 0;
+}
+
+/* the selector's `00 00 ff` (0x846b8): 0x76008(this, 0, [sp+0x17c]) picks the idle of the monster's state, setAction
+ * only when that argument is 0 (C). Hook 0x846d4: r0 = this, r2 = the argument */
+int frenzy_dev_idle_c(uint32_t *regs)
+{
+    struct frz *f = find((void *)regs[R0]);
+    if (f && f->dev && !regs[R2]) f->ai_pick = 1;
+    return 0;
+}
+
 int frenzy_frame_c(uint32_t *regs)
 {
     void *self = (void *)regs[R0];
@@ -1360,6 +1599,7 @@ int frenzy_frame_c(uint32_t *regs)
     }
     if (f->ap && FIELD(uint8_t, self, EN_CONTROLLED)) {
         uint8_t alert = REC(self)[REC_ALERT];
+        if (f->dev) dev_frame(f, self);
         if (f->alert_logged != alert + 1) {             /* playtest 2's Apex aggro: every change */
             f->alert_logged = (uint8_t)(alert + 1);
             logf("frenzy: %x alert %u (Apex %u)", f->id, alert, f->apex);
@@ -1461,6 +1701,7 @@ int frenzy_act_c(uint32_t *regs)
     if (serial != f->serial) {                          /* an action start */
         f->serial = serial;
         f->step = f->phase = 0;
+        if (f->dev && dev_idle(f, self, cat, num)) return 1;
         f->chain = f->once || f->apex_once;             /* 4U class condition 5: W+0x544 and +0x545 clear -> first */
         if (cat == 10 && num == ACT_OVERCOME) {         /* 4U's 10/217 start: 0x937664, then MEF 1031 (frenzy_arc.py) */
             frenzy_overcome(f);
@@ -1526,7 +1767,8 @@ int frenzy_act_c(uint32_t *regs)
         return 1;
     }
     if (cat == 10 && num == ACT_OVERCOME) {
-        if (f->sp->overcome) scriptRun(self, f->sp->overcome, 0);
+        const struct frenzy_step *t = f->dev && f->dev->topple ? f->dev->topple : f->sp->overcome;
+        if (t) scriptRun(self, t, 0);
         else VCALL0(self, SLOT_ACTION_END);
         return 1;
     }
@@ -1546,6 +1788,7 @@ int frenzy_pick_c(uint32_t *regs)
 #endif
     apex_act_pick(regs);                                /* an Apex pick GU's class has no case for -> its base twin */
     f = find((void *)regs[R0]);
+    if (f && f->dev) f->ai_pick = 1;                    /* dev_idle at its start */
     if (f && f->apex_pending && !f->apex) {   /* 4U 0x945e60 asks 0x94ca24 at every think, in combat -> kind 21 */
         uint8_t alert = REC(f->self)[REC_ALERT];
         if (alert != 1) {                               /* 0x94ca24: W+0x34c == 1 */
@@ -1994,10 +2237,11 @@ void frenzy_arc_path(uint32_t *regs)
     uint32_t id = regs[R3] & 0xffff, quest = port_quest_id();
     if (regs[R2] != 48 || !quest_state(quest, (uint16_t)id, -1) || port_by_em(id) >= 0 || !arc_installed((uint16_t)id))
         return;
-    regs[R3] = (regs[R3] & ~0xf00u) | 0xf00u;
+    uint32_t v = (id >> 8 & 15) == 4 ? 14 : 15;        /* a Deviant: its Apex Deviant arc (arc_installed) */
+    regs[R3] = (regs[R3] & ~0xf00u) | v << 8;
     if (s_quest != quest) {
         s_quest = quest;
-        logf("frenzy: quest %u: enemy arc %x -> variant 15", quest, id);   /* logf has no field widths */
+        logf("frenzy: quest %u: enemy arc %x -> variant %u", quest, id, v);   /* logf has no field widths */
     }
 }
 
@@ -2010,7 +2254,8 @@ int frenzy_tally_c(uint32_t *regs)
     uint8_t *q = (uint8_t *)regs[R0];
     struct frz *f = regs[R2] ? 0 : find((void *)regs[R1]);
     uint32_t n, i;
-    if (!f || f->crystal || !(f->on || f->once || f->ap)) return 0;   /* 0x6aaaa8: an Apex species always */
+    /* 0x6aaaa8: an Apex species always; an Apex Deviant none (its quest gives the permit quest's rewards) */
+    if (!f || f->dev || f->crystal || !(f->on || f->once || f->ap)) return 0;
     f->crystal = 1;
     n = q[QUEST_BRK_N];
     for (i = 0; i < n; i++) {
@@ -2060,7 +2305,7 @@ int frenzy_crystal_group_c(uint32_t *regs)
 HI_ENTRY(frenzy_op91)
 {
     struct frz *f = find((void *)hi[2]);
-    if (!f || !f->ap || !f->apex || *(const uint8_t *)hi[3] != 0) return 0;
+    if (!f || !f->ap || !f->apex || f->dev || *(const uint8_t *)hi[3] != 0) return 0;   /* a Deviant: GU's switch */
     STACK(regs)[0x1ff] = 0;
     regs[R0] = 0;                                       /* no skip: the block body runs */
     return 1;

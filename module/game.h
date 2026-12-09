@@ -54,6 +54,9 @@ typedef int (*motionCheck_t)(void *self, uint32_t kind, float *out, float s0, fl
 /* timerDown(self, &timer, scale) -> 1 once timer <= 0 (timer -= speed * scale, clamped to 0) [0xb0709c] */
 typedef int (*timerDown_t)(void *self, float *timer, float scale);
 #define timerDown FN(timerDown_t, 0x72128)
+/* questCleared(save + 0x42c, id): the quest's bit in the save's cleared map, save = sUserInfo [0x1897f78] (C) */
+typedef int (*quest_cleared_t)(void *bitmap, uint32_t id);
+#define questCleared FN(quest_cleared_t, 0x523da4)
 /* attack collision: attackEx(self, slot, attack index, param) [0x933144]: slot 0/1 selects a 152-byte attack
  * slot in the record (4U: W + table + slot * 0x98), index = entry of the monster's attackdata (field 26), param =
  * 3rd value from the 4U handler (hit group / duration, not decoded). attack(self, slot, index) = param 0 [0x914dfc].

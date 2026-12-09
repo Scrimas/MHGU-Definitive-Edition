@@ -242,6 +242,53 @@ Bloodbath vs em119 39 twins (record 4 alone), 18 hard, 0 without. Bloodbath's ow
 they are (frenzy.c tests +12 & 4), so its arc gets the 18 from the twin match (decision: the base's 4U set). The other
 15 get a set chosen per Deviant.
 
+### Aggression while Apex (the maintainer's decision of 2026-12-09)
+
+Non-4U. On top of the frenzy block's effects, an Apex Deviant fights harder by its quest's level (module/frenzy.c
+s_dev_level: G2 / G4 / EX): shorter pauses, fewer idles (none at EX), longer rages (held the whole Apex time at EX, its
+start silent so that one roar opens both), less tiredness (none at EX). A reworked AI (hand-made Apex blocks per
+Deviant) is left for later. What GU gives to work with (C unless marked):
+- The pause between two actions: an action ends through slot 247 / 248, which idles and requests a think; the next
+  update's think 0x82ddc picks at once unless its wait, the float this+0x7300, is above 0 (counted down by 0x72128).
+  Only EMC op 0x2f sets that wait (its u8 frames, 0x8418c); the 18 Deviant tables hold 47 of them, 46 in Bloodbath's
+  (em007_00_cmdtbl), 1 in Crystalbeard's. So a GU fight's pauses are idle actions and other non-attack actions.
+- Idle picks: `00 00 ff` (0x846b8) calls 0x76008(this, 0, arg): no setAction when arg != 0, else idle 0 / 1 (calm /
+  in combat) on the ground, 2 / 4 / 5 tired, 3..9 by the state class rec+0x1ba (flying and other states). Counts of
+  `00 00 ff` per table: Dread Raths 179, Stonefist 104, Boltreaver 81, Drilltusk 64, Deadeye 41, Hellblade 20,
+  Nightcloak 19, Soulseer 18, Rustrazor 15, Crystalbeard 14, Silverwind 11, Grimclaw 7, Bloodbath 3, Redhelm /
+  Thunderlord 1, Snowbaron / Elderfrost 0. Explicit category-0 picks: Deadeye 21, Snowbaron 18, Bloodbath 7, Raths 1.
+  Most non-attack picks are category 1 (29..147 per table), which holds idles and displays next to state changes
+  (Hellblade's tail heating, S): only a reviewed per-Deviant list may cut any of them.
+- Idle lengths: the combat idle (0, 1) of all 17 Deviant classes plays its loop motion once (setMotionLoop 0xaffac,
+  isMotionEnd 0xb0a84, slot 247) and reads no timer (C). The classes' action timer, the float rec+0x1bc (rec =
+  this+0x1428, counted down with 0x72128 by the unit's time scale this+0x1c), holds only some calm idles (0/0: 300 in
+  the Dread Raths, Nightcloak, Soulseer, Boltreaver, Elderfrost; Redhelm 0/7) and the crabs' 0/2 (60), C.
+- Rage: rec+0x518 = 0, 1 enraged (rageOn 0x8172c), 2 tired (0x81774); rec+0x514 the time left of that state. 0xbce6c
+  (this, state) sets both (state 1: s16 [[0x71078(this)]+0x28]+2 frames, else 3600; state 2: the table at +0x78) and
+  0xc9818 counts it down, ending the state at 0 (rec+0x520 holds it at 1 f). The rage gauge 0xbcc04 (s16 rec+0x510,
+  threshold from the +0x28 table) sets request bit 4 of the u16 rec+0x362 (0x7fc40) when full; the event pass
+  0x7f8a8 runs it: the AI's group 6 (the rage roar script, the previous think entry kept) and 0xbce6c(this, 1).
+  Some classes call 0xbce6c(this, 1) themselves, a rage without the roar (0xe5da18, 0xf4dc98).
+- Tiredness: the tired gauge, s16 rec+0x51a, gains only through 0xbcfc0(this, amount): amount x the HP band's factor
+  of the table at +0x78 (threshold its first s16, 600 without a table). Its callers: damage taken while enraged
+  (0x98e3c, beside the rage gauge's 0xbcc04) and a timer (0xc8f18); the other 0x51a uses are resets (0xb8ed8,
+  0xba8a4, 0xbd128) or motion IDs. Full while enraged, it sets request bit 16, which the event pass runs as AI group
+  17 (the tired script) and 0xbce6c(this, 2); a full rage gauge with a full tired gauge requests tiredness instead of
+  rage (0xbce5c). 0xbce6c(this, 2) is called elsewhere only by the network unpack (0xcc560).
+
+How the engine uses it (module/frenzy.c, header "Apex Deviants"; only while Apex, on the machine that controls the
+monster): op 0x2f's wait x 0.75 / 0.5 / 0.25 (hook 0x841a0); the ground idle in combat (0, 1) that an AI pick starts
+ends at once with slot 247 (the next think picks again) 35 / 70 / 100 % of the time, at most 4 in a row (hook
+0x846d4 for `00 00 ff`, frenzy_pick for the explicit picks); each rage lasts 1.5 / 2 x at G2 / G4; at EX 0xbce6c(this, 1) runs in combat (alert 1) whenever the Deviant is not
+enraged, so the Apex roar (or GU's discovery roar) opens the rage with no second roar, and the rage time never drops
+below 600 f while Apex. The tired gauge gains 0.6 / 0.3 x, nothing at EX, for the whole quest (hook 0xbcfc0), so an EX
+Deviant is never tired.
+
+Weakening (the maintainer, 2026-12-09): an Apex Deviant's threshold is its Apex row donor's 4U number (155 Rajang,
+165 Deviljho, 175 Seregios, 185 Diablos, 215 Tigrex, 225 Zinogre, 255 Gravios; + 140 per earlier weakening) x 1.25 /
+1.5 / 2 by level (apex_threshold), and it stays normal 100 / 75 / 50 s after a weakening (4U: 130 s), - 15 s per
+earlier one, at least 45 / 35 / 25 s (4U: 60 s; apex_weaken).
+
 ### What breaks on a variant-4 ID (engine work)
 
 - frenzy_arc_path puts variant nibble 15 into any quest row's ID: 0x4NN would load the base's emNNN_15.arc under the

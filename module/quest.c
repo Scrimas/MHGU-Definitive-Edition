@@ -15,6 +15,7 @@
 #include "game.h"
 #include "port.h"
 #include "frenzy.h"      /* HI_ENTRY */
+#include "apex_dev.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -289,11 +290,24 @@ static int gate_open(int m, uint32_t id)
  * MID_EXIT). Not at the entry: the Forge plugin Key Quest Markers checks its first 0x20 bytes (issue #10). A ported
  * quest follows its star board (star_board_open): answering 1 let the Hunt of the Day list ported quests of ranks
  * not reached yet, and the village take them (issue #46); a village quest with a QGAT record also waits for its GU
- * monsters (gate_open). Tours stay unlocked; a shared package's quest follows its board as a monster's. */
+ * monsters (gate_open). Tours stay unlocked; a shared package's quest follows its board as a monster's. An Apex
+ * Deviant quest (apex_dev.h) opens once its matching Special Permit quest is cleared (GU's cleared map). */
 int quest_unlocked_c(uint32_t *regs)
 {
     int m = port_quest_owner(regs[R2], 0), t = port_tour_of(regs[R2]);
+    uint32_t src = apex_dev_source(regs[R2]);
     if (m >= 0 ? !port_installed(m) : !port_tour_present(t)) return 0;
+    if (src) {                                /* an Apex Deviant quest: once its matching permit quest is cleared */
+        static uint8_t s_open[APEX_DEV_LINES][3];      /* 0 not asked, 1 locked, 2 open (logged on a change) */
+        uint8_t *save = *(uint8_t *volatile *)MAIN(0x1897f78u), *o = &s_open[src / 100 % 100 - 1][apex_dev_level(src)];
+        uint8_t open = (uint8_t)(save && questCleared(save + 0x42c, src));
+        if (*o != open + 1) {
+            if (open) logf("apex-dev: quest %u unlocked (%u cleared)", regs[R2], src);
+            *o = (uint8_t)(open + 1);
+        }
+        *(uint8_t *)(uintptr_t)regs[R1] = open;
+        return 1;
+    }
     *(uint8_t *)(uintptr_t)regs[R1] = (uint8_t)((m < 0 && port_tours[t].tour) ||
                                                  (star_board_open(regs[R2]) && (m < 0 || gate_open(m, regs[R2]))));
     return 1;
@@ -435,6 +449,24 @@ static int our_quest(uint32_t id)
     return id < REGULAR_MAX && (s_ours[id / 32] >> (id % 32) & 1);
 }
 
+/* The Apex Deviant quests' own permit lists (apex_dev.h). GU's permit case of board_put files a quest by its ID's line
+ * and appends a new ID to that line's list (manager +0x1b4: 18 x 16 IDs, u16 counts at +0x1b8, at most 16; C), so it
+ * would add an Apex ID to GU's own Special Permit lists (notes/apex-deviants.md "Permit lists"). Each goes into this
+ * table of the same layout instead, in level order (G2, G4, EX: the screen 0x783fb0 lists a line from its first
+ * quest), which the Frenzy category shows in place of GU's (Apex mode) */
+static uint32_t s_apex_list[APEX_DEV_LINES][16];
+static uint16_t s_apex_n[APEX_DEV_LINES];
+static void apex_dev_put(uint32_t id, uint32_t src)
+{
+    uint32_t line = src / 100 % 100 - 1, *l = s_apex_list[line], n = s_apex_n[line], k;
+    for (k = 0; k < n && l[k] < id; k++) ;
+    if (k < n && l[k] == id) return;
+    for (uint32_t j = n; j > k; j--) l[j] = l[j - 1];
+    l[k] = id;
+    s_apex_n[line] = (uint16_t)(n + 1);
+    logf("apex-dev: quest %u filed in the Frenzy list of permit line %u", id, line + 1);
+}
+
 /* the quests put on the 24 board slots so far (board_put's u16 counts at +0x38, cleared when a pass starts) */
 static uint32_t board_total(void *boards)
 {
@@ -455,7 +487,11 @@ int tour_board_c(uint32_t *regs)
     static void *s_tboards;
     static uint32_t s_ttotal;
     void *boards = (void *)(uintptr_t)regs[R0];
-    uint32_t id = regs[R1], star1 = (uint8_t)(regs[R2] + 1);
+    uint32_t id = regs[R1], star1 = (uint8_t)(regs[R2] + 1), src = apex_dev_source(id);
+    if (src) {                                /* GU's body skipped: never on GU's own lists */
+        apex_dev_put(id, src);
+        return 1;
+    }
     int our = our_quest(id);
     const uint8_t *rec = (const uint8_t *)(uintptr_t)regs[R3];
     if (our && port_tour_of(id) >= 0) return 0;
