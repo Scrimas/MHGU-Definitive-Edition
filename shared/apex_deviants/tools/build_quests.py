@@ -17,8 +17,9 @@ questData: the source's, with
   +0x1D..+0x28, +0xA8..+0xCB) from the line's EX quest: hunt one Deviant, no conditions (C: every EX quest is solo).
   Subquest: the source's (G2's "topple it while mounted"), but one that names another monster (the 8 sources with a
   second species: a break of that one) goes with that monster: none, its money and reward row 0 (rem_000000), as GU's
-  solo G4 / EX permit quests. Icons: the line's EX quest's (the Deviant alone). Everything else stays the source's:
-  rewards (decision 5), fee, entry level, flags, questPlus.
+  solo G4 / EX permit quests. Icons: the line's EX quest's (the Deviant alone), then 4U's Apex OUTBREAK icon.
+  Ticket cost +0xD5 = 0 (decision 8; record +0xdf, read by every permit screen and the accept, C). Everything else
+  stays the source's: rewards (decision 5), fee, entry level, flags, questPlus.
 Map donor (a GU quest on the exact stage: day and night differ): small monsters (emSetList), supply box (with its
   delivery bytes +0x58..+0x5F, as the frenzy quest builder) and the "other monsters" line: a solo Special Permit G
   quest (levels 11..16) of the nearest level, else a solo hub G quest, one with small monsters first. Solo = one boss
@@ -43,7 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)                         # shared/apex_deviants
 ROOT = os.path.dirname(os.path.dirname(PKG))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import paths, quest4u, translate
+import alloc, paths, quest4u, translate
 sys.path.insert(1, paths.GU_PY)
 from romfs import RomFS
 
@@ -51,6 +52,8 @@ BASE = 2000000                                      # module/apex_dev.h APEX_DEV
 LEVEL = {12: 'G2', 14: 'G4', 16: 'EX'}
 EMPTY_SET, EMPTY_ESL, EMPTY_REM = 'b_m00em000_00', 'z_m00d_000', 'rem_000000'
 INTRUDER_FLAG = quest4u.INTRUDER_FLAG
+# 4U's red OUTBREAK icon of Apex quests, after the boss icon as on 4U's own (tools/quest4u.py outbreak_icons)
+OUTBREAK_APEX = alloc.board_byte(alloc.ICON_OUTBREAK_APEX)
 # GU's failure lines by (objective type +0x1F, one cart): each shared by its kind of quest (C: 1023 / 17 / 77 GU quests)
 FAIL = {(1, False): 40316, (1, True): 40314, (2, False): 40407}
 TR_CODE = {'fre': 'fr', 'spa': 'es', 'ger': 'de', 'ita': 'it', 'chT': 'zh_TW', 'chS': 'zh_CN'}
@@ -198,7 +201,8 @@ def build(G, q, defaults, out, missing):
         qd[0x1D:0x29] = dx[0x1D:0x29]
         qd[0xA8:0xCC] = dx[0xA8:0xCC]
     qd[0x64:0x64 + 65] = struct.pack('<HBBBBBBBHBB', *r) + bytes(52)
-    qd[0xD6:0xDB] = dx[0xD6:0xDB]
+    qd[0xD5] = 0                                    # free: GU's permit screens read it as the ticket cost
+    qd[0xD6:0xDB] = bytes(([b for b in dx[0xD6:0xDB] if b] + [OUTBREAK_APEX] + [0] * 5)[:5])
     set_q, set_name, set_how = G.boss_set(stage, dev, level)
 
     # --- subquest: dropped when it names another monster
