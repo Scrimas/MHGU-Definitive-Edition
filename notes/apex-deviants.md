@@ -1,0 +1,252 @@
+# Apex Deviants
+
+A non-4U addition: GU's 18 Deviants in 4U's Apex state, in quests of their own under a purple "Frenzy" category of
+the Hub quest counter (between G Rank and Special Permit). Three levels per Deviant, matching its Special Permit G2,
+G4 and EX quests: each unlocked once that permit quest is cleared, with that quest's rewards. Each is a new quest
+(own text, map, time limit and conditions) with one Apex Deviant alone, free of permit tickets.
+Nothing here is 4U behaviour; the frenzy engine (module/frenzy.c, notes/frenzy-apex.md) supplies the Apex state.
+
+C = read in code / data, S = strong, G = guess. GU = MHGU 1.4 main offsets.
+
+## Quest IDs
+
+ID = 2000000 + the matching permit quest's ID: Redhelm Arzuros' G2 quest (matching 40112) is 2040112
+(q2040112.arc, questData_2040112). Every digit GU reads gives the source quest's line, level and category:
+- Millions digit (C): 0x3b9870 `id / 1000000 % 10 == 1` = event quest; the other millions-digit tests compare with 1
+  too. 2 is no event.
+- 0x3ae634(flags *, star *, id) (C): bit 1 = id < 1000000, bit 2 = id in [1000000, 2000000), bit 4 = id % 1000000 <
+  100000 (hunter), bit 8 = Prowler; category flags from table 0x162a820[(id % 100000 / 10000) ^ 8] (mask 0x1f03), 0x100
+  for digit 4. An Apex ID gets bit 4 and the permit flag, neither bit 1 nor bit 2; the callers test bits 2, 4, 8 only.
+- The category table's other readers are the star counters 0x3b1b90 / 0x3b1e24 / 0x3b1fd0 (flags 0x20, bit 2, 0x40
+  with bit 1 clear): none counts permit quests (C).
+- Loader filter 0x3b8090 (C): digit 4 passes with line <= 18, level <= 16, the millions digit != 1 and 0x3b9e50 == 0;
+  0x3b9e50 is the hub G-rank test (digit 1 only), 0 for any permit ID.
+- Constants (S): the 104 uses of 1000000 are GUI sequence IDs (0xf4240 + n, passed to 0x56e538 / 0x56e530),
+  microsecond conversions and 0x3ae634; the 18 of 40000 / 50000 are value clamps, structure inits and time maths. None
+  compares a quest ID.
+- File names take 7 digits (module/port.c questData_%07d, tools/board_order.py q%07d.arc, C).
+- Not 5DDLL: the loader filter drops digit 5 and the category table has no entry for it (C).
+
+The mod's own code treats IDs from 20000 on as GU's events (module/quest.c REGULAR_MAX: our_quest(), tour_board_c):
+an Apex ID needs its own test before those lines. Their quest_group entries go after every entry of the appended
+block (registry order, indexes never move, quest_group_append). 1509 GU entries plus the mod's stay far below the
+4096 bits of the cleared / failed maps (C).
+
+## Permit lists (board_put)
+
+0x3bb318's permit case (0x3bb614.., C): line = ID / 100 % 100, level = ID % 100; the line's list is the quest manager
++0x1b4 + 64 x (line - 1) (16 u32), its count the u16 at +0x1b8 + 2 x (line - 1); an ID already listed is skipped, a new
+one appended while the count is <= 15. An Apex ID differs from its source, so GU would append it: dropped on lines
+01..12 (16 quests each), listed on lines 13..18 (6 each), in GU's own Special Permit screens.
+
+So tour_board_c (board_put's entry hook; a nonzero return goes back to GU's caller, build.py trampoline `bxne lr`, C)
+files an Apex ID into a table of its own (18 x 16 IDs, 18 counts, compact per line: G2, G4, EX) and returns 1, before
+its `id >= REGULAR_MAX` line.
+
+## Permit screens
+
+- Readers (C): the list accessor 0x3bc9e0 (+0x1b4 + 64 x line, 0 for line >= 18) is called by the quest list
+  0x54c130, 0x54cb3c, 0x54cf10, 0x54d030, 0x54d7b8, 0x54d9ec, 0x54db40 and the counter's 0x783074, 0x783fb0; the counts
+  +0x1b8 (u16[18] inside the manager, no pointer) by 0x54d9ec, 0x783074, 0x783fb0 and board_put.
+- Apex mode: +0x1b4 points at our table and the 36 count bytes hold ours; leaving puts GU's back. Off when the counter's
+  category menu draws (0x616164), when the counter closes, and when a board pass starts (tour_board_c), so a rebuild
+  never puts GU's quests into our table (S).
+- Deviant rows (C): 0x783fb0 lists a line when its first listed quest is available, 0x54af8c(ID, 0xff, 0): not an
+  event (0x3b9870), then 0x3b2174(ID) == 1, then the pair table 0x162cde4 with save bits +0x35d4 (an ID not listed
+  there is available). 0x3b2174 = the mod's quest_unlocked_c (mid hook 0x3b2194): for an Apex ID, cleared
+  (0x523da4(save + 0x42c, source ID)) (S). A Deviant's row shows once its G2 permit quest is cleared.
+- Permit tickets (S): the save byte +0x51 + line (0x525e38, signed, capped at 99). The list greys a quest whose cost is
+  above it (0x54cb3c, +0x114c); accepting from the permit list (0x784e94, list mode +7 == 0x11) takes the cost
+  (0x525e98) and keeps line and cost at manager +0xd78 / +0xd76; 0x3c1244 and 0x3c7234 give it back on some quest
+  endings (0x525e44). The cost is record +0xdf (record = 0x39b848(res, 0), 0x110 bytes parsed from questData). File
+  byte +0xd5 is 0 on regular quests and 1, 3, 5, 8, 8, 9, 10 on permit levels 1, 5, 10, 11, 12, 14, 16 (C): probably
+  that field (G, the parser is not traced).
+- Index mismatch (C): the list functions (0x54cb3c, 0x54d030) read a line by compact position, the accept / refund
+  cost 0x54cf10(line, ID % 100 - 1) by level (minus 10 on lines 13..18). GU's lists keep both the same; a compact Apex
+  line does not: 2040112 reads index 11 (lines 01..12) or 1 (lines 13..18), not 0. Ways out:
+  a. Apex quests take no tickets: cost 0 in their questData; the wrong slot then holds cost 0 as well.
+  b. They take their source's tickets: an Apex-mode hook on 0x54cf10 (level 12 / 14 / 16 -> position 0 / 1 / 2).
+  c. IDs whose last two digits give the position (01..03, 11..13 on lines 13..18): no hook, but the ID no longer
+     names its source.
+  Chosen: a (the maintainer, 2026-12-09). Apex quests take no tickets.
+
+## Counter category
+
+- GUI (C): GUI\05_meeting_p\count\counter (village\common_<lang>.arc). The category menu's draw 0x616164(panel,
+  cursor, enabled[5], kind[5]) fills elements 8..12 (0x163525c) = Anm_list_v00..v04, rows 50 px apart (PosY 0..200).
+  A kind 0..5 (builder below) picks the row's colour sequence (0x1635270: blue, blue, navy, Yellow, Green, pink;
+  DISable 0xf426e when not enabled) and its label (GU's message tables, 0x1635294 / 0x16352a0); kind 6 hides the
+  row. The cursor's row is moved by -32.0 (0x545a40). The same draw hides elements 13, 14, 24 (Anm_list_v05..v07,
+  the quest list's rows 5..7), 26 and 35.
+- Purple: the file's own sequence 0xf4247 "Purple", in the same group as the tab colours (S: the same animation).
+- Sixth row: Anm_list_v05 (element 13, PosY 250), drawn after 0x616164 with 0xf4247 (0xf426e while locked) and the
+  label through 0x56ea08's string argument (S). The GUI file stays as shipped; another layout (an HD UI counter.gui
+  that differs) gets a log line and no category, as module/wystone_ui.c does.
+- Builder 0x783074 (C): 5 slots (enabled +0x11a8, kind +0x11ad: 0 Low Rank, 1 High Rank, 2 G Rank, 3 Special
+  Permit, 4 the village submenu, 5 Hunt of the Day, 6 empty; cursor +0x11b2), no room for a sixth in place: a
+  6-entry kind / enabled table of our own, a cursor range of 6, and confirm 0x781e60 (state 1) taking our row into
+  Apex mode and GU's Special Permit flow (category 3, state 10). Order: G Rank, Frenzy, Special Permit. Not traced
+  yet: the cursor wrap, the window height with six rows (seen in game).
+
+## Solo stats
+
+The boss records of the permit quests (questData +0x64, 13 bytes each: vital / attack / other table at +5..+7,
+difficulty +8; tools/quest4u.py) for levels 11..16 (C):
+- Solo quests below EX take difficulty 1 and climb one ladder of vital / attack / other rows: 65/85/86, 67/92/86,
+  71/97/87, 74/102/88, 78/107/92, 81/110/93, 83/114/94, 100/114/97 (line 11's G4).
+- A quest with two or three bosses takes difficulty 0 and lower rows (G2 pairs of the same Deviant: 50..57 / 58..68
+  vital).
+- EX (level 16) is solo everywhere, difficulty 0, vital 95..135.
+- Time limit 50 minutes on every one of them.
+
+The 54 matching quests: 34 solo, 20 with more bosses (rebalanced as solo quests): G2 of lines 01..07 and 11..15, G4
+of lines 04, 08..10 and 15..18. A rebalanced quest's rows can come from the line's own ladder (the step after its
+previous solo level): to be settled with each quest's setup.
+
+## Per-Deviant data
+
+Registry pair table 0x1597ea4, DTI 0x1731e2c, files manifest 0x1732a68 (C). Motion numbers are GU's (bank << 8 |
+index).
+
+### Classes and files
+
+No Deviant has a class of its own (C): each runs its base's class, which tests the variant byte this+0xb5f5.
+Rustrazor's uEm020 constructor calls uEm019's (0xdb7070), so Ceanataur's class derives from Daimyo's (C). Registry
+flags equal the base's except Thunderlord (0x4c0201, base 0x440241) and Hellblade (0x4c0001, base 0x440041) (C).
+
+A Deviant owns (C): its models (body, tail, the head of Uragaan and Diablos), XFS, motion bank 9 (emNNN_04_9), sound,
+effect lists, psl _9, shell arc, attackdata (records from 1000), hitsize, bodydata / cambodydata, dtbase / dttune /
+dtbparts, area files and hagi. It shares with its base (C): motion banks 0..5 (except Stonefist's own bank 3, the
+Dread Raths' own bank 4 and psl 22; Nargacuga's bank 1 is Tigrex's for base and Deviant alike) and the AI table
+(cmdtbl), except Glavenus, Malfestio, Mizutsune and Astalos, which have their own. Both Raths, all variants, use
+em001_00_cmdtbl.
+
+### AI
+
+No Deviant's AI table holds a 4U-style Apex block (C), so an Apex Deviant runs GU's own AI with the Apex state (aura,
+hardness, the Apex roar), without Apex-only moves. em001_00_cmdtbl holds 21 GU op 0x91 em switches (cases 1, 2; C), and
+frenzy_op91 enters any `91 00` while the monster is Apex (C): on an Apex Dreadqueen or Dreadking it would skip the
+Rath branches (S). The hook must leave Deviants to GU's switch (or test as monsters/apex/tools/apex_ai.py blocks()
+does: a `91 00` followed by `91 01` is GU's). No other Deviant table has op 0x91 (C). Every table has op 0x92 variant
+switches (1..43); Snowbaron, Stonefist and Deadeye have no case 4 and take the else branch (C).
+
+### Roar (the Apex roar row)
+
+Bank 0 is the base's in every Deviant (C), so a base's existing row carries over motion for motion: Grimclaw =
+s_apx_tigrex, Thunderlord = s_apx_zinogre, Bloodbath = s_apx_diablos, and the base rows of the 4U species. GU's roar
+per class (motion, flags, blend, frame; frame = the roar record's attack frame, S):
+
+| Deviant | GU roar | motion / flags / blend / frame | variant-4 code in it | mark |
+|---|---|---|---|---|
+| Grimclaw | 0xe26174 | 0x1a / 0x11 / 12 / 132 | none | C |
+| Thunderlord | 0xef45e0 | 0x314 / 0 / 4 / 66 | attack record 1004 | C |
+| Bloodbath | 0xd3a748 | 0x4 / 0 / 10 / 110 | a motion speed from actiontune (value not resolved) | C |
+| Dreadqueen, Dreadking | 0xcf5f64 | 0x4 / 0 / 10 / 110 | none | C / S |
+| Deadeye | 0xdaa59c | 0x435 / 0 / 4 / 60 | attack(1, 1060) | C |
+| Drilltusk | 0xf5c9dc | 0x4 / 0 / 6 / 73 | none | C / S |
+| Snowbaron | 0xf2854c | 0x2 / 0 / 0 / 64 | attackEx(0, 1049, 1) | C |
+| Stonefist | (emulated) | 0x2 loop / 0 / 8 / 72 (4U's frame) | none | C / S |
+| Redhelm | 0xf1e498 | 0xd / 0 / 4 / ? | record 1022 (its own roar) | S |
+| Silverwind | 0xe4db70 | 0x1a / 0 / 6 / ? | none | S / G |
+| Crystalbeard | 0xe94c28 | 0xb / 0 / 6 / 100 | | S |
+| Hellblade | 0x10042b8 | 0x5 / 0 / 10 / 100 | | S |
+| Nightcloak | 0xffc2a4 | 0x4 / 0 / 10 / 110 | | S |
+| Rustrazor | no roar record (C) | 0x3 / 0 / 4 / ? | | G |
+| Soulseer | 0x103d150 | 0x3 / 0 / 6 / 88 | attack(0, 1032) | C |
+| Boltreaver | 0x101e97c | 0x4 / 0 / 10 / 110 | | C |
+| Elderfrost | 0x1058424 | 0x3 / 0 / 6 / 150 | its own roar 0x10586ac (S) | C / S |
+
+Flags 0 where GU calls setMotion, not setMotionEx (C). Where the class does variant-4 work in its roar, the row
+should run the Deviant's real roar, not only the base's motion (S). Open: the frames marked ?, Bloodbath's speed.
+
+### Topple (the weakening reaction)
+
+- 4U overcome scripts on the Deviants (C): every motion of the base's 4U script is in the Deviant's list as the same
+  animation (bank 3 shared; Stonefist's own bank 3 has the same tracks for entries 3, 5, 7, 9). GU's own 10/148 is
+  4U's script for Rath, Diablos, Garuga and Tigrex (same motions, blends, waits, counts). Lagombi's 4U script is empty
+  (tools/frenzy4u.py), so Snowbaron takes a GU one.
+- GU topples for the Deviants without a 4U script (C for motions, blends, flags; the 240 wait and leaving out GU's
+  trailing motion are G, 4U's overcome ending at the rise). {motion, blend b, start s, flags f, count c}:
+
+| Deviant | GU source | script |
+|---|---|---|
+| Redhelm | 10/167 | 0x319 b2, 0x303 b0 s26, wait 240, 0x304 b4 c4, 0x305 b6 |
+| Snowbaron | 10/210 | 0x302 b2, wait 240, 0x306 b4 c4, 0x308 b6 |
+| Silverwind | 10/167 | 0x30a b2, wait 240, 0x30b c4, 0x30c b12 s12 |
+| Crystalbeard | 10/167 | 0x306 b2, wait 240, 0x312 c4, 0x30d b6 |
+| Hellblade | 10/167 | 0x304 b2, wait 240, 0x306 b2 c4, 0x308 b6 |
+| Nightcloak | 10/167 | 0x303 b4, wait 240, 0x305 c4, 0x307 b4 |
+| Rustrazor | 10/148 | 0x305 b4, wait 240, 0x307 b4 c4, 0x309 b4 |
+| Soulseer | 10/167 | 0x303 b2 f0x11, wait 240, 0x304 b2 f0x11 c4, 0x305 b4 f0x11 |
+| Boltreaver | 10/148 | 0x303 b4, wait 240, 0x305 c4, 0x307 b4 (GU's as is) |
+| Elderfrost | 10/167 | 0x306 b6, wait 240, 0x307 c4, 0x308 b6 |
+
+10/167 is GU's long topple (waits 420..600), in every class, the same for variants 0 and 4; the framework asks for it
+on reaction kind 33 (0x9ad54; what kind 33 is in game: G). Uragaan's and Lagombi's GU scripts carry type 15 / 16 / 9
+words left out above (meaning G).
+
+### Donors (the maintainer, 2026-12-09: nearest body plan)
+
+The frenzy block (4U overcome thresholds and timers, tools/frenzy4u.py SPECIES) and the Apex row (weakening
+thresholds 0xffeea4 / 0xfff27c, APEX) of each Deviant. Own = its base's 4U data (C); the others are picks by body plan
+and model size (sphere radius, Deviant vs donor), G unless marked:
+
+| Deviant | frenzy block | Apex row |
+|---|---|---|
+| Redhelm | Lagombi (S) | Rajang |
+| Snowbaron | own | Rajang |
+| Stonefist | own | Gravios |
+| Dreadqueen | own | Seregios (or Tigrex) |
+| Drilltusk | own | Diablos |
+| Silverwind | Tigrex (S: shares Tigrex's bank 1) | Tigrex (S) |
+| Crystalbeard | Deviljho | Deviljho (or Gravios) |
+| Deadeye | own | Seregios |
+| Dreadking | own | Seregios |
+| Thunderlord | own | own |
+| Grimclaw | own | own |
+| Hellblade | Deviljho | Deviljho |
+| Nightcloak | Yian Garuga | Seregios |
+| Rustrazor | Daimyo (S: Daimyo's class) | Gravios |
+| Soulseer | Zinogre | Zinogre (or Tidal Najarala) |
+| Boltreaver | Seregios (or Rathalos) | Seregios |
+| Elderfrost | Congalala | Rajang |
+| Bloodbath | own | own |
+
+### Look
+
+- Every Deviant model has its base's bone IDs and bind joints (within 0.11 units), so joints, aura joints and the 4U
+  overlay bone mapping carry over (C). Model sizes differ from the base by 0.989..1.083 (sphere radius; skeletons
+  equal) (C).
+- Overlay groups 50 / 51 are free in every Deviant model except Soulseer (uses 50..53) and Boltreaver (50..52) (C).
+- Eye meshes (index, group) and the base's s_look hide group where one exists (C): Redhelm 19 g2, Snowbaron 2 g4 (=
+  Lagombi's), Dreadqueen 37 g9 (= Rath's), Drilltusk 0 g1 (= Tetsucabra's), Silverwind 40 g8 / 41 g7, Crystalbeard 0
+  g13, Deadeye 24 g11 (= Garuga's), Dreadking 31 g9, Thunderlord 14 g26 (= Zinogre's), Grimclaw 22 g1, Hellblade 54 g8,
+  Nightcloak 63 g5, Boltreaver 58 g2 / 57 g52, Elderfrost 55 / 56 g2, Bloodbath 37 g5 (= Diablos'). Eye-material
+  meshes in groups from 100 on are eye-texture atlas parts, not eyes (S).
+- No eye mesh: Stonefist, Rustrazor, Soulseer (C). These three get the tint and the mouth smoke only (the maintainer,
+  2026-12-09).
+- Tint materials, aura joints: the body / skin materials per model, the aura on the base's s_aura joint where one
+  exists (C), else the joint nearest the eyes (Redhelm 5, Silverwind 4, Crystalbeard 4, Hellblade 4; G).
+
+### Hardness
+
+Bodydata records, base -> Deviant (C): Arzuros 10 -> 10, Lagombi 10 -> 10, Daimyo 21 -> 23, Rathian 32 -> 34,
+Tetsucabra 27 -> 32, Nargacuga 33 -> 33, Uragaan 26 -> 26, Garuga 35 -> 35, Rathalos 32 -> 34, Zinogre 27 -> 27,
+Tigrex 44 -> 44, Glavenus 43 -> 43, Malfestio 21 -> 25 (adds bone 141), Ceanataur 31 -> 29, Mizutsune 43 -> 47, Astalos
+45 -> 45, Gammoth 37 -> 37, Diablos 30 -> 40. GU flag 4 (+12) is set only on Diablos (12 records, exactly the twins of
+4U Apex Diablos' hard volumes: a 4U leftover, C) and Bloodbath (16 records).
+
+monsters/apex/tools/build_apex_arc.py hard_bodydata's twin match on the three with a 4U Apex (C): Grimclaw vs 4U em121
+44 twins, 22 hard, 2 4U volumes without a twin; Thunderlord vs em114 27 twins, 9 hard, 2 without (as base Zinogre);
+Bloodbath vs em119 39 twins (record 4 alone), 18 hard, 0 without. Bloodbath's own 16 flag-4 records would bounce as
+they are (frenzy.c tests +12 & 4), so its arc gets the 18 from the twin match (decision: the base's 4U set). The other
+15 get a set chosen per Deviant.
+
+### What breaks on a variant-4 ID (engine work)
+
+- frenzy_arc_path puts variant nibble 15 into any quest row's ID: 0x4NN would load the base's emNNN_15.arc under the
+  Deviant's manifest (C; missing _04 files, S). Deviant arcs need their own nibble (14 is unused by GU) and
+  arc_installed an (em, variant) key (it keys by em, C).
+- Exact-ID or variant-3 tests (C): species_id, apex_gate, the crystal group's Apex branch, frenzy_species,
+  s_apex_start, s_aura, s_look, s_head_light: rows of the Deviants' own.
+- frenzy_op91 (AI above); overlay groups (Look above); Bloodbath's flag-4 records (Hardness above).
