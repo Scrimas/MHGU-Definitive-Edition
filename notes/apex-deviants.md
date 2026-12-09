@@ -223,24 +223,55 @@ and model size (sphere radius, Deviant vs donor), G unless marked:
   g13, Deadeye 24 g11 (= Garuga's), Dreadking 31 g9, Thunderlord 14 g26 (= Zinogre's), Grimclaw 22 g1, Hellblade 54 g8,
   Nightcloak 63 g5, Boltreaver 58 g2 / 57 g52, Elderfrost 55 / 56 g2, Bloodbath 37 g5 (= Diablos'). Eye-material
   meshes in groups from 100 on are eye-texture atlas parts, not eyes (S).
+- Silverwind's two eye meshes are one eye in two parts states (same place; states 4 / 5 show group 7, 6 / 7 group 8,
+  never both), as are Boltreaver's (group 2 in state 2, 52 in states 32 / 43); Elderfrost's mesh 55 is the eye's
+  outline (vertex format 0xb0983013, an edge format) (C). So one copy each: Silverwind 40, Boltreaver 58, Elderfrost 56.
 - No eye mesh: Stonefist, Rustrazor, Soulseer (C). These three get the tint and the mouth smoke only (the maintainer,
   2026-12-09).
-- Tint materials, aura joints: the body / skin materials per model, the aura on the base's s_aura joint where one
-  exists (C), else the joint nearest the eyes (Redhelm 5, Silverwind 4, Crystalbeard 4, Hellblade 4; G).
+
+The look arcs (shared/apex_deviants/tools/look_arc.py: emNNN_14.arc = GU's emNNN_04.arc, paths kept):
+- Tint: Normal_to_VirusLv2 / VirusLv2_to_Normal on every material that is opaque (first state BSSolid; a 5th BS*
+  state is another kind), has meshes, is not the eye and whose GU animations leave fAlbedoColor / fSpecularColor alone
+  (1..10 per Deviant). The entries are the Apex donor's 4U ones of its body material (the first with both entries on
+  albedo and specular, from the donor's 4U base arc as tools/frenzy_arc.py --lv2), so the albedo goes to the donor's
+  (Rajang 0.55 0.52 0.68, Gravios 0.61 0.58 0.72, Deviljho 0.53 0.48 0.72, Diablos 0.8 0.72 0.88, Zinogre 0.79 0.61
+  0.79, Tigrex 0.6 0.48 0.72, Seregios 0.3 0.24 0.56) and the specular to the donor's change relative to the Deviant
+  material's own (the maintainer's pick from offline previews of five tints, 2026-12-09). Only these two entries: a
+  Deviant is Apex or normal (frenzy.c s_to).
+- Red eye: the eye mesh copied into the first free group from 50 (50; Boltreaver 53) with the vertex and index data
+  shared and its envelopes copied, on a copy of the eye material (its own vertex format and IA state) with
+  fAlbedoColor (1, 0.12, 0.12) and fEmissionColor 1 (GU's eyes already have emission 0.5..1, C), hidden in every
+  parts state; s_dev `eye` shows it and `hide` hides GU's eye groups (both state groups for Silverwind and Boltreaver)
+  while Apex, and Deviants never show the frenzy groups 50 / 51 (Soulseer's 50..53 are its own).
+- Aura: the donor's 4U Apex MEF 1013 / 1027 / 1028 / 1030 / 1031 (frenzy_arc.aura on the 4U Apex arc, which holds the
+  base family's 1013 and 1031 EFLs too) as PEL 4013..4031, the joint-attached 1013 moved to the Deviant's head joint:
+  the base's s_aura joint where it has one (C), else the bone the eye mesh is skinned to (every eye vertex on one bone,
+  C: Redhelm 3, Silverwind 2, Crystalbeard 3, Hellblade 3, Nightcloak 3, Boltreaver 3, Elderfrost 2); Rustrazor 1
+  (Daimyo's; Ceanataur's class derives from his and its PEL list 2 posts on 1, S), Soulseer 3 (its PEL list 1 posts on
+  3, S). The s_aura rows post 1013 every 40 f (every 4U Apex MEF, C). Plus the Wystone, Apex bounce and virus patch
+  records, as every frenzy / Apex arc.
 
 ### Hardness
 
 Bodydata records, base -> Deviant (C): Arzuros 10 -> 10, Lagombi 10 -> 10, Daimyo 21 -> 23, Rathian 32 -> 34,
 Tetsucabra 27 -> 32, Nargacuga 33 -> 33, Uragaan 26 -> 26, Garuga 35 -> 35, Rathalos 32 -> 34, Zinogre 27 -> 27,
 Tigrex 44 -> 44, Glavenus 43 -> 43, Malfestio 21 -> 25 (adds bone 141), Ceanataur 31 -> 29, Mizutsune 43 -> 47, Astalos
-45 -> 45, Gammoth 37 -> 37, Diablos 30 -> 40. GU flag 4 (+12) is set only on Diablos (12 records, exactly the twins of
-4U Apex Diablos' hard volumes: a 4U leftover, C) and Bloodbath (16 records).
+45 -> 45, Gammoth 37 -> 37, Diablos 30 -> 40. GU flag 4 (+12) is set only on Diablos (12 records) and Bloodbath (16
+records), in both exactly the twins of 4U Apex Diablos' hard volumes: 4U leftovers (C).
 
-monsters/apex/tools/build_apex_arc.py hard_bodydata's twin match on the three with a 4U Apex (C): Grimclaw vs 4U em121
-44 twins, 22 hard, 2 4U volumes without a twin; Thunderlord vs em114 27 twins, 9 hard, 2 without (as base Zinogre);
-Bloodbath vs em119 39 twins (record 4 alone), 18 hard, 0 without. Bloodbath's own 16 flag-4 records would bounce as
-they are (frenzy.c tests +12 & 4), so its arc gets the 18 from the twin match (decision: the base's 4U set). The other
-15 get a set chosen per Deviant.
+shared/apex_deviants/tools/look_arc.py "hard" sets each Deviant's (C for what the files hold):
+- The three with a 4U Apex: monsters/apex/tools/build_apex_arc.py hard_bodydata's twin match. Grimclaw vs 4U em121:
+  22 hard, 4U 22 / 29 without a GU twin, GU 0 / 1 without a 4U one; Thunderlord vs em114: 9 hard (0, 1, 6..12, as
+  Apex Zinogre), 4U 5 / 8 (the thighs, which GU merged into the shins) without; Bloodbath vs em119: GU's own 16, so its
+  bodydata stays GU's (its horns and tail club have no 4U twin and stay soft, as 4U Apex Diablos').
+- The other 15: their donor's 4U Apex set by place: each volume (bone 255 left out: the whole-body spheres, soft in
+  every 4U Apex set) takes the flag of the donor's volume nearest to it, both models' volumes scaled to one box. The
+  maintainer kept it from renders (2026-12-09), except the parts by bone: Stonefist and Rustrazor take their head (bone
+  1), claws (62 / 63, 72 / 73; the arms stay soft) and back shell (142 / 143) instead, and Snowbaron adds its lower
+  back (bone 0: the hips-to-tail capsule and the belly). Hard records: Redhelm 2 of 10 (the hind legs, as Apex
+  Rajang's), Snowbaron 4 of 10, Stonefist 10 of 23, Dreadqueen 17 of 34, Drilltusk 14 of 32, Silverwind 17 of 33,
+  Crystalbeard 14 of 26, Deadeye 16 of 35, Dreadking 17 of 34, Hellblade 26 of 43, Nightcloak 11 of 25, Rustrazor 14
+  of 29, Soulseer 18 of 47, Boltreaver 10 of 45, Elderfrost 15 of 37.
 
 ### Aggression while Apex (the maintainer's decision of 2026-12-09)
 
@@ -279,7 +310,10 @@ Deviant) is left for later. What GU gives to work with (C unless marked):
 How the engine uses it (module/frenzy.c, header "Apex Deviants"; only while Apex, on the machine that controls the
 monster): op 0x2f's wait x 0.75 / 0.5 / 0.25 (hook 0x841a0); the ground idle in combat (0, 1) that an AI pick starts
 ends at once with slot 247 (the next think picks again) 35 / 70 / 100 % of the time, at most 4 in a row (hook
-0x846d4 for `00 00 ff`, frenzy_pick for the explicit picks); each rage lasts 1.5 / 2 x at G2 / G4; at EX 0xbce6c(this, 1) runs in combat (alert 1) whenever the Deviant is not
+0x846d4 for `00 00 ff`, frenzy_pick for the explicit picks), and so do the display-only category 0 / 1 picks of each
+Deviant's s_dev `idle` list (the maintainer's choice from renders of all 98 candidates, 2026-12-09: all of them but
+Grimclaw 1/2, 1/3, 1/5 + 1/27, Silverwind 1/26, 1/27, Boltreaver 1/34, the 1/10 of Boltreaver, Hellblade and
+Nightcloak, and Stonefist's and Rustrazor's 1/27 + 1/30 + 1/31); each rage lasts 1.5 / 2 x at G2 / G4; at EX 0xbce6c(this, 1) runs in combat (alert 1) whenever the Deviant is not
 enraged, so the Apex roar (or GU's discovery roar) opens the rage with no second roar, and the rage time never drops
 below 600 f while Apex. The tired gauge gains 0.6 / 0.3 x, nothing at EX, for the whole quest (hook 0xbcfc0), so an EX
 Deviant is never tired.

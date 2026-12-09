@@ -781,28 +781,51 @@ static const struct frenzy_step s_top_boltreaver[] = {  /* 10/148 as GU's */
 static const struct frenzy_step s_top_elderfrost[] = {
     TR(0x306, 6, 0, 0, 1), TW(240), TR(0x307, 0, 0, 0, 4), TR(0x308, 6, 0, 0, 1), TEND };
 /* `idle`: the AI picks besides the combat idle (0, 1) that dev_idle ends, {cat, num} pairs up to 0xff: display-only
- * actions of the Deviant's table (motions and an end slot: no attack, move, state write or chain, C), each list
- * reviewed by the maintainer, never a state move (Hellblade's heat, Elderfrost's snow coat); 0 = none yet */
-struct dev_row { uint16_t gu_id, frenzy, apex; const struct frenzy_step *topple; const uint8_t *idle; };
+ * actions of the Deviant's table (motions and an end slot: no attack, move, state write or chain, C), never a state
+ * move (Hellblade's heat, Elderfrost's snow coat). The maintainer's picks from renders of every candidate (2026-12-09):
+ * all of them but the ones kept below (Grimclaw 1/2, 1/3, 1/5 + 1/27; Silverwind 1/26, 1/27; Boltreaver 1/10, 1/34;
+ * Hellblade and Nightcloak 1/10; Stonefist and Rustrazor 1/27 + 1/30 + 1/31). Dreadqueen and Dreadking share their
+ * table (em001_00_cmdtbl)
+ * `eye`: the red eye's group in the Deviant's arc (shared/apex_deviants/tools/look_arc.py: the first free group from
+ * 50; 0 = no eye mesh), shown while Apex with GU's eye groups `hide` hidden (two where the eye has two parts states,
+ * Silverwind's and Boltreaver's, C) */
+static const uint8_t s_idle_redhelm[] = { 1, 1, 1, 5, 0xff };
+static const uint8_t s_idle_snowbaron[] = { 0, 0, 1, 1, 1, 5, 1, 29, 0xff };
+static const uint8_t s_idle_stonefist[] = { 1, 3, 1, 4, 1, 9, 1, 50, 0xff };
+static const uint8_t s_idle_raths[] = { 0, 2, 1, 1, 1, 10, 1, 11, 1, 12, 0xff };
+static const uint8_t s_idle_drilltusk[] = { 1, 2, 1, 18, 1, 22, 1, 27, 0xff };
+static const uint8_t s_idle_silverwind[] = { 1, 2, 1, 7, 1, 8, 1, 9, 1, 21, 1, 33, 1, 36, 0xff };
+static const uint8_t s_idle_crystalbeard[] = { 1, 1, 1, 8, 1, 9, 1, 10, 1, 13, 0xff };
+static const uint8_t s_idle_deadeye[] = { 0, 0, 0, 2, 1, 0, 1, 2, 1, 3, 1, 5, 1, 8, 0xff };
+static const uint8_t s_idle_thunderlord[] = { 1, 0, 1, 10, 1, 22, 1, 27, 0xff };
+static const uint8_t s_idle_grimclaw[] = { 1, 1, 1, 7, 1, 8, 1, 9, 1, 12, 1, 20, 0xff };
+static const uint8_t s_idle_hellblade[] = { 1, 0, 1, 1, 1, 15, 1, 19, 1, 20, 0xff };
+static const uint8_t s_idle_nightcloak[] = { 1, 1, 0xff };
+static const uint8_t s_idle_rustrazor[] = { 1, 0, 1, 3, 1, 4, 1, 9, 0xff };
+static const uint8_t s_idle_soulseer[] = { 1, 0, 1, 1, 1, 12, 0xff };
+static const uint8_t s_idle_boltreaver[] = { 1, 1, 0xff };
+static const uint8_t s_idle_elderfrost[] = { 1, 0, 1, 1, 1, 8, 1, 12, 0xff };
+static const uint8_t s_idle_bloodbath[] = { 0, 2, 1, 1, 1, 2, 1, 9, 1, 11, 1, 12, 1, 13, 1, 14, 1, 36, 1, 37, 0xff };
+struct dev_row { uint16_t gu_id, frenzy, apex; const struct frenzy_step *topple; const uint8_t *idle; uint8_t eye, hide[2]; };
 static const struct dev_row s_dev[] = {
-    { 0x43c, 0x3d, 0x17, s_top_redhelm, 0 },       /* Redhelm Arzuros: Lagombi, Rajang */
-    { 0x43d, 0x3d, 0x17, s_top_snowbaron, 0 },     /* Snowbaron Lagombi: own, Rajang */
-    { 0x413, 0x13, 0x05, 0, 0 },                   /* Stonefist Hermitaur: own (Daimyo), Gravios */
-    { 0x401, 0x01, 0x4d, 0, 0 },                   /* Dreadqueen Rathian: own, Seregios */
-    { 0x442, 0x42, 0x07, 0, 0 },                   /* Drilltusk Tetsucabra: own, Diablos */
-    { 0x425, 0x20, 0x20, s_top_silverwind, 0 },    /* Silverwind Nargacuga: Tigrex, Tigrex */
-    { 0x42d, 0x2b, 0x2b, s_top_crystalbeard, 0 },  /* Crystalbeard Uragaan: Deviljho, Deviljho */
-    { 0x412, 0x12, 0x4d, 0, 0 },                   /* Deadeye Yian Garuga: own, Seregios */
-    { 0x402, 0x02, 0x4d, 0, 0 },                   /* Dreadking Rathalos: own, Seregios */
-    { 0x439, 0x39, 0x39, 0, 0 },                   /* Thunderlord Zinogre: own, own */
-    { 0x420, 0x20, 0x20, 0, 0 },                   /* Grimclaw Tigrex: own, own */
-    { 0x450, 0x2b, 0x2b, s_top_hellblade, 0 },     /* Hellblade Glavenus: Deviljho, Deviljho */
-    { 0x44f, 0x12, 0x4d, s_top_nightcloak, 0 },    /* Nightcloak Malfestio: Yian Garuga, Seregios */
-    { 0x414, 0x13, 0x05, s_top_rustrazor, 0 },     /* Rustrazor Ceanataur: Daimyo, Gravios */
-    { 0x452, 0x39, 0x39, s_top_soulseer, 0 },      /* Soulseer Mizutsune: Zinogre, Zinogre */
-    { 0x451, 0x4d, 0x4d, s_top_boltreaver, 0 },    /* Boltreaver Astalos: Seregios, Seregios */
-    { 0x453, 0x15, 0x17, s_top_elderfrost, 0 },    /* Elderfrost Gammoth: Congalala, Rajang */
-    { 0x407, 0x07, 0x07, 0, 0 },                   /* Bloodbath Diablos: own, own */
+    { 0x43c, 0x3d, 0x17, s_top_redhelm, s_idle_redhelm, 50, { 2, 0 } },             /* Redhelm Arzuros: Lagombi, Rajang */
+    { 0x43d, 0x3d, 0x17, s_top_snowbaron, s_idle_snowbaron, 50, { 4, 0 } },         /* Snowbaron Lagombi: own, Rajang */
+    { 0x413, 0x13, 0x05, 0, s_idle_stonefist, 0, { 0, 0 } },                        /* Stonefist Hermitaur: own (Daimyo), Gravios */
+    { 0x401, 0x01, 0x4d, 0, s_idle_raths, 50, { 9, 0 } },                           /* Dreadqueen Rathian: own, Seregios */
+    { 0x442, 0x42, 0x07, 0, s_idle_drilltusk, 50, { 1, 0 } },                       /* Drilltusk Tetsucabra: own, Diablos */
+    { 0x425, 0x20, 0x20, s_top_silverwind, s_idle_silverwind, 50, { 8, 7 } },       /* Silverwind Nargacuga: Tigrex, Tigrex */
+    { 0x42d, 0x2b, 0x2b, s_top_crystalbeard, s_idle_crystalbeard, 50, { 13, 0 } },  /* Crystalbeard Uragaan: Deviljho, Deviljho */
+    { 0x412, 0x12, 0x4d, 0, s_idle_deadeye, 50, { 11, 0 } },                        /* Deadeye Yian Garuga: own, Seregios */
+    { 0x402, 0x02, 0x4d, 0, s_idle_raths, 50, { 9, 0 } },                           /* Dreadking Rathalos: own, Seregios */
+    { 0x439, 0x39, 0x39, 0, s_idle_thunderlord, 50, { 26, 0 } },                    /* Thunderlord Zinogre: own, own */
+    { 0x420, 0x20, 0x20, 0, s_idle_grimclaw, 50, { 1, 0 } },                        /* Grimclaw Tigrex: own, own */
+    { 0x450, 0x2b, 0x2b, s_top_hellblade, s_idle_hellblade, 50, { 8, 0 } },         /* Hellblade Glavenus: Deviljho, Deviljho */
+    { 0x44f, 0x12, 0x4d, s_top_nightcloak, s_idle_nightcloak, 50, { 5, 0 } },       /* Nightcloak Malfestio: Yian Garuga, Seregios */
+    { 0x414, 0x13, 0x05, s_top_rustrazor, s_idle_rustrazor, 0, { 0, 0 } },          /* Rustrazor Ceanataur: Daimyo, Gravios */
+    { 0x452, 0x39, 0x39, s_top_soulseer, s_idle_soulseer, 0, { 0, 0 } },            /* Soulseer Mizutsune: Zinogre, Zinogre */
+    { 0x451, 0x4d, 0x4d, s_top_boltreaver, s_idle_boltreaver, 53, { 2, 52 } },      /* Boltreaver Astalos: Seregios, Seregios */
+    { 0x453, 0x15, 0x17, s_top_elderfrost, s_idle_elderfrost, 50, { 2, 0 } },       /* Elderfrost Gammoth: Congalala, Rajang */
+    { 0x407, 0x07, 0x07, 0, s_idle_bloodbath, 50, { 5, 0 } },                       /* Bloodbath Diablos: own, own */
 };
 #undef TR
 #undef TW
@@ -874,6 +897,14 @@ static const struct aura_row s_aura[] = {
     { 0x108, 3, { 40, 20, 30, 40 } },   /* Blue Yian Kut-Ku: em007_0 in em008.arc (1015 on joint 4) */
     { 0x101, 3, { 40, 20, 30, 40 } },   /* Pink Rathian: em001_0 in em003.arc (her arc's PEL u, add_aura) */
     { 0x102, 3, { 40, 20, 30, 40 } },   /* Azure Rathalos: em001_0 in em004.arc */
+    /* the Apex Deviants (s_dev): their Apex donor's 4U MEF 1013 every 40 f (every 4U Apex MEF, C) on the head joint
+     * of shared/apex_deviants/tools/look_arc.py DEVIANTS; Apex only, so no enraged / tired / pose records */
+    { 0x43c, 3, { 40, 0, 0, 0 } }, { 0x43d, 3, { 40, 0, 0, 0 } }, { 0x413, 1, { 40, 0, 0, 0 } },
+    { 0x401, 3, { 40, 0, 0, 0 } }, { 0x442, 3, { 40, 0, 0, 0 } }, { 0x425, 2, { 40, 0, 0, 0 } },
+    { 0x42d, 3, { 40, 0, 0, 0 } }, { 0x412, 3, { 40, 0, 0, 0 } }, { 0x402, 3, { 40, 0, 0, 0 } },
+    { 0x439, 3, { 40, 0, 0, 0 } }, { 0x420, 3, { 40, 0, 0, 0 } }, { 0x450, 3, { 40, 0, 0, 0 } },
+    { 0x44f, 3, { 40, 0, 0, 0 } }, { 0x414, 1, { 40, 0, 0, 0 } }, { 0x452, 3, { 40, 0, 0, 0 } },
+    { 0x451, 3, { 40, 0, 0, 0 } }, { 0x453, 2, { 40, 0, 0, 0 } }, { 0x407, 3, { 40, 0, 0, 0 } },
 };
 
 struct frz {
@@ -1947,8 +1978,14 @@ int frenzy_look_c(uint32_t *regs)
     w = vis_word(self, GROUP_A);                        /* GROUP_A and GROUP_B share a word */
     before = *w;
     show = ACTIVE(f) && !((blocked_t)((*(uint32_t **)self)[SLOT_THINK_BLOCKED]))(self);
-    if (show) *w |= 1u << (GROUP_A & 31) | 1u << (GROUP_B & 31);
+    if (show && !f->dev) *w |= 1u << (GROUP_A & 31) | 1u << (GROUP_B & 31);
     if (show && row && row->show) *vis_word(self, row->show) |= 1u << (row->show & 31);
+    /* an Apex Deviant: its red eye for GU's and no overlay groups (Soulseer's 50..53 are GU's own) */
+    if (show && f->dev && f->dev->eye) {
+        *vis_word(self, f->dev->eye) |= 1u << (f->dev->eye & 31);
+        for (uint32_t i = 0; i < 2; i++)
+            if (f->dev->hide[i]) *vis_word(self, f->dev->hide[i]) &= ~(1u << (f->dev->hide[i] & 31));
+    }
     for (uint32_t i = 0; show && i < sizeof s_head_light / sizeof s_head_light[0]; i++)
         if (s_head_light[i].gu_id == f->sid) {
             uint32_t g = s_head_light[i].group;
@@ -1959,8 +1996,9 @@ int frenzy_look_c(uint32_t *regs)
     if (f->vis_logged != show + 1) {                   /* the playtest's eye question (notes: "Eyes"): every change */
         f->vis_logged = (uint8_t)(show + 1);
         logf("frenzy: %x groups %u / %u %s, extra show %u hide %u (visibility word %x after GU's parts states, %x now; "
-             "words %x %x)", f->id, GROUP_A, GROUP_B, show ? "shown" : "left hidden", row ? row->show : 0,
-             row ? row->hide : 0, before, *w, FIELD(uint32_t, self, EN_GROUP_VIS), FIELD(uint32_t, self, EN_GROUP_VIS + 4));
+             "words %x %x)", f->id, GROUP_A, GROUP_B, show ? "shown" : "left hidden",
+             row ? row->show : f->dev ? f->dev->eye : 0, row ? row->hide : f->dev ? f->dev->hide[0] : 0, before, *w,
+             FIELD(uint32_t, self, EN_GROUP_VIS), FIELD(uint32_t, self, EN_GROUP_VIS + 4));
     }
     return 0;
 }
