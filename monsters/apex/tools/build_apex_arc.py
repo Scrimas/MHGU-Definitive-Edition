@@ -476,30 +476,37 @@ def shells_check(entry, img, fids):
         assert num(name) == v, 'module %s != %d' % (name, v)
 
 
+def volumes(mod_data, recs):
+    """[(end A, end B, radius)] of bodydata records in bind-pose model space, in the radius' units: bone matrix =
+    inverse of the model's inverse bind, which works in the model's 0..1 box (box min + side x that, as
+    tools/mod4u2gu.py's vertices); bone 255 = the model origin, its offset already in model space"""
+    m = modlib.parse(mod_data)
+    W = {b['index']: np.linalg.inv(np.array(m['invbind'][i]).reshape(4, 4)) for i, b in enumerate(m['bone_list'])}
+    side, mn = m['invbind'][0][0], np.array(m['aabb'][:3])
+    at = lambda o, bone: o[:3] if bone == 255 else mn + (o @ W[bone])[:3] * side
+    out = []
+    for r in recs:
+        a, b, shape = struct.unpack_from('<3H', r, 0)
+        o1, o2 = (np.append(struct.unpack_from('<3f', r, o), 1.0) for o in (20, 32))
+        p = at(o1, a)
+        q = p if shape == 0 else at(o2, a if shape == 1 else b)
+        out.append((p, q, struct.unpack_from('<f', r, 16)[0]))
+    return out
+
+
+def gap(x, A, B):
+    """distance of point x to segment A B"""
+    d = B - A
+    t = 0.0 if not d @ d else min(1.0, max(0.0, (x - A) @ d / (d @ d)))
+    return np.linalg.norm(x - A - t * d)
+
+
 def hard_bodydata(sp, par, notes):
     """the parent's bodydata with flag 4 of +12 (4U's Apex hardness, 4U 0xbea088) set as on the 4U Apex em's record
-    whose volume each GU record is: both volumes in bind-pose model space (bone matrix = inverse of the model's inverse
-    bind; bone 255 = the model origin), twin = the 4U record nearest by endpoint distance + radius difference, taken
-    when that is under half the smaller radius. Hardness is per volume in 4U (one part mixes hard and soft volumes),
-    so no copy by part. GU records without a twin are listed and left soft."""
-    def volumes(mod_data, recs):
-        m = modlib.parse(mod_data)
-        W = {b['index']: np.linalg.inv(np.array(m['invbind'][i]).reshape(4, 4)) for i, b in enumerate(m['bone_list'])}
-        W[255] = np.eye(4)
-        out = []
-        for r in recs:
-            a, b, shape = struct.unpack_from('<3H', r, 0)
-            o1, o2 = (np.append(struct.unpack_from('<3f', r, o), 1.0) for o in (20, 32))
-            p = (o1 @ W[a])[:3]
-            q = p if shape == 0 else (o2 @ W[a if shape == 1 else b])[:3]
-            out.append((p, q, struct.unpack_from('<f', r, 16)[0]))
-        return out
-
-    def gap(x, A, B):
-        d = B - A
-        t = 0.0 if not d @ d else min(1.0, max(0.0, (x - A) @ d / (d @ d)))
-        return np.linalg.norm(x - A - t * d)
-
+    whose volume each GU record is: both volumes in bind-pose model space (volumes), twin = the 4U record nearest by
+    endpoint distance + radius difference, taken when that is under the smaller radius (GU moved Zinogre's hind shins
+    15 units and grew them 5, C). Hardness is per volume in 4U (one part mixes hard and soft volumes), so no copy by
+    part. GU records without a twin are listed and left soft."""
     gu = bytearray(par.data(BODY))
     n = struct.unpack_from('<I', gu, 8)[0]
     g_recs = [bytes(gu[16 + 44 * i:60 + 44 * i]) for i in range(n)]
@@ -513,7 +520,7 @@ def hard_bodydata(sp, par, notes):
     for i, (A, B, ra) in enumerate(G):
         score = lambda k: max(gap(A, *U[k][:2]), gap(B, *U[k][:2]), gap(U[k][0], A, B), gap(U[k][1], A, B)) + abs(ra - U[k][2])
         k = min(range(len(U)), key=score)
-        if score(k) < 0.5 * min(ra, U[k][2]): twins[i] = k
+        if score(k) < min(ra, U[k][2]): twins[i] = k
         else: lone.append(i)
     for i in range(n):
         f = struct.unpack_from('<H', gu, 16 + 44 * i + 12)[0] & ~4

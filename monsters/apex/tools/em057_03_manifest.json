@@ -456,7 +456,7 @@
   "dttune: the 4U em048 and em114 conversions are equal: the parent's file",
   "dttune +0xb4 (4U etd word 24, ailment block, S): bytes [2, 3, 4, 5, 8, 9] of 12 from the 4U Apex, [6, 7, 10, 11] kept as the parent's (retuned there)",
   "dtbase: the 4U em048 and em114 conversions are equal: the parent's file",
-  "hardness: 4U em114 hard records [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13] (11); GU records flagged [0, 1, 6, 7, 8, 9, 10, 11, 12] (GU had []); 4U hard volumes no GU record is: [5, 8]; GU records with no 4U twin (left soft): []",
+  "hardness: 4U em114 hard records [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13] (11); GU records flagged [0, 1, 6, 7, 8, 9, 10, 11, 12] (GU had []); 4U hard volumes no GU record is: [5, 8]; GU records with no 4U twin (left soft): [3]",
   "NOT converted: 4U emd sections differing Apex / base (word: bytes) [(45, 14)] (S: part / hitzone tables, Phase 5a)",
   "parent files kept beside their own copies (named by path): ['effect\\\\pel\\\\em\\\\em057_00u']",
   "shell family shell\\em\\em057_03_shell01\\em057_03_01: GU shell\\em\\em057_00_shell01\\em057_00_01 (row 247) + HDS 3 (4U uShell044 5..9, HTS r130) and 4 (4U uShell003 207, HTS r280) (59 files)",

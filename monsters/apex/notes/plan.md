@@ -58,7 +58,8 @@ Parent arc + frenzy layer + Apex look (frenzy_arc.build --lv2) + the Apex MEF re
 4U's Apex bounce reads the hit record's +12 flag 4 (module/frenzy.c header, hardness). GU rebuilt these bodydata files
 (new record order, some volumes merged or dropped) and kept the flags only for Gravios, Diablos and Rajang. 4U marks
 hardness per volume, not per part, so each GU record takes the flag of the 4U Apex em's record with the same volume in
-the bind pose (model space; GU's and 4U's twins match to 0 units, Zinogre's three lower-leg records to 5 units).
+the bind pose (model space; GU's and 4U's twins match to 0 units, but GU moved Zinogre's hind shins 18 units and grew
+them 5, so a twin is the nearest volume by endpoint gap + radius difference under the smaller radius).
 Skeletons: Rajang, Tigrex, Seregios, Gravios, Diablos identical bone for bone (ID, parent, local position); Deviljho
 (20 of 36) and Zinogre (16 of 44) differ in local positions only, the records' model-space volumes still match.
 | Apex | 4U hard records | GU records flagged | own file | 4U hard volume GU dropped |
