@@ -1,4 +1,5 @@
-"""translate.py : the mod's own translations, lang/<code>.toml, for the text 4U cannot give (4U has no Chinese).
+"""translate.py : the mod's own translations, lang/<code>.toml, for the text 4U cannot give (4U has no Chinese, and
+no text of the mod's own quests: OWN_TEXT).
 
   translate.py check [CODE ...]       every key the data files and quests need: missing, stale (its English changed
                                       since it was translated) and unused ones, characters GU's own text of that
@@ -20,7 +21,7 @@ English or 4U text they translate:
   [items]     "<GU item ID>.name" / ".desc" = { text, en }    data file ITEM records
   [quests]    "<quest ID>.<field>" = { text, en }             questData GMDs (fields: QUEST_FIELDS)
 `en` = the first 8 hex digits of the English string's SHA-1 when it was translated: a changed English string makes
-the key stale. Line breaks are GU's \\r\\n, written "\\r\\n" in TOML. The data file languages chT / chS come from
+the key stale. Chinese (GAME) needs every key; French, Spanish, German and Italian (LATIN) only the OWN_TEXT quests'. Line breaks are GU's \\r\\n, written "\\r\\n" in TOML. The data file languages chT / chS come from
 zh_TW / zh_CN (portdata.py ZH, packed by portdata.pack); a key a file lacks shows English.
 """
 import glob, hashlib, json, os, struct, sys, tomllib
@@ -32,6 +33,10 @@ import paths
 ROOT = paths.ROOT
 LANG_DIR = os.path.join(ROOT, 'lang')
 GAME = {'zh_TW': 'chT', 'zh_CN': 'chS'}     # translated code -> GU text language (portdata.ZH order)
+LATIN = {'fr': 'fre', 'es': 'spa', 'de': 'ger', 'it': 'ita'}   # codes 4U gives text in, but not for OWN_TEXT quests
+# shared packages whose quests are the mod's own (no 4U quest): only these questData fields are new text, the others
+# are GU's own in every language (shared/apex_deviants/tools/build_quests.py)
+OWN_TEXT = {'apex_deviants': ('title', 'client', 'desc')}
 QUEST_FIELDS = ('title', 'client', 'desc', 'other', 'obj', 'fail', 'sub')   # questData GMD string order
 _CACHE = {}
 
@@ -66,8 +71,9 @@ def game_text(lang, table, key, en, missing=None):
 
 
 # ---- the keys the mod needs ----
-def needed():
-    """[(table, key, English)] of every string the data files and quests carry (their source sections and arcs)"""
+def needed(code=None):
+    """[(table, key, English)] of every string the data files and quests carry (their source sections and arcs); for a
+    LATIN code only the OWN_TEXT quests' strings"""
     import alloc, portdata
     out = []
     for m in alloc.data_entries():
@@ -90,8 +96,8 @@ def needed():
                 for gu, name, desc in item_texts(body, 0):
                     out += [('items', '%d.name' % gu, name), ('items', '%d.desc' % gu, desc)]
     seen, uniq = set(), []
-    for t, k, en in out + quest_texts():
-        if (t, k) not in seen:
+    for t, k, en, own in [x + (False,) for x in out] + quest_texts():
+        if (t, k) not in seen and (own or code not in LATIN):
             seen.add((t, k))
             uniq.append((t, k, en))
     return uniq
@@ -107,8 +113,8 @@ def item_texts(body, lang):
 
 
 def quest_texts():
-    """[('quests', '<ID>.<field>', English)] of every shipped quest arc's English questData GMD (the monsters' and the
-    maps' Harvest Tours, the shared packages' quests)"""
+    """[('quests', '<ID>.<field>', English, own)] of every shipped quest arc's English questData GMD (the monsters' and
+    the maps' Harvest Tours, the shared packages' quests); own: an OWN_TEXT field, the only ones of such a quest"""
     sys.path.insert(0, paths.GU_PY)
     import gmd
     from arc import arc_entries, arc_read
@@ -117,11 +123,12 @@ def quest_texts():
                     glob.glob(os.path.join(ROOT, 'maps', '*', 'romfs', 'nativeNX', 'loc', 'arc', 'quest', 'q*.arc')) +
                     glob.glob(os.path.join(ROOT, 'shared', '*', 'romfs', 'nativeNX', 'loc', 'arc', 'quest', 'q*.arc'))):
         d = open(p, 'rb').read()
+        own = OWN_TEXT.get(os.path.basename(p.split(os.sep + 'romfs' + os.sep)[0]))
         for e in arc_entries(d):
             if e[0].startswith('eng\\quest\\questData\\questData_'):
                 qid = int(e[0].rsplit('_', 2)[-2])
                 for f, en in zip(QUEST_FIELDS, gmd.gmd_strings(arc_read(d, e))):
-                    if en: out.append(('quests', '%d.%s' % (qid, f), en))
+                    if en and (own is None or f in own): out.append(('quests', '%d.%s' % (qid, f), en, own is not None))
     return out
 
 
@@ -155,9 +162,9 @@ def gu_chars(lang):
 
 def check(codes=None):
     """{code: {'missing': [...], 'stale': [...], 'unused': [...], 'glyphs': [...]}}"""
-    need = needed()
     out = {}
-    for code in codes or sorted(GAME):
+    for code in codes or sorted(GAME) + sorted(LATIN):
+        need = needed(code)
         tr = load(code)
         r = dict(missing=[], stale=[], unused=[], glyphs=[])
         keys = set()
@@ -194,7 +201,7 @@ def worksheet(code, path=None):
     path = path or os.path.join(ROOT, 'dump', 'translate', code + '.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     groups = {}
-    for table, key, en in needed():
+    for table, key, en in needed(code):
         if table == 'monsters':
             continue                                  # names: hand-kept with their sources in lang/<code>.toml
         g = groups.setdefault((kind(table, key), en), dict(kind=kind(table, key), en=en, keys=[], text=''))
@@ -212,7 +219,7 @@ def toml_str(s):
 def apply(code, sheet):
     """lang/<code>.toml [text] / [items] / [quests] from a filled worksheet (entries without text are left out); the
     file's head, [monsters] and [maps] are kept as they are"""
-    en = {(table, key): e for table, key, e in needed()}
+    en = {(table, key): e for table, key, e in needed(code)}
     vals = {}
     for g in json.load(open(sheet, encoding='utf-8')):
         if not g.get('text'):

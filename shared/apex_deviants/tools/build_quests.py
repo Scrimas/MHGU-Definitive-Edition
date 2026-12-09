@@ -37,7 +37,7 @@ Text (7 languages): title, client and description = quests.toml's English, the o
   line of that objective and cart count (FAIL; GU has no 2-cart quest and its 3-cart line names no count, so 2 carts
   take it); subquest: the source's, or the line's EX quest's (none) when it was dropped.
 """
-import argparse, os, struct, sys, textwrap, tomllib
+import argparse, os, re, struct, sys, textwrap, tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)                         # shared/apex_deviants
@@ -144,8 +144,8 @@ def wrap(text, lang):
                 lines.append(cur); cur = ''
             cur += ch
         lines.append(cur)
-    else:
-        lines = textwrap.wrap(text, WRAP_LATIN)
+    else:   # French sets a space before ! ? : ;, which must not start a line (wrapped as a no-break space)
+        lines = [x.replace('\xa0', ' ') for x in textwrap.wrap(re.sub(r' ([!?:;])', '\xa0\\1', text), WRAP_LATIN)]
     assert len(lines) <= MAX_LINES, (lang, len(lines), text)
     return '\r\n'.join(lines)
 
@@ -158,7 +158,9 @@ def texts(qid, q, lang, missing):
         s = en
         if lang != 'eng':
             v = translate.load(TR_CODE[lang]).get('quests', {}).get('%d.%s' % (qid, field))
-            if isinstance(v, dict) and v.get('text') and v.get('en') == translate.src_hash(en):
+            # keyed on the English as built (translate.py reads the arcs): the description wrapped
+            built = wrap(en, 'eng') if field == 'desc' else en
+            if isinstance(v, dict) and v.get('text') and v.get('en') == translate.src_hash(built):
                 s = v['text']
             else:
                 missing.append('%s %d.%s' % (TR_CODE[lang], qid, field))
