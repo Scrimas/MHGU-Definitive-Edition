@@ -49,9 +49,12 @@ its `id >= REGULAR_MAX` line.
   0x54c130, 0x54cb3c, 0x54cf10, 0x54d030, 0x54d7b8, 0x54d9ec, 0x54db40 and the counter's 0x783074, 0x783fb0; the counts
   +0x1b8 (u16[18] inside the manager, no pointer) by 0x54d9ec, 0x783074, 0x783fb0 and board_put.
 - Apex mode (quest.c apex_dev_mode): +0x1b4 points at our table and the 36 count bytes hold ours; off puts GU's back.
-  On when the Frenzy row is confirmed; off when the counter's category menu draws (0x616164) and when a board pass
-  starts (tour_board_c), so a rebuild never puts GU's quests into our table (S). A quest accepted from an Apex list
-  leaves it on until one of those: the readers above serve the counter's screens (G).
+  On when the Frenzy row is confirmed; off when the counter's category menu draws (0x616164), at the accept right
+  after the ticket cost is read (0x784fd0), when a board pass puts its first quest (tour_board_c), and before each
+  of GU's frees of the list block (C: 0x3b63cc in 0x3b62d8, 0x3b6710 in 0x3b651c, the pass 0x3ba8fc (hook 0x3ba900),
+  `ldr r1, [r4, #0x1b4]` then the allocator's vtable +0x34). Without the last two, a quest accepted from an Apex list
+  left it on, the departure's release 0x3b651c freed our static table and the "Resource" heap's lock word became
+  0x41848000: the game froze at departure (C: gdb on the frozen MHGU Recomp, 2026-12-09).
 - Deviant rows (C): 0x783fb0 lists a line when its first listed quest is available, 0x54af8c(ID, 0xff, 0): not an
   event (0x3b9870), then 0x3b2174(ID) == 1, then the pair table 0x162cde4 with save bits +0x35d4 (an ID not listed
   there is available). 0x3b2174 = the mod's quest_unlocked_c (mid hook 0x3b2194): for an Apex ID, cleared

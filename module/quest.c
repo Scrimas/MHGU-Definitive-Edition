@@ -481,13 +481,14 @@ int apex_dev_listed(void)
 /* Apex mode (apex_tab.c): the boards' permit lists are ours, so GU's Special Permit screens list the Apex quests.
  * The boards hold a pointer to 18 x 16 IDs at +0x1b4 (the accessor 0x3bc9e0, C) and the u16 counts at +0x1b8; on
  * saves GU's and puts ours in, off puts GU's back in the boards it took them from */
+static uint8_t *s_apex_b;     /* the boards in Apex mode, 0 = off */
+
 void apex_dev_mode(int on)
 {
-    static uint8_t *s_b;                      /* the boards in Apex mode, 0 = off */
     static uint32_t s_list;
     static uint16_t s_n[APEX_DEV_LINES];
-    uint8_t *b = on ? *(uint8_t **)MAIN(BOARDS) : s_b;
-    if (!b || !on == !s_b) return;
+    uint8_t *b = on ? *(uint8_t **)MAIN(BOARDS) : s_apex_b;
+    if (!b || !on == !s_apex_b) return;
     if (on) {
         s_list = FIELD(uint32_t, b, 0x1b4);
         FIELD(uint32_t, b, 0x1b4) = (uint32_t)(uintptr_t)s_apex_list;
@@ -497,8 +498,33 @@ void apex_dev_mode(int on)
         if (on) s_n[k] = *c, *c = s_apex_n[k];
         else *c = s_n[k];
     }
-    s_b = on ? b : 0;
+    s_apex_b = on ? b : 0;
     logf("apex-dev: Frenzy tab: Apex mode %s", on ? "on" : "off");
+}
+
+/* GU frees the boards' list block (+0x1b4, through its allocator's vtable +0x34) when it releases or rebuilds the
+ * boards: 0x3b62d8 (all) at 0x3b63cc, 0x3b651c (incremental, at departure) at 0x3b6710, the board pass 0x3ba8fc at
+ * 0x3ba930, each `ldr r1, [r4, #0x1b4]` with r4 = the boards (C). The pass's hook is at its `mov r4, r0` 0x3ba900
+ * (r0 = the boards): 0x3ba930's hook window entry is em057_01_vparams', and 0x3ba90c branches to 0x3ba930. Apex mode
+ * left on there handed it our static table: the "Resource" heap's lock word became 0x41848000 and the next
+ * allocation waited on it forever (the game froze at departure, 2026-12-09: gdb on the frozen MHGU Recomp, the main
+ * thread in svc_arbitrate_lock under 0x3b651c). Hooks before each read: GU's own block goes back first. */
+static void apex_free_guard(uint32_t boards)
+{
+    if (s_apex_b && boards == (uint32_t)(uintptr_t)s_apex_b) apex_dev_mode(0);
+}
+
+int apex_free_all_c(uint32_t *regs)     { apex_free_guard(regs[R4]); return 0; }
+int apex_free_release_c(uint32_t *regs) { apex_free_guard(regs[R4]); return 0; }
+int apex_free_pass_c(uint32_t *regs)    { apex_free_guard(regs[R0]); return 0; }
+
+/* the counter's accept 0x784e94, Special Permit mode, right after it read the ticket cost through the lists
+ * (0x54cf10 at 0x784fcc: 0 in every Apex slot, decision 8): nothing reads the Apex lists after that */
+int apex_accept_c(uint32_t *regs)
+{
+    (void)regs;
+    apex_dev_mode(0);
+    return 0;
 }
 
 /* the quests put on the 24 board slots so far (board_put's u16 counts at +0x38, cleared when a pass starts) */

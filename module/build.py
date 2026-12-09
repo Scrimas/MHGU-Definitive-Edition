@@ -123,6 +123,8 @@ HOOKS = [
     # 0x616164 by our rows, the confirm's row -> GU's slot
     ('apex_tab_rows', 0x78381C), ('apex_tab_input', 0x7838C0), ('apex_tab_pick', 0x782018),
     ('apex_tab_draw', 0x616164),
+    ('apex_free_all', 0x3B63CC), ('apex_free_release', 0x3B6710),   # Apex mode off before GU frees the boards'
+    ('apex_free_pass', 0x3BA900), ('apex_accept', 0x784FD0),        # lists, and at the accept (quest.c)
     ('quest_award_star', 0x3B87EC),  # clear-award counter 0x3b85d8, r9 = the ID's star: a ported hub G quest counts
                                      # under its questData star (Black Diablos' 113NN on G4, quest.c)
     ('quest_award_dup', 0x3B9718),   # the same counter's later-twin walk, answered from a table (quest.c, MID_EXIT)
