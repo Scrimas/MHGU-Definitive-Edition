@@ -2,9 +2,6 @@
 # arcs enemy\emNNN_14.arc (tools/look_arc.py), loaded instead of GU's emNNN_04.arc while one of its quests names that
 # Deviant (module/frenzy.c frenzy_arc_path), and its 54 quests (allocations.toml [[shared]], the list below;
 # quests.toml + tools/build_quests.py). GU's own arcs and quests stay untouched. Installed when the player ticks it.
-# No `requires`: a utility may require maps only, and it needs no package: the engine and the Wystones ship in the
-# core; the frenzy package, when installed, adds 4U's frenzy / Apex music (without it GU's themes stay, frenzy.c
-# bgm_load).
 name = "apex_deviants"
 kind = "utility"
 card = true                # its own installer card, ticked like a monster
@@ -12,6 +9,9 @@ title = "Apex Deviants"
 icon_4u = 122              # the installer's icon: 4U's red OUTBREAK icon of Apex quests, as the Apex package's
 version = "0.1.0"          # bump on every published change of its arcs or quests
 requires_core = "4.2.0"    # the core with the Apex Deviant engine (module/apex_dev.h, frenzy.c s_dev, quest.c lists)
+requires = ["frenzy"]      # its STQR holds 4U's Apex theme, played while the Deviant is Apex (frenzy.c frenzy_bgm:
+                           # pose 8 / 9); weakened (pose 0) GU's own pick plays, for variant 4 the Deviant theme
+                           # (the maintainer, 2026-12-09); without it GU's themes would play throughout
 
 # Its quests (allocations.toml [[shared]] quests, same order): ID = 2000000 + the Special Permit quest it matches;
 # map, texts and rows: quests.toml.

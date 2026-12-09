@@ -137,6 +137,15 @@ Built by shared/apex_deviants/tools/build_quests.py (its docstring: every byte's
   builder reuses GU's names. GU's challenge quests 900NN use set names of other stages (90032 on the Ruined
   Pinnacle: b_m09em001_00) and are left out of every search.
 
+## Music
+
+The maintainer's rule (2026-12-09): 4U's Apex theme while the Deviant is Apex, GU's Deviant theme while it is
+weakened. The engine gives it as is (C, module/frenzy.c): frenzy_bgm answers bgm_Perfect for pose 8 / 9 (Apex) and
+nothing for pose 0, which apex_weaken sets, so GU's own theme pick runs again (0x4e60d4, every frame), and for a
+variant-4 monster that is the Deviant theme bgm_em_Named (notes/frenzy-apex.md "Music"). The Apex theme is in the
+frenzy package's STQR, so the package requires frenzy (and with it frenzy's maps): a shared package requiring another
+is installed with that one's own requires (installer manifest.rs closure). Untested in game.
+
 ## Per-Deviant data
 
 Registry pair table 0x1597ea4, DTI 0x1731e2c, files manifest 0x1732a68 (C). Motion numbers are GU's (bank << 8 |

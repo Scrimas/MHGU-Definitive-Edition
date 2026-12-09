@@ -594,8 +594,9 @@ def check_packages(reg=None):
         t = paths.package_toml(s)
         if t.get('name') != s or t.get('kind') != 'utility':
             errs.append('shared/%s/package.toml: name = its folder and kind = "utility"' % s)
-        for r in t.get('requires', []):     # the installer installs a utility's requires with it (maps only)
-            if r not in maps: errs.append('shared %s: requires %r, which is no map package' % (s, r))
+        for r in t.get('requires', []):     # the installer installs a utility's requires with it, theirs too
+            if r not in maps and (r not in paths.shared() or r == s):    # (installer manifest.rs closure)
+                errs.append('shared %s: requires %r, which is no map or other shared package' % (s, r))
             used.add(r)
     toured = {e['name'] for e in globals()['maps'](reg) if e.get('quests')}
     brought = set()
