@@ -396,18 +396,18 @@ desc = "An Elderfrost Gammoth is stomping across the Frozen Seaway, and the ice 
 
 [[quest]]
 id = 2041714
-map = 24                    # Ruined Pinnacle
+map = 3                     # Arctic Ridge (day): its arc's area data covers only maps 3 and 14 (the maintainer)
 rows = [83, 111, 93, 1]
 title = "Apex G4: Mountain on Legs"
 client = "Frenzy Researcher"
-desc = "The Apex Elderfrost climbed the Ruined Pinnacle. Much of its body throws blades back now, so bring Wystones. When it rears up, run. Its stomps can shake a mountain."
+desc = "The Apex Elderfrost is back on the Arctic Ridge. Much of its body throws blades back now, so bring Wystones. When it rears up, run. Its stomps can shake a mountain."
 
 [[quest]]
 id = 2041716
-map = 25                    # Castle Schrade
+map = 17                    # Forlorn Arena (no Apex on Castle Schrade: the maintainer)
 title = "Apex EX: Last Winter"
-client = "Castle Warden"
-desc = "The mightiest Apex Elderfrost has come to Castle Schrade. Its rage never cools and it never tires. These walls have stood for ages. Make sure you're still standing when this is over."
+client = "Guild Knight"
+desc = "The mightiest Apex Elderfrost was driven into the Forlorn Arena. Its rage never cools and it never tires. Winter itself has come for you. Make sure you're still standing when it ends."
 
 # ---- 18 Bloodbath Diablos (its base's 4U Apex)
 [[quest]]

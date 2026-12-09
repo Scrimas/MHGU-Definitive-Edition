@@ -55,11 +55,12 @@ against 4U's file and the owner's built quest, tools/quest4u.py guest_add_check.
 described by the map's package.toml [[tour]] tables: tours()), appended to the quest list right after the quests of
 the monster `append_after` (module/quest.c).
 [[shared]] entries: a shared package (shared/<name>) that owns quest IDs (the frenzy package's quests): `quests`,
-described by its package.toml [[quest]] tables {quest, from_4u, map: the map package whose stage alias it runs on,
-optional}, appended after the quests and tours of the monster `append_after`, like a map's tours (pkg_quests()). A
-shared package may append items too (`items` + `[shared.append] items`, as a monster): it then has a data file
-nativeNX/mhgu_de/<name>.bin (shared/<name>/gen, tools/portdata.py), which the core loads like a monster's (module/port.c
-data index PORT_N + k), and its records follow those of `append_after` in every appended table (data_entries()).
+described by its package.toml [[quest]] tables {quest, from_4u: its 4U quest (none: the package's own quest), map: the
+map package whose stage alias it runs on, optional}, appended after the quests and tours of the monster
+`append_after`, like a map's tours (pkg_quests()). A shared package may append items too (`items` + `[shared.append]
+items`, as a monster): it then has a data file nativeNX/mhgu_de/<name>.bin (shared/<name>/gen, tools/portdata.py),
+which the core loads like a monster's (module/port.c data index PORT_N + k), and its records follow those of
+`append_after` in every appended table (data_entries()).
 """
 import os, struct, sys, tomllib
 
@@ -550,7 +551,8 @@ def check_shared(reg, seen):
         for q in qs:
             extra = set(q) - {'quest', 'from_4u', 'map'}
             if extra: errs.append('shared %s: quest %s: unknown keys %s' % (name, q.get('quest'), sorted(extra)))
-            if not isinstance(q.get('from_4u'), int): errs.append('shared %s: quest %s: no from_4u' % (name, q.get('quest')))
+            if 'from_4u' in q and not isinstance(q['from_4u'], int):   # none: a quest of the package's own (apex_deviants)
+                errs.append('shared %s: quest %s: from_4u is no 4U quest number' % (name, q.get('quest')))
             mp = q.get('map')
             if mp is not None and (mp not in stages() or mp not in pk.get('requires', [])):
                 errs.append('shared %s: quest %s: map %r is no required map package with a [stage]' % (

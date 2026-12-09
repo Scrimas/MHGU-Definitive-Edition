@@ -1,0 +1,53 @@
+# Apex Deviants package: GU's 18 Deviants in 4U's Apex state, a NON-4U addition (notes/apex-deviants.md): their look
+# arcs enemy\emNNN_14.arc (tools/look_arc.py), loaded instead of GU's emNNN_04.arc while one of its quests names that
+# Deviant (module/frenzy.c frenzy_arc_path), and its 54 quests (allocations.toml [[shared]], the list below;
+# quests.toml + tools/build_quests.py). GU's own arcs and quests stay untouched. Installed when the player ticks it.
+# No `requires`: a utility may require maps only, and it needs no package: the engine and the Wystones ship in the
+# core; the frenzy package, when installed, adds 4U's frenzy / Apex music (without it GU's themes stay, frenzy.c
+# bgm_load).
+name = "apex_deviants"
+kind = "utility"
+card = true                # its own installer card, ticked like a monster
+title = "Apex Deviants"
+icon_4u = 122              # the installer's icon: 4U's red OUTBREAK icon of Apex quests, as the Apex package's
+version = "0.1.0"          # bump on every published change of its arcs or quests
+requires_core = "4.2.0"    # the core with the Apex Deviant engine (module/apex_dev.h, frenzy.c s_dev, quest.c lists)
+
+# Its quests (allocations.toml [[shared]] quests, same order): ID = 2000000 + the Special Permit quest it matches;
+# map, texts and rows: quests.toml.
+quest = [{ quest = 2040112 }, { quest = 2040114 }, { quest = 2040116 },
+         { quest = 2040212 }, { quest = 2040214 }, { quest = 2040216 },
+         { quest = 2040312 }, { quest = 2040314 }, { quest = 2040316 },
+         { quest = 2040412 }, { quest = 2040414 }, { quest = 2040416 },
+         { quest = 2040512 }, { quest = 2040514 }, { quest = 2040516 },
+         { quest = 2040612 }, { quest = 2040614 }, { quest = 2040616 },
+         { quest = 2040712 }, { quest = 2040714 }, { quest = 2040716 },
+         { quest = 2040812 }, { quest = 2040814 }, { quest = 2040816 },
+         { quest = 2040912 }, { quest = 2040914 }, { quest = 2040916 },
+         { quest = 2041012 }, { quest = 2041014 }, { quest = 2041016 },
+         { quest = 2041112 }, { quest = 2041114 }, { quest = 2041116 },
+         { quest = 2041212 }, { quest = 2041214 }, { quest = 2041216 },
+         { quest = 2041312 }, { quest = 2041314 }, { quest = 2041316 },
+         { quest = 2041412 }, { quest = 2041414 }, { quest = 2041416 },
+         { quest = 2041512 }, { quest = 2041514 }, { quest = 2041516 },
+         { quest = 2041612 }, { quest = 2041614 }, { quest = 2041616 },
+         { quest = 2041712 }, { quest = 2041714 }, { quest = 2041716 },
+         { quest = 2041812 }, { quest = 2041814 }, { quest = 2041816 }]
+
+[titles]                   # per installer language: GU's own word for the Deviants (its item category "Deviant", C)
+en = "Apex Deviants"       # and the Apex package's for Apex
+fr = "Exotiques Apex"
+de = "Apex-Devianz"
+it = "Devianti Apex"
+es = "Mutados Apex"
+zh_TW = "極限個體別名"
+zh_CN = "极限个体别名"
+
+[subtitles]                # the second line per installer language
+en = "New quests: MHGU's Deviants in MH4U's Apex state"
+fr = "Nouvelles quêtes : les monstres exotiques de MHGU en état Apex de MH4U"
+de = "Neue Quests: die Devianz-Monster aus MHGU im Apex-Zustand aus MH4U"
+it = "Nuove missioni: i mostri devianti di MHGU nello stato Apex di MH4U"
+es = "Misiones nuevas: los monstruos mutados de MHGU en estado Apex de MH4U"
+zh_TW = "新任務：MHGU的別名怪物，以MH4U的極限個體狀態登場"
+zh_CN = "新任务：MHGU的别名怪物，以MH4U的极限个体状态登场"

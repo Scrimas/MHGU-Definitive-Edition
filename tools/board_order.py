@@ -106,7 +106,8 @@ def ported(reg, names):
             if alt and q in alt[1:]: s = {alt[0]: m['title']}   # its own boss record names the alt stand-in here
             out.append((m, quest_info(q, open(p, 'rb').read(), names, s)))
     for t in alloc.pkg_quests(reg):         # a shared package's quests (the frenzy quests): GU monsters, its first boss
-        if t['tour']: continue              # stands for its base species (a pseudo entry)
+        if t['tour'] or t['quest'] >= 20000: continue   # stands for its base species (a pseudo entry); an Apex Deviant
+                                            # quest goes to the Frenzy category's lists, no star board (quest.c)
         p = os.path.join(paths.package_dir(t['pkg']), 'romfs', 'nativeNX', 'loc', 'quest', 'questData',
                          'questData_%07d.ext' % t['quest'])
         if not os.path.exists(p): continue

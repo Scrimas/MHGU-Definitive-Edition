@@ -37,7 +37,13 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           1065, 11391, 11392, 11393, 11381, 11382, 11383, 11384, 11385, 11386, 11387, 11388, 11389, 11390,
           525, 11315, 11394,
           842, 10549, 10550, 11256, 11259, 738, 10451, 11142, 843, 10552, 10553, 11260, 11395,
-          1069, 1070, 10796, 10797, 10798, 10799, 11396, 11397, 11398]
+          1069, 1070, 10796, 10797, 10798, 10799, 11396, 11397, 11398,
+          2040112, 2040114, 2040116, 2040212, 2040214, 2040216, 2040312, 2040314, 2040316,
+          2040412, 2040414, 2040416, 2040512, 2040514, 2040516, 2040612, 2040614, 2040616,
+          2040712, 2040714, 2040716, 2040812, 2040814, 2040816, 2040912, 2040914, 2040916,
+          2041012, 2041014, 2041016, 2041112, 2041114, 2041116, 2041212, 2041214, 2041216,
+          2041312, 2041314, 2041316, 2041412, 2041414, 2041416, 2041512, 2041514, 2041516,
+          2041612, 2041614, 2041616, 2041712, 2041714, 2041716, 2041812, 2041814, 2041816]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
                                         # 10NN = village ★10 (Stygian Zinogre, 2026-10-28); 10780 / 11430 / 10781 /
@@ -98,6 +104,9 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
                                         # brought the map: the same check, and none is an ID maps/sunken_hollow/notes/
                                         # sunken-hollow.md plans for its own quests; 525 = village 5, 11315 = G3, 11394
                                         # = G4 questData under a 113NN ID).
+                                        # 2040112 .. 2041816 (the Apex Deviant quests, shared/apex_deviants, 2026-12-09:
+                                        # 2000000 + their Special Permit source 4DDLL, notes/apex-deviants.md "Quest IDs";
+                                        # no GU quest arc from 2000000 up in the v1.4 RomFS, its highest 1120013, C).
                                         # 842 / 10549 / 10550 / 11256 / 11259 (Red Khezu's) and 738 / 10451 / 11142
                                         # (Purple Gypceros', 2026-11-30): no q%07d.arc, no loose questData, no
                                         # quest_group entry, not in the catalog 0x1595e98 (C),
@@ -1500,3 +1509,15 @@ bgm_ids = [0x906, 0x907, 0x908, 0x909]   # its own STQR (shared/frenzy/tools/bgm
 
 [shared.append]
 items = 9                               # Pure Frenzy Crystal, the 8 Wystones (items above)
+
+[[shared]]
+name = "apex_deviants"                  # shared/apex_deviants: GU's 18 Deviants in 4U's Apex state (a non-4U addition,
+                                        # notes/apex-deviants.md), G2 / G4 / EX per Deviant in permit line order; filed in
+                                        # the Frenzy category's own lists, never on a star board (module/quest.c)
+quests = [2040112, 2040114, 2040116, 2040212, 2040214, 2040216, 2040312, 2040314, 2040316,
+          2040412, 2040414, 2040416, 2040512, 2040514, 2040516, 2040612, 2040614, 2040616,
+          2040712, 2040714, 2040716, 2040812, 2040814, 2040816, 2040912, 2040914, 2040916,
+          2041012, 2041014, 2041016, 2041112, 2041114, 2041116, 2041212, 2041214, 2041216,
+          2041312, 2041314, 2041316, 2041412, 2041414, 2041416, 2041512, 2041514, 2041516,
+          2041612, 2041614, 2041616, 2041712, 2041714, 2041716, 2041812, 2041814, 2041816]
+append_after = "azure_rathalos"         # after the last monster entry: no earlier quest's list index moves

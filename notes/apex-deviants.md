@@ -113,13 +113,29 @@ minutes and carts 3 / 2 / 1 at G2 / G4 / EX. GU facts behind the setup (C):
   the challenge quests.
 - Start (+0x15): 0 on every arena; 0 or 1 on field maps, where GU's multi-boss permit quests take 1 and its solo ones
   0. Every Apex quest takes 0, as GU's solo permit quests (base camp: S).
-- Maps: each quest's map holds the Deviant in some GU quest (stage % 100: the four village maps' night stages are
-  101..104), except Crystalbeard's EX on the V. Slayground (base Uragaan's map in GU: S).
+- Maps: on a field map the Deviant's own arc has area data (its map_info block and area_link records, without which
+  a monster cannot move between areas: tools/routes_hm.py; C, checked for all 36 field-map quests). Arena-type maps
+  (one area) have none for any monster, the permit EX quests' arenas included. Elderfrost's covers maps 3 and 14
+  only: its G4 is on the Arctic Ridge by day, not on the Ruined Pinnacle of GU's challenge quest 90032 (the
+  maintainer, 2026-12-09), and its EX on the Forlorn Arena (base Gammoth's start there): no Apex quest goes to Castle
+  Schrade (the maintainer). Crystalbeard's EX is on the V. Slayground, an arena only base Uragaan uses in GU (S).
 - Solo rows for the 20 multi-boss sources: vital on GU's solo ladder at the line's level (between its two solo
   quests, one step per level past the last, at most 83), attack / other of the source's stronger Deviant record,
   difficulty 1 as every GU solo quest below EX. Their HP: 2.23 .. 2.65 x against 1.6 .. 2.4 x per boss in the source.
 - Objective, failure, subquest and small-monster lines come from GU's own quests (7 languages); only title, client
   and description are new text (lang/<code>.toml [quests] for the other 6 languages, keyed on the built English).
+
+Built by shared/apex_deviants/tools/build_quests.py (its docstring: every byte's source). GU facts it rests on (C):
+- GU's failure line follows the objective type and the carts: one line on its 3-cart hunts (1023 quests, no count
+  named), one on its 1-cart hunts (17, one faint named), one on its 3-cart captures (77). A 2-cart quest takes the
+  3-cart line.
+- The 8 sources with a second species carry a subquest on that species (a break, type 8): dropped with it, as GU's
+  solo G4 / EX permit quests have none. The two-Deviant G2 sources' "topple it while mounted" (type 9) stays.
+- Every EX permit quest has an empty supply box and questPlus 0000. GU's Castle Schrade quests (Fatalis only, outside
+  the challenge quests) turn the Dragonator on (questPlus 0034 / 0035: mIsGekiryu 1, reuse 600 s).
+- A quest resource name (setEmMain, emSetList, rem, supp) holds one content over all of GU's quest arcs, so the
+  builder reuses GU's names. GU's challenge quests 900NN use set names of other stages (90032 on the Ruined
+  Pinnacle: b_m09em001_00) and are left out of every search.
 
 ## Per-Deviant data
 
