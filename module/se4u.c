@@ -78,8 +78,9 @@ static uint8_t *queue_slot(uint8_t *m)
     return 0;
 }
 
-/* pos: the point of an M_POINT sound (0 = the unit's joint), area: the map area a hunter must be in */
-static void play(void *unit, uint32_t se, const float *pos, uint32_t area)
+/* pos: the point of an M_POINT sound (0 = the unit's joint), area: the map area a hunter must be in, quiet: no log
+ * line when it plays */
+static void play(void *unit, uint32_t se, const float *pos, uint32_t area, int quiet)
 {
     int k = 0;
     while (k < N_SE && s_se[k].se != se) k++;
@@ -116,18 +117,18 @@ static void play(void *unit, uint32_t se, const float *pos, uint32_t area)
     }
     FIELD(void *, e, 0x20) = req;
     resAddRef(req);
-    logf("se4u: SE %u %s %x area %u", se, e[2] == K_POINT ? "at unit" : e[2] == K_JINGLE ? "jingle" : "2D",
+    if (!quiet) logf("se4u: SE %u %s %x area %u", se, e[2] == K_POINT ? "at unit" : e[2] == K_JINGLE ? "jingle" : "2D",
          (uint32_t)(uintptr_t)unit, area);
 }
 
 void se4u_play(void *unit, uint32_t se)
 {
-    play(unit, se, 0, unit ? FIELD(uint8_t, unit, UNIT_AREA) : 0);
+    play(unit, se, 0, unit ? FIELD(uint8_t, unit, UNIT_AREA) : 0, 0);
 }
 
-void se4u_play_at(void *unit, uint32_t se, const float *pos, uint32_t area)
+void se4u_play_at(void *unit, uint32_t se, const float *pos, uint32_t area, int quiet)
 {
-    play(unit, se, pos, area);
+    play(unit, se, pos, area, quiet);
 }
 
 void se4u_sting(void *monster, int apex)

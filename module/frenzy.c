@@ -1452,7 +1452,7 @@ static void patch_lay(struct frz *f, void *self)
                               .life = PATCH_LIFE };
     for (int k = 0; k < 3; k++) a->ang[k] = FIELD(uint32_t, self, 0xfe8 + 4 * k);
     a->eff = efx_pel(self, pel, pts, PATCH_EFX_ON, 2, a->pos);
-    se4u_play_at(self, PATCH_SE, a->pos, area);
+    se4u_play_at(self, PATCH_SE, a->pos, area, 0);
     s_patch[f - s_frz].hum = PATCH_SE_LOOP;
     int reg = areaAdd(GU_UNIT_MGR, a);
     s_patch[f - s_frz].live = 1;
@@ -1489,7 +1489,7 @@ static void patch_frame(struct frz *f, void *self)
     if (q->gap > 0.0f) timerDown(self, &q->gap, 1.0f);
     if (q->live && timerDown(self, &s_area[f - s_frz].life, 1.0f) == 1) patch_end(f, self);
     if (q->live && timerDown(self, &q->hum, 1.0f) == 1) {
-        se4u_play_at(self, PATCH_SE, s_area[f - s_frz].pos, s_area[f - s_frz].area);
+        se4u_play_at(self, PATCH_SE, s_area[f - s_frz].pos, s_area[f - s_frz].area, 1);   /* logged at the lay only */
         q->hum = PATCH_SE_LOOP;
     }
     if (q->live) patch_infect(f);
