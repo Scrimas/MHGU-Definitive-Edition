@@ -754,7 +754,7 @@ sunken_hollow = { board = "地底洞窟", full = "地底洞窟" }
 "itemData.6144" = { text = "抗龙石：属性", en = "8651f0d9" }
 "itemData.6145" = { text = "属性伤害完全发挥并提升。\r\n属性攻击与属性异常加重。\r\n发动中攻击极限个体不会被弹开。", en = "4ea280ea" }
 "itemData.6146" = { text = "抗龙石：攻击", en = "de6a4271" }
-"itemData.6147" = { text = "提升物理伤害。\r\n斩味消耗加倍，后坐力增加。\r\n发动中攻击极限个体不会被弹开。", en = "44340919" }
+"itemData.6147" = { text = "提升物理伤害。\r\n斩味与弹药消耗加倍。\r\n发动中攻击极限个体不会被弹开。", en = "11080955" }
 "itemData.6148" = { text = "抗龙石：心眼", en = "362ded1f" }
 "itemData.6149" = { text = "更快削弱极限个体。\r\n充能速度减半。\r\n发动中攻击极限个体不会被弹开。", en = "5db47ad3" }
 "itemData.6150" = { text = "抗龙石Lv2：防御", en = "a9f7fcc6" }

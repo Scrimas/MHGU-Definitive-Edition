@@ -13,7 +13,7 @@ sunken_hollow = { full = "Hohlsenke" }
 "itemData.6144" = { text = "Element-Wystein", en = "8651f0d9" }
 "itemData.6145" = { text = "Voller, erhöhter Elementschaden.\r\nElementangriffe und -leiden stärker.\r\nVerhindert Abpraller an Apex.", en = "4ea280ea" }
 "itemData.6146" = { text = "Kraft-Wystein", en = "de6a4271" }
-"itemData.6147" = { text = "Erhöht den Rohschaden.\r\nKlingen stumpfen 2x, mehr Rückstoß.\r\nVerhindert Abpraller an Apex.", en = "44340919" }
+"itemData.6147" = { text = "Erhöht den Rohschaden.\r\nKlingen stumpfen 2x, Munition 2x.\r\nVerhindert Abpraller an Apex.", en = "11080955" }
 "itemData.6148" = { text = "Drang-Wystein", en = "362ded1f" }
 "itemData.6149" = { text = "Schwächt Apex-Monster schneller.\r\nLädt halb so schnell nach.\r\nVerhindert Abpraller an Apex.", en = "5db47ad3" }
 "itemData.6202" = { text = "Fokus-Wystein", en = "0591f55c" }

@@ -13,7 +13,7 @@ sunken_hollow = { full = "Vallon immergé" }
 "itemData.6144" = { text = "Wyvpierre élémentaire", en = "8651f0d9" }
 "itemData.6145" = { text = "Dégâts élémentaires pleins, accrus.\r\nAttaques élém. et fléaux aggravés.\r\nEmpêche les rebonds sur les Apex.", en = "4ea280ea" }
 "itemData.6146" = { text = "Wyvpierre de force", en = "de6a4271" }
-"itemData.6147" = { text = "Augmente les dégâts bruts.\r\nLames émoussées 2x, recul accru.\r\nEmpêche les rebonds sur les Apex.", en = "44340919" }
+"itemData.6147" = { text = "Augmente les dégâts bruts.\r\nLames émoussées 2x, munitions 2x.\r\nEmpêche les rebonds sur les Apex.", en = "11080955" }
 "itemData.6148" = { text = "Wyvpierre d'élan", en = "362ded1f" }
 "itemData.6149" = { text = "Affaiblit plus vite les Apex.\r\nSe recharge deux fois moins vite.\r\nEmpêche les rebonds sur les Apex.", en = "5db47ad3" }
 "itemData.6202" = { text = "Wyvpierre de focus", en = "0591f55c" }

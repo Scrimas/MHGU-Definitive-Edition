@@ -13,7 +13,7 @@ sunken_hollow = { full = "Fossa abissale" }
 "itemData.6144" = { text = "Wypietra Elemento", en = "8651f0d9" }
 "itemData.6145" = { text = "Danno elementale pieno, aumentato.\r\nAttacchi elem. e flagelli peggiori.\r\nImpedisce i rimbalzi sugli Apex.", en = "4ea280ea" }
 "itemData.6146" = { text = "Wypietra Forza", en = "de6a4271" }
-"itemData.6147" = { text = "Aumenta il danno grezzo.\r\nLame smussate 2x, più rinculo.\r\nImpedisce i rimbalzi sugli Apex.", en = "44340919" }
+"itemData.6147" = { text = "Aumenta il danno grezzo.\r\nLame smussate 2x, munizioni 2x.\r\nImpedisce i rimbalzi sugli Apex.", en = "11080955" }
 "itemData.6148" = { text = "Wypietra Impeto", en = "362ded1f" }
 "itemData.6149" = { text = "Indebolisce prima i mostri Apex.\r\nSi ricarica due volte più piano.\r\nImpedisce i rimbalzi sugli Apex.", en = "5db47ad3" }
 "itemData.6202" = { text = "Wypietra Focus", en = "0591f55c" }

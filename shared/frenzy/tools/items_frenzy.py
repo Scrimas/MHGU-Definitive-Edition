@@ -62,7 +62,7 @@ NEW_NAME, STONE_RARITY = 'frenzy_stones', 5
 STONES = (
     ('Brace Wystone', 'Reduces damage taken.', 'Healing items heal half as much.', None),
     ('Element Wystone', 'Full element damage, raised.', 'Elemental hits and blights worse.', None),
-    ('Force Wystone', 'Raises raw damage.', 'Blades dull 2x, guns recoil more.', None),
+    ('Force Wystone', 'Raises raw damage.', 'Blades dull 2x, guns use 2x ammo.', None),
     ('Drive Wystone', 'Weakens Apex monsters faster.', 'Recharges twice as slowly.', None),
     ('Focus Wystone', 'Hunter Arts charge faster.', 'Stamina recovers half as fast.', 4),
     ('Siphon Wystone', 'Heals you as you deal damage.', 'Hits take all health at once.', 8),

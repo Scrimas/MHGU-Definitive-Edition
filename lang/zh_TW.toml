@@ -754,7 +754,7 @@ sunken_hollow = { board = "地底洞窟", full = "地底洞窟" }
 "itemData.6144" = { text = "抗龍石：屬性", en = "8651f0d9" }
 "itemData.6145" = { text = "屬性傷害完全發揮並提升。\r\n屬性攻擊與屬性異常加重。\r\n發動中攻擊極限個體不會被彈開。", en = "4ea280ea" }
 "itemData.6146" = { text = "抗龍石：攻擊", en = "de6a4271" }
-"itemData.6147" = { text = "提升物理傷害。\r\n斬味消耗加倍，後座力增加。\r\n發動中攻擊極限個體不會被彈開。", en = "44340919" }
+"itemData.6147" = { text = "提升物理傷害。\r\n斬味與彈藥消耗加倍。\r\n發動中攻擊極限個體不會被彈開。", en = "11080955" }
 "itemData.6148" = { text = "抗龍石：心眼", en = "362ded1f" }
 "itemData.6149" = { text = "更快削弱極限個體。\r\n充能速度減半。\r\n發動中攻擊極限個體不會被彈開。", en = "5db47ad3" }
 "itemData.6150" = { text = "抗龍石Lv2：防禦", en = "a9f7fcc6" }

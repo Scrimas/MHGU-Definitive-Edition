@@ -38,12 +38,12 @@ monster, including all 4U ports, follows G2.
 ## The stones
 
 Each stone has a bonus and a malus. A malus touches something every hunter uses whatever the build: survival
-(defence, healing, stamina), the weapon's upkeep (sharpness, recoil), the stone's own timer or the knockout. A
+(defence, healing, stamina), the weapon's upkeep (sharpness, ammunition), the stone's own timer or the knockout. A
 damage type is never a malus: a raw build loses nothing when element goes down.
 
 | Stone | Bonus | Malus | Active / recharge |
 |---|---|---|---|
-| Force | raw ×1.2 | sharpness drains ×2 (bowguns: recoil +1; bows: each coated shot uses two coatings) | 70 / 110 s |
+| Force | raw ×1.2 | sharpness drains ×2 (bowguns: each shot uses two rounds; bows: each coated shot uses two coatings) | 70 / 110 s |
 | Element | element 100 %, ×1.2 | damage from the monster's elemental attacks ×1.25, blights last ×1.25 | 80 / 90 s |
 | Brace | damage taken ×0.75 | healing items heal ×0.5 | 110 / 90 s |
 | Drive | knockout contribution +60 % (instead of +28 %) | recharge ×2 | 65 / 260 s |
