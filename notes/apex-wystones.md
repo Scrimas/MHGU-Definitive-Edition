@@ -192,6 +192,11 @@ Seregios 0.90 / 0.85), Seregios' slot-19 turn constants, Najarala's slot-127 act
 
 ## B. Wystones
 
+Part B is 4U's behaviour as first ported. The Wystone rework (WYSTONES.md, the maintainer's design of 2026-12-10,
+not 4U) replaces its rules on every frenzied / Apex monster: one item per stone (no levels), every stone prevents the
+Apex bounce, element / status 50 % on an Apex monster with any stone, the drain at 1/3 while sheathed, + 10 s per
+weakening, recharge cuts by hits while the monster is knocked out of Apex (module/wystone.c header).
+
 ### B1. 4U behaviour (from play)
 - Not pouch items: chosen at the Wyceum (Dundorma) before a quest and linked to the hunter like equipment; not in the
   item pouch or box, cannot be stolen.

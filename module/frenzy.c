@@ -152,9 +152,9 @@
  *    0xb485f8 Drive Wystone): GU removed the test, keeping the shape right before it: the hit class r10 / r0 (0 =
  *    bounce) from the sharpness ratio, 0 when the hit record's +10 & 0x2000, stored to the attack's +6 (blade 0x178030
  *    at 0x17836c, gunner 0x1748a8 at 0x174ae0; both then call 0x1720d4, as 4U). frenzy_bounce_b / _g: on an Apex
- *    monster's flag-4 record without wystone_active(hunter, 4 / 5), MID_EXIT to the conditional zeroing with the flags
- *    still NE from the trampoline's test (bounce), the skipped `mov r1, r4` done through regs. Not ported: 4U's attack
- *    +0x44 bit 1 condition on the Wystone test (meaning G). GU's own bodydata lost most flag-4 records: each Apex arc
+ *    monster's flag-4 record without any active Wystone (the rework; 4U: Drive / Proto), MID_EXIT to the conditional
+ *    zeroing with the flags still NE from the trampoline's test (bounce), the skipped `mov r1, r4` done through
+ *    regs. Not ported: 4U's attack +0x44 bit 1 condition on the Wystone test (meaning G). GU's own bodydata lost most flag-4 records: each Apex arc
  *    carries its parent's with 4U's flags put back per volume (monsters/apex/tools/build_apex_arc.py hard_bodydata).
  *  - Apex bounce mark (4U 0xbea0fc: attack +0x95 |= 0x40 with the bounce): 4U's bounce check 0xb1fb04 lets Mind's
  *    Eye (skill effects 18 / 270, S) and the hunter state [+0xa29c]+0x800 (G) lift a bounce class 0 only while no
@@ -1285,6 +1285,7 @@ static void apex_weaken(struct frz *f)
     f->weak_times++;
     f->weak_thr = apex_threshold(f);
     f->aura_logged = 0;
+    wystone_knockout();
     subq_overcome((uint16_t)(f->id | 0x8000));
     se4u_play(f->self, 430);
     logf("frenzy: %x weakened %u, normal for %d s, next weaken threshold %d",
@@ -2027,6 +2028,14 @@ int frenzy_active(void *self)
     return !f ? 0 : f->apex ? 2 : f->on ? 1 : 0;
 }
 
+int frenzy_apex_state(void *self, int *level)
+{
+    struct frz *f = find(self);
+    if (!f || !f->ap) return 0;
+    *level = f->dev ? f->level : 0;
+    return f->apex ? 1 : f->weak_times ? 2 : 0;
+}
+
 void *frenzy_monster(void)
 {
     for (int i = 0; i < FRZ_N; i++) if (s_frz[i].self) return s_frz[i].self;
@@ -2385,7 +2394,7 @@ static int apex_bounce(void *monster, const uint8_t *rec, void *hunter, void *at
      * struct's), so every class decision drops the mark: it only ever stands for this record's latest hit */
     FIELD(uint8_t, attack, 0xb5) &= (uint8_t)~0x40;
     if (!f || !f->apex || !(FIELD(uint16_t, rec, 12) & 4)) return 0;
-    if (hunter && (wystone_active(hunter, WYSTONE_DRIVE) || wystone_active(hunter, WYSTONE_PROTO_DRIVE))) return 0;
+    if (hunter && wystone_any_active(hunter)) return 0;   /* the Wystone rework: every stone (4U: Drive / Proto) */
     FIELD(uint8_t, attack, 0xb5) |= 0x40;               /* the Apex bounce mark (header): Mind's Eye can't lift it */
     if (pos) efx_world(monster, APEX_BOUNCE_PEL, pos, 0);
 #ifdef TEST_FRENZY

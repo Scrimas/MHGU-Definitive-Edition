@@ -1,6 +1,15 @@
 /* wystone.c: 4U's Wystones (AntiVirus stones) for GU hunters (notes/apex-wystones.md "Wystones in the module"). C =
  * read in code / data, S = strong, G = guess.
  *
+ * The Wystone rework (WYSTONES.md, the maintainer's design of 2026-12-10, NOT 4U; every frenzied / Apex monster, no
+ * switch): every active stone prevents the Apex bounce; on an Apex monster element and status deal 50 % with any
+ * stone (Element: element 100 % and x1.2), none without; one item per stone (the Lv2 items stay allocated, unused;
+ * Proto Drive unused); the timers drain at 1/3 while the weapon is sheathed (player +0x2505: GU's own drawn flag, the
+ * Whetstone end's 0x2b6e94 argument, S); a weakening adds 10 s to each active stone (wystone_knockout, from frenzy.c's
+ * apex_weaken, which runs on every machine: the overcome action); each hit on an Apex monster knocked out of Apex cuts
+ * 1 s off the hitting hunter's recharges, capped per knockout by the quest's level (G2 none, G4 30 s, EX 0). The
+ * numbers are s_stone and the RULE_ constants below. What follows is 4U's behaviour as ported first.
+ *
  * 4U (C unless marked): the hunter work pw = [player + 0xa29c] keeps two slots: types u16 +0x2c0 / +0x2c2, levels
  * +0x2c4 / +0x2c6 (one level for both, from the save), active timers f32 +0x2c8 / +0x2cc, recharge timers +0x2d0 /
  * +0x2d4; the player update 0xb17260 sets pw+0x1f8 bit 0x100000 / 0x200000 while a slot's active timer is > 0
@@ -28,7 +37,8 @@
  *      activates (4U 0xb3cacc), no item use / sharpness / Protective Polish -> 0x2d68b8; a remote hunter's stone
  *      becomes known here;
  *    - wystone_whet_se 0x2d68cc (frame 274): no weapon-class sound (4U has no frame 274) -> 0x2d69b4.
- *  - timers: no per-frame hook. Activation stores the quest time; the state is computed when asked (quest time = the
+ *  - timers: no per-frame hook. Each query advances a hunter's timers by the quest time since its last one (tick; quest
+ *    time = the
  *    quest manager [0x188ad90]: limit +0xcc minutes, remaining +0x1c in units of 1 / [[0x2126764]+56] s, as the
  *    intruder scheduler 0x3a0f64 reads them (C: its elapsed minutes at 0x3a0ed4); it stands still while the quest
  *    clock does, S). 4U's timers count 60 units a second (0xb0709c subtracts the frame step: Brace's 6600 = 110 s).
@@ -46,9 +56,8 @@
  *    the hunter = attack +0xc (+0x70 for a shell record, both handlers' own rule). Callee-saved VFP registers: the
  *    naked wystone_dmg_m_c / _s_c multiply them after wystone_factors. vs a frenzied / Apex monster (frenzy_active):
  *    Force raw x1.2 (4U's s25, all three hit branches); Element element x1.2 (0xbeb1f0); an Apex hit without Element:
- *    element 0 (0xbeb220) and no status build-up (wystone_status); Drive / Proto raw x1.16 vs a frenzied (not Apex)
- *    monster (0xbea348: 0x93731c's gate; 4U's attack +0x44 bit 0 condition has no GU field found: G, every hit), the
- *    other branch's +0.05 (0xbeab14) not ported (its factor's meaning: G).
+ *    element 0 (0xbeb220) and no status build-up (wystone_status); 4U's Drive / Proto raw x1.16 vs a frenzied (not
+ *    Apex) monster (0xbea348) is gone with the rework (Drive: knockout contribution instead).
  *  - wystone_status 0x9d8c0 (0x9d8b4 = uFestaEnemy vt+0x40c, the status build-up add that both handlers call per
  *    attack+0x40 status bit after the damage; C): skipped for the monster of the last hunter hit while that hit was
  *    Apex without Element (4U skips its status blocks 0xbeb52c / 0xbeba2c / 0xbec6d8); a hit from another source ends
@@ -56,8 +65,8 @@
  *  - wystone_brace 0x1793f8 (the hunter damage-taken calc 0x178b00 = 4U 0xbe8dfc, W, at its float -> int of the
  *    damage, where both its attack-kind paths meet; r4 = the attack kind, r9 = the hunter, sp+0x44 = its r0, the
  *    attacker S): 4U 0xbe9550 x0.75 (0xbe96dc) when the attacker is frenzied or Apex and the kind is not 29.
- *  - Drive / Proto Drive: frenzy.c's Apex bounce hooks ask wystone_active; the overcome term: frenzy_hit asks
- *    wystone_hit_take / wystone_overcome_bonus.
+ *  - frenzy.c's Apex bounce hooks ask wystone_any_active (the rework; 4U: Drive / Proto); the overcome term: frenzy_hit
+ *    asks wystone_hit_take / wystone_overcome_bonus.
  * LDN (S): each machine computes the hits of its own hunter (the handlers run on the attacker's machine) and the
  * damage its own hunter takes, so those effects need only the local hunter's slots; a remote hunter's stone becomes
  * known on a machine when its copy of action 90 reaches frame 260 with the stone in +0x2520 (the overcome bonus of
@@ -110,8 +119,15 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define KIND_NO_BRACE 29        /* 4U 0xbe9480: this attack kind skips the multiplier */
 #define FORCE_RATE 1.2f         /* 4U s25 / s27 (0xbea590) */
 #define ELEMENT_RATE 1.2f       /* 4U 0xbeb1f8 */
-#define DRIVE_RATE 1.16f        /* 4U 0xbea5ec */
+/* the rework's rules (header, WYSTONES.md) */
+#define RULE_APEX_ELEMENT 0.5f  /* element on an Apex monster with a stone other than Element */
+#define RULE_APEX_STATUS  0.5f  /* status build-up on an Apex monster with any stone */
+#define RULE_SHEATHED     (1.0f / 3.0f)   /* the active drain while the weapon is sheathed */
+#define RULE_KNOCKOUT_S   10.0f /* added to each active stone per weakening */
+#define RULE_CUT_S        1.0f  /* recharge cut per hit on an Apex monster knocked out of Apex */
+static const float s_cut_cap[3] = { 1e9f, 30.0f, 0.0f };   /* by quest level G2 / G4 / EX, per knockout */
 #define PL_ITEM   0x2520        /* u16: the item in use (the Whetstone action's, 0x2d67b8) */
+#define PL_DRAWN  0x2505        /* u8: 1 = weapon drawn (header) */
 #define ACT_WHETSTONE 90
 #define KIND_COMMON 1           /* 0x2f8a58: the Whetstone's kind */
 #define KIND_NONE 255           /* 0x2f810c: nothing to use */
@@ -124,18 +140,24 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define QM_LEFT    0x1c         /* the quest time left (0x3a0f80) */
 #define TIME_UNIT  0x2126764u   /* [x]+56: f32 units of QM_LEFT per second (0x3a0f78) */
 
-/* seconds, by type: active (frames 0xb3cc50..0xb3cc60), recharge (0xb185b8..0xb185d0) */
-static const struct { float active, recharge; } s_stone[6] = {
-    { 0, 0 }, { 6600 / FPS_4U, 5400 / FPS_4U }, { 4800 / FPS_4U, 5400 / FPS_4U }, { 4200 / FPS_4U, 6600 / FPS_4U },
-    { 3900 / FPS_4U, 7800 / FPS_4U }, { 4800 / FPS_4U, 3600 / FPS_4U },
+/* by type (WYSTONES.md, the maintainer tunes them): seconds active / recharging, the knockout contribution of the
+ * hunter's hits. 4U's were active 110 / 80 / 70 / 65 s (frames 0xb3cc50..0xb3cc60), recharge 90 / 90 / 110 / 130 s
+ * (0xb185b8..0xb185d0), contribution Lv1 0.16 / Lv2 0.28 (0xb46708) */
+static const struct { float active, recharge, ko; } s_stone[] = {
+    [WYSTONE_BRACE] = { 110, 90, 0.28f }, [WYSTONE_ELEMENT] = { 80, 90, 0.28f },
+    [WYSTONE_FORCE] = { 70, 110, 0.28f }, [WYSTONE_DRIVE] = { 65, 260, 0.60f },
 };
-static const float s_bonus[3] = { 0, 0.16f, 0.28f };   /* 4U 0xb46708 by level (Proto 0.36: never chosen) */
+#define STONE_TYPES ((int)(sizeof s_stone / sizeof s_stone[0]) - 1)
 
+enum { READY, ACTIVE, RECHARGING };
 struct hunter {
     void *pl;
-    uint8_t type[2], level[2];
-    float on[2];                /* quest time of the slot's activation, < 0 = never */
-    uint8_t state[2];           /* the state bar_frame saw last (SE 431 at 2 -> 0) */
+    uint8_t type[2];
+    uint8_t st[2];
+    float left[2];              /* seconds left of the slot's state (ACTIVE / RECHARGING) */
+    float cut[2];               /* recharge cut since the last knockout */
+    float ready_at[2];          /* quest time the slot got ready again, < 0 = not since its last use */
+    float last;                 /* quest time of the last tick, < 0 = none yet */
     float aura;                 /* quest time of the next SE 425 */
 };
 #define HUNTERS 4
@@ -149,13 +171,14 @@ static uint8_t s_seen[2];       /* the state + 1 the window last logged per loca
 
 /* the last hunter hit the damage hooks saw (frenzy_hit's term) and the monster whose statuses it blocks */
 static struct { void *monster, *hunter; int32_t mv; uint32_t kind; } s_hit;
-static void *s_nostatus;
+static struct { void *monster; float k; } s_status;   /* the status factor of the last hunter hit on that monster */
 
 int wystone_item(int type, int level)
 {
     return STONE_FIRST + (level - 1) * 4 + type - 1;
 }
 
+/* a Lv2 item counts as its type's stone: selections made before the rework keep working */
 int wystone_of(uint32_t item, int *level)
 {
     uint32_t k = item - STONE_FIRST;
@@ -185,7 +208,7 @@ static struct hunter *add(void *pl)
 {
     for (int i = 0; i < HUNTERS; i++)
         if (!s_h[i].pl) {
-            s_h[i] = (struct hunter){ .pl = pl, .on = { -1, -1 } };
+            s_h[i] = (struct hunter){ .pl = pl, .ready_at = { -1, -1 }, .last = -1 };
             return &s_h[i];
         }
     return 0;
@@ -199,14 +222,13 @@ static void *local_hunter(void)
 
 void wystone_quest_start(void)
 {
-    for (int i = 0; i < HUNTERS; i++) s_h[i] = (struct hunter){ 0 };
-    s_hit.monster = s_nostatus = 0;
+    for (int i = 0; i < HUNTERS; i++) s_h[i].pl = 0;      /* add() sets up the rest */
+    s_hit.monster = s_status.monster = 0;
     s_seen[0] = s_seen[1] = 0;
 }
 
-/* the local hunter's entry, its slots from the character's selection at its first use in a quest: types 1..4,
- * levels 1 / 2, two different types (Proto Drive, type 5, is given no item-bar slot at 4U's quest start 0xb3bcd0
- * and no Wyceum writer of it was found: not choosable, C) */
+/* the local hunter's entry, its slots from the character's selection at its first use in a quest: two different
+ * types (the level is dropped: header) */
 static struct hunter *local(void)
 {
     void *pl = local_hunter();
@@ -215,49 +237,106 @@ static struct hunter *local(void)
     for (int k = 0; k < 2; k++) {
         int t = 0, l = 0;
 #ifdef TEST_WYSTONE
-        t = k ? WYSTONE_ELEMENT : WYSTONE_FORCE, l = k + 1;     /* test: Force Lv1, Element Lv2 */
+        t = k ? WYSTONE_ELEMENT : WYSTONE_FORCE;             /* test: Force, Element */
 #else
         if (!wystone_sel || !wystone_sel(k, &t, &l)) continue;
 #endif
-        if (t < WYSTONE_BRACE || t > WYSTONE_DRIVE || (l != 1 && l != 2) || (k && t == h->type[0])) continue;
+        if (t < 1 || t > STONE_TYPES || (k && t == h->type[0])) continue;
         h->type[k] = (uint8_t)t;
-        h->level[k] = (uint8_t)l;
+        (void)l;
     }
-    logf("wystone: hunter %x: stones %u Lv%u / %u Lv%u", (uint32_t)(uintptr_t)pl, h->type[0], h->level[0],
-         h->type[1], h->level[1]);
+    logf("wystone: hunter %x: stones %u / %u", (uint32_t)(uintptr_t)pl, h->type[0], h->type[1]);
     return h;
 }
 
-/* 0 ready, 1 active, 2 recharging */
-static int state(const struct hunter *h, int k, float now)
+/* the hunter's timers advanced to now: the active drain slowed while sheathed, SE 431 when a local stone gets ready
+ * (4U 0xb18560: 2D) */
+static void tick(struct hunter *h, float now)
 {
-    float d = now - h->on[k];
-    if (!h->type[k] || h->on[k] < 0 || now < 0) return 0;
-    return d < s_stone[h->type[k]].active ? 1 : d < s_stone[h->type[k]].active + s_stone[h->type[k]].recharge ? 2 : 0;
+    float dt;
+    if (now < 0) return;
+    dt = h->last >= 0 && now > h->last ? now - h->last : 0.0f;
+    h->last = now;
+    for (int k = 0; k < 2; k++) {
+        float d = dt;
+        if (h->st[k] == ACTIVE) {
+            h->left[k] -= FIELD(uint8_t, h->pl, PL_DRAWN) ? d : d * RULE_SHEATHED;
+            if (h->left[k] > 0) continue;
+            h->st[k] = RECHARGING;
+            h->left[k] += s_stone[h->type[k]].recharge; /* the active overshoot already counts toward it */
+            d = 0;
+        }
+        if (h->st[k] == RECHARGING && (h->left[k] -= d) <= 0) {
+            h->st[k] = READY;
+            h->ready_at[k] = now;
+            if (h->pl == local_hunter()) {
+                logf("wystone: stone %u (slot %u) ready", h->type[k], k);
+                se4u_play(0, 431);
+            }
+        }
+    }
+}
+
+/* the hunter's entry with its timers up to date, 0 = none */
+static struct hunter *get(void *pl)
+{
+    struct hunter *h = find(pl);
+    if (h) tick(h, quest_time());
+    return h;
 }
 
 int wystone_active(void *hunter, uint32_t type)
 {
-    struct hunter *h = find(hunter);
-    float now = quest_time();
-    for (int k = 0; h && k < 2; k++) if (h->type[k] == type && state(h, k, now) == 1) return 1;
+    struct hunter *h = get(hunter);
+    for (int k = 0; h && k < 2; k++) if (h->type[k] == type && h->st[k] == ACTIVE) return 1;
     return 0;
 }
 
 int wystone_any_active(void *hunter)
 {
-    struct hunter *h = find(hunter);
-    float now = quest_time();
-    for (int k = 0; h && k < 2; k++) if (state(h, k, now) == 1) return 1;
+    struct hunter *h = get(hunter);
+    for (int k = 0; h && k < 2; k++) if (h->st[k] == ACTIVE) return 1;
     return 0;
 }
 
 float wystone_overcome_bonus(void *hunter)
 {
-    struct hunter *h = find(hunter);
-    float b = 0, now = quest_time();
-    for (int k = 0; h && k < 2; k++) if (state(h, k, now) == 1 && s_bonus[h->level[k]] > b) b = s_bonus[h->level[k]];
+    struct hunter *h = get(hunter);
+    float b = 0;
+    for (int k = 0; h && k < 2; k++) if (h->st[k] == ACTIVE && s_stone[h->type[k]].ko > b) b = s_stone[h->type[k]].ko;
     return b;
+}
+
+void wystone_knockout(void)
+{
+    for (int i = 0; i < HUNTERS; i++) {
+        struct hunter *h = get(s_h[i].pl);
+        for (int k = 0; h && k < 2; k++) {
+            h->cut[k] = 0;
+            if (h->st[k] != ACTIVE) continue;
+            h->left[k] += RULE_KNOCKOUT_S;
+            logf("wystone: hunter %x stone %u: knockout, +%d s, %d s left", (uint32_t)(uintptr_t)h->pl, h->type[k],
+                 (int)RULE_KNOCKOUT_S, (int)h->left[k]);
+        }
+    }
+}
+
+/* a hunter hit on an Apex monster knocked out of Apex: each recharging stone 1 s sooner, up to the level's cap */
+static void recharge_cut(void *hunter, int level)
+{
+    struct hunter *h = get(hunter);
+    for (int k = 0; h && k < 2; k++) {
+        float c = s_cut_cap[level] - h->cut[k];
+        if (h->st[k] != RECHARGING || c <= 0) continue;
+        if (c > RULE_CUT_S) c = RULE_CUT_S;
+        h->cut[k] += c;
+        h->left[k] -= c;
+#ifdef TEST_FRENZY
+        logf("wystone: stone %u recharge -%d s (%d s cut this knockout), %d s left", h->type[k], (int)c,
+             (int)h->cut[k], (int)h->left[k]);
+#endif
+    }
+    if (h) tick(h, h->last);                            /* a cut to 0 gets ready now */
 }
 
 int wystone_hit_take(void *monster, void **hunter, int32_t *mv, uint32_t *kind)
@@ -270,19 +349,19 @@ int wystone_hit_take(void *monster, void **hunter, int32_t *mv, uint32_t *kind)
 
 void wystone_hit_other(void)
 {
-    s_nostatus = 0;
+    s_status.monster = 0;
 }
 
 /* 0x2f80f8 (pl, u16 *kind, u16 *action, flags; stack: _, item, ..) at its entry: a stone of the local hunter's
  * slots -> the Whetstone's action while that slot is ready, else nothing to use (header) */
 int wyb_classify_c(uint32_t *regs)
 {
-    int level, t = wystone_of(regs[8 + 1] & 0xffff, &level), ok = 0;
+    int t = wystone_of(regs[8 + 1] & 0xffff, 0), ok = 0;
     struct hunter *h;
     if (!t) return 0;
-    if ((void *)regs[R0] == local_hunter() && (h = local()) != 0)
+    if ((void *)regs[R0] == local_hunter() && local() && (h = get(local_hunter())) != 0)
         for (int k = 0; k < 2; k++)
-            if (h->type[k] == t && h->level[k] == level) ok = state(h, k, quest_time()) == 0;
+            if (h->type[k] == t) ok = h->st[k] == READY;
     *(uint16_t *)regs[R1] = ok ? KIND_COMMON : KIND_NONE;
     *(uint16_t *)regs[R2] = ok ? ACT_WHETSTONE : KIND_NONE;
     regs[R0] = (uint32_t)ok;
@@ -312,10 +391,11 @@ static void stone_fx(void *pl, uint32_t element)
 int wystone_whet_use_c(uint32_t *regs)
 {
     void *pl = (void *)regs[R4];
-    int l, t = wystone_of(FIELD(uint16_t, pl, PL_ITEM), &l), k;
+    int t = wystone_of(FIELD(uint16_t, pl, PL_ITEM), 0), k;
     struct hunter *h;
     if (!t) return 0;
     h = pl == local_hunter() ? local() : find(pl) ? find(pl) : add(pl);
+    if (h) tick(h, quest_time());
     if (!h) return 1;
     k = h->type[0] == t ? 0 : h->type[1] == t ? 1 : -1;
     if (k < 0 && pl != local_hunter()) {                /* a remote hunter's stone: its slot from the use */
@@ -323,10 +403,11 @@ int wystone_whet_use_c(uint32_t *regs)
         h->type[k] = (uint8_t)t;
     }
     if (k >= 0) {
-        h->level[k] = (uint8_t)l;
-        h->on[k] = quest_time();
-        logf("wystone: hunter %x stone %u Lv%u (slot %u) active %u s at %d s", (uint32_t)(uintptr_t)pl, t, l, k,
-             (uint32_t)s_stone[t].active, (int)h->on[k]);
+        h->st[k] = ACTIVE;
+        h->left[k] = s_stone[t].active;
+        h->ready_at[k] = -1;
+        logf("wystone: hunter %x stone %u (slot %u) active %u s at %d s", (uint32_t)(uintptr_t)pl, t, k,
+             (uint32_t)s_stone[t].active, (int)h->last);
         stone_fx(pl, 0);
     }
     return 1;                                           /* MID_EXIT 0x2d68b8: no item use, no sharpness */
@@ -342,20 +423,22 @@ void wystone_factors(const uint8_t *atk, void *monster, float *out) __attribute_
 void wystone_factors(const uint8_t *atk, void *monster, float *out)
 {
     void *hunter = *(void **)(atk + (atk[0x10] && !atk[0x6e] ? 0x70 : 0xc));
-    int f = frenzy_active(monster);
+    int f = frenzy_active(monster), level, any;
     out[0] = out[1] = 1.0f;
     s_hit.monster = monster, s_hit.hunter = hunter, s_hit.mv = FIELD(int16_t, atk, 56), s_hit.kind = atk[0x3a];
-    s_nostatus = 0;
-    if (!f || !hunter) return;
+    s_status.monster = 0;
+    if (!hunter) return;
+    if (frenzy_apex_state(monster, &level) == 2) recharge_cut(hunter, level);
+    if (!f) return;
+    any = wystone_any_active(hunter);
     if (wystone_active(hunter, WYSTONE_FORCE)) out[0] *= FORCE_RATE;
-    if (f == 1 && (wystone_active(hunter, WYSTONE_DRIVE) || wystone_active(hunter, WYSTONE_PROTO_DRIVE)))
-        out[0] *= DRIVE_RATE;
     if (wystone_active(hunter, WYSTONE_ELEMENT)) out[1] *= ELEMENT_RATE;
-    else if (f == 2) out[1] = 0, s_nostatus = monster;
+    else if (f == 2) out[1] *= any ? RULE_APEX_ELEMENT : 0.0f;
+    if (f == 2) s_status.monster = monster, s_status.k = any ? RULE_APEX_STATUS : 0.0f;
 #ifdef TEST_FRENZY
-    if (out[0] != 1.0f || out[1] != 1.0f)
-        logf("wystone: hit kind %u: raw x%d%% element x%d%%%s", atk[0x3a], (int)(out[0] * 100), (int)(out[1] * 100),
-             s_nostatus ? ", no status" : "");
+    if (out[0] != 1.0f || out[1] != 1.0f || s_status.monster)
+        logf("wystone: hit kind %u: raw x%d%% element x%d%% status x%d%%", atk[0x3a], (int)(out[0] * 100),
+             (int)(out[1] * 100), s_status.monster ? (int)(s_status.k * 100) : 100);
 #endif
 }
 
@@ -374,14 +457,17 @@ __attribute__((naked)) int wystone_dmg_s_c(uint32_t *r)
                      "add sp, sp, #8\n mov r0, #0\n pop {r4, pc}");
 }
 
-/* 0x9d8b4 (monster, hunter index, status, value, ..) at 0x9d8c0: r0 = the monster */
+/* 0x9d8b4 (monster, hunter index, status, value, ..) at 0x9d8c0, before 0x9d8c4 keeps r3 (C): r0 = the monster */
 int wystone_status_c(uint32_t *regs)
 {
-    if (!s_nostatus || (void *)regs[R0] != s_nostatus) return 0;
+    int32_t v = (int32_t)regs[R3];
+    if (!s_status.monster || (void *)regs[R0] != s_status.monster) return 0;
 #ifdef TEST_FRENZY
-    logf("wystone: Apex without Element: status %u +%d skipped", regs[R2], (int32_t)regs[R3]);
+    logf("wystone: Apex hit: status %u +%d x%d%%", regs[R2], v, (int)(s_status.k * 100));
 #endif
-    return 1;                                           /* MID_EXIT 0x9db10: its epilogue */
+    if (s_status.k <= 0.0f) return 1;                   /* MID_EXIT 0x9db10: its epilogue */
+    regs[R3] = (uint32_t)(int32_t)((float)v * s_status.k);
+    return 0;
 }
 
 HI_ENTRY(wystone_brace)
@@ -446,7 +532,7 @@ static void *bar_slot(int k)
 {
     struct hunter *h = local();
     int t = h ? h->type[k] : 0;
-    s_bar[k].item = (uint16_t)(t ? wystone_item(t, h->level[k]) : 0);
+    s_bar[k].item = (uint16_t)(t ? wystone_item(t, 1) : 0);
     s_bar[k].count = t ? 1 : 0;
     return &s_bar[k];
 }
@@ -537,27 +623,18 @@ static const uint16_t s_icon_at[2][4][2] = {
     { {96, 448}, {120, 448}, {144, 448}, {168, 448} },
 };
 
-/* the bar's work once per HUD frame: 431 when a local stone gets ready (4U 0xb18560: 2D); every second at each hunter
- * with an active stone 4U's pulse 0xb37294(pl, 1) (0xb362ac) */
+/* the bar's work once per HUD frame: every hunter's timers (tick: SE 431); every second at each hunter with an active
+ * stone 4U's pulse 0xb37294(pl, 1) (0xb362ac) */
 static void bar_frame(void)
 {
     float now = quest_time();
     if (now < 0) return;                                /* no quest clock: no stone runs, no hunter to set up */
-    struct hunter *me = local();
+    local();
     for (int i = 0; i < HUNTERS; i++) {
         struct hunter *h = &s_h[i];
-        int act = 0;
         if (!h->pl) continue;
-        for (int k = 0; k < 2; k++) {
-            int st = state(h, k, now);
-            act |= st == 1;
-            if (h == me && h->state[k] == 2 && st == 0) {
-                logf("wystone: stone %u (slot %u) ready", h->type[k], k);
-                se4u_play(0, 431);
-            }
-            h->state[k] = (uint8_t)st;
-        }
-        if (act && now >= h->aura) {
+        tick(h, now);
+        if ((h->st[0] == ACTIVE || h->st[1] == ACTIVE) && now >= h->aura) {
             stone_fx(h->pl, 1);
             h->aura = now + AURA_SEC;
         }
@@ -641,9 +718,8 @@ int wyb_window_c(uint32_t *regs)
         const uint8_t *rec = item_record(*(void **)MAIN(ITEM_MGR), item);
         uint32_t base = rec ? colour_of(*(void **)MAIN(COLOURS), rec[0x19], 1) : 0xffffffffu;
         uint32_t dim = tint(base, 0, 0.0f, 1.0f - DIM);
-        float r[4], d, run = s_stone[t].active, rech = s_stone[t].recharge, f = 1.0f, top;
-        for (int s = 0; h && s < 2; s++) if (h->type[s] == t) j = s, st = state(h, s, now);
-        d = h ? now - h->on[j] : 0.0f;
+        float r[4], run = s_stone[t].active, rech = s_stone[t].recharge, f = 1.0f, left = 0, top;
+        for (int s = 0; h && s < 2; s++) if (h->type[s] == t) j = s, st = h->st[s], left = h->left[s];
         own = kind <= 1 && icons_item_own(spr[0], 1);
         icons_item_own(spr[1], own);
         if (own) {                                      /* our cell, in 2x units as 0x560918 writes GU's */
@@ -653,18 +729,19 @@ int wyb_window_c(uint32_t *regs)
         } else {                                        /* no atlas: the Whetstone cell 0x54e96c set this frame */
             for (int i = 0; i < 4; i++) r[i] = FIELD(float, spr[0], SPR_RECT + 4 * i);
         }
-        if (st == 1) f = (run - d) / run;
-        else if (st == 2) f = (run + rech - d) / rech;
+        if (st == ACTIVE) f = left / run;
+        else if (st == RECHARGING) f = left / rech;
+        if (f > 1.0f) f = 1.0f;                         /* knockouts can push the active time past its length */
         top = (2.0f + 22.0f * f) / 24.0f;               /* 4U keeps a 2-texel edge of the 24 (0xb9f264, 0xb9f268) */
         if (st == 1) {                                  /* the glow pulses on the active timer left, in 4U's units */
-            float glow = (80.0f + 50.0f * (1.0f + cosf_gu((run - d) * FPS_4U / 20.0f))) / 255.0f;
+            float glow = (80.0f + 50.0f * (1.0f + cosf_gu(left * FPS_4U / 20.0f))) / 255.0f;
             part(win, a, obj[0], spr[0], 2 * k, r, 1, top, tint(base, GLOW, glow, 1.0f));
             part(win, a, obj[1], spr[1], 2 * k + 1, r, 0, 1.0f - top, dim);
         } else if (st == 2) {
             part(win, a, obj[0], spr[0], 2 * k, r, 0, 1.0f - top, base);
             part(win, a, obj[1], spr[1], 2 * k + 1, r, 1, top, dim);
         } else {                                        /* 4U's white flash right after the recharge, then plain */
-            float e = h && h->on[j] >= 0 ? (d - run - rech) * FPS_4U : FLASH;
+            float e = h && h->ready_at[j] >= 0 ? (now - h->ready_at[j]) * FPS_4U : FLASH;
             float w = e >= FLASH ? 0.0f : e < FLASH / 2 ? 20.0f * e : 480.0f - 20.0f * e;
             part(win, a, obj[0], spr[0], 2 * k, r, 1, 1.0f, tint(base, WHITE, w > 0.0f ? w / 255.0f : 0.0f, 1.0f));
         }

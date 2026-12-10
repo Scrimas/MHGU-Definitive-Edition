@@ -8,7 +8,6 @@
 #define WYSTONE_ELEMENT 2
 #define WYSTONE_FORCE 3
 #define WYSTONE_DRIVE 4
-#define WYSTONE_PROTO_DRIVE 5
 
 /* the character's chosen stone of a slot (0 / 1): nonzero with *type 1..4 and *level 1 / 2 when one is chosen
  * (module/wystone_ui.c, the Item Box menu's selection; weak here: no stones without it) */
@@ -27,8 +26,12 @@ int wystone_item(int type, int level);
 /* the stone of an item ID: its type (0 = no stone) and *level (level may be a null pointer) */
 int wystone_of(uint32_t item, int *level);
 
-/* the overcome / weaken bonus of the hunter's best active slot (4U 0xb46708: Lv1 0.16, Lv2 0.28), 0 for none */
+/* the overcome / weaken bonus of the hunter's best active slot (the rework's per-stone value; 4U 0xb46708: Lv1 0.16,
+ * Lv2 0.28), 0 for none */
 float wystone_overcome_bonus(void *hunter);
+/* an Apex monster was weakened (frenzy.c apex_weaken, every machine): each active stone + 10 s, the recharge cuts'
+ * per-knockout caps start over (WYSTONES.md) */
+void wystone_knockout(void);
 
 /* the hunter hit on that monster the damage hooks saw last (frenzy_hit's Wystone term): 1 with its hunter, motion
  * value (attack +56) and attack kind (+0x3a), then forgotten; 0 = none for that monster */

@@ -53,6 +53,9 @@ struct frenzy_quest { uint32_t quest; uint16_t em_id; uint8_t state, slot; };
 /* 4U's frenzy fields of a monster as the engine keeps them: field 0x53a (frenzied), 0x544 (frenzied at spawn or once
  * overcome / started), 0x545 (Apex once); 0 for a monster without a frenzy state */
 uint32_t frenzy_flag(void *self, uint32_t field);
+/* the Wystone rework's view of a monster: 0 = not an Apex monster, 1 = Apex now, 2 = knocked out of Apex (weakened,
+ * not Apex again yet); *level = its quest's level, 0 G2, 1 G4, 2 EX (G2 for every quest but the Apex Deviants') */
+int frenzy_apex_state(void *self, int *level);
 
 /* 1 = the monster is frenzied now, 2 = Apex now (4U's W+0x53a / Apex bit 0x20 tests), 0 = neither or no state (any
  * pointer: never dereferenced) */
