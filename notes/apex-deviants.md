@@ -1,7 +1,7 @@
 # Apex Deviants
 
-A non-4U addition: GU's 18 Deviants in 4U's Apex state, in quests of their own under a purple "Frenzy" category of
-the Hub quest counter (between G Rank and Special Permit). Three levels per Deviant, matching its Special Permit G2,
+A non-4U addition: GU's 18 Deviants in 4U's Apex state, in quests of their own under a red "Apex Deviants" category
+of the Hub quest counter (between G Rank and Special Permit). Three levels per Deviant, matching its Special Permit G2,
 G4 and EX quests: each unlocked once that permit quest is cleared, with that quest's rewards. Each is a new quest
 (own text, map, time limit and conditions) with one Apex Deviant alone, free of permit tickets.
 Nothing here is 4U behaviour; the frenzy engine (module/frenzy.c, notes/frenzy-apex.md) supplies the Apex state.
@@ -55,9 +55,9 @@ its `id >= REGULAR_MAX` line.
   `ldr r1, [r4, #0x1b4]` then the allocator's vtable +0x34). Without the last two, a quest accepted from an Apex list
   left it on, the departure's release 0x3b651c freed our static table and the "Resource" heap's lock word became
   0x41848000: the game froze at departure (C: gdb on the frozen MHGU Recomp, 2026-12-09).
-- Screens with the Frenzy look (module/apex_tab.c s_look, from the Frenzy row to the category menu): purple
-  "Frenzy" headers on the Deviant and quest lists, their ticket parts hidden, "Frenzy" on the quest card; the parts
-  and hook sites are listed there.
+- Screens with the Frenzy look (module/apex_tab.c s_look, from the Frenzy row to the category menu): red
+  "Apex Deviants" headers on the Deviant and quest lists, their ticket parts hidden, "Apex Deviants" on the quest
+  card; the parts and hook sites are listed there.
 - Deviant rows (C): 0x783fb0 lists a line when its first listed quest is available, 0x54af8c(ID, 0xff, 0): not an
   event (0x3b9870), then 0x3b2174(ID) == 1, then the pair table 0x162cde4 with save bits +0x35d4 (an ID not listed
   there is available). 0x3b2174 = the mod's quest_unlocked_c (mid hook 0x3b2194): for an Apex ID, cleared
@@ -88,7 +88,9 @@ its `id >= REGULAR_MAX` line.
   0..5 (builder below) picks the row's colour sequence (0x1635270: blue, blue, navy, Yellow, Green, pink; DISable
   0xf426e when not enabled) and its label (GU's message tables, 0x1635294 / 0x16352a0); kind 6 hides the row. The
   cursor's row is moved by -32.0 (0x545a40). The same draw hides elements 13, 14, 24 (Anm_list_v05..v07), 26 and 35.
-- Purple: the file's own sequence 0xf4247 "Purple", in the same group as the tab colours (S: the same animation).
+- Red: the file's own sequence 0xf4243 "Red", one of list_L's 9 (blue, Red, Yellow, Purple, Green, DISable, Olive,
+  navy, pink; C: its animation record), used by no GU category row. Purple 0xf4247 until 2026-12-10: the Events
+  tab's colour (the maintainer).
 - Builder 0x783074 (C): 5 slots (enabled +0x11a8, kind +0x11ad: 0 Low Rank, 1 High Rank, 2 G Rank, 3 Special
   Permit, 4 the village submenu, 5 Hunt of the Day, 6 empty; the confirmed row +0x11b2), the cursor +0x134c set to
   the row count (0x54edec at 0x78381c; row = +0x135a x +0x135c + +0x1359). The Hub's slots: Low, High, G (once
@@ -101,7 +103,7 @@ its `id >= REGULAR_MAX` line.
 - Built (module/apex_tab.c): with the package's quests installed, GU's counter.gui and a Special Permit slot, the
   builder's cursor setup (0x78381c) gets one more row and a row -> slot table of our own, the Frenzy row before
   Special Permit (after G Rank; after High Rank before G is unlocked). The input and the draw are ours while those
-  rows are on (GU's code per row; the Frenzy row is Special Permit's flow, 0xf4247 / 0xf426e and our label and help
+  rows are on (GU's code per row; the Frenzy row is Special Permit's flow, 0xf4243 / 0xf426e and our label and help
   line); the confirm (0x782018) hands GU the row's slot, and on the Frenzy row turns Apex mode on. Its row is
   enabled when a Deviant's list has its first quest available (GU's test for a permit line).
 - Not covered: a builder run in Apex mode (going back from the lists, if GU rebuilds there) counts Special Permit's

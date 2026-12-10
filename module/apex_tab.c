@@ -7,7 +7,7 @@
  * cursor row; the arrays touch (kind follows enabled, the confirmed row +0x11b2 follows kind), so a sixth row has no
  * room in them. Ours: rows of our own (s_slot: row -> GU's slot), the Frenzy row before Special Permit (after G Rank,
  * or High Rank before G), a cursor of one more row; while they are on, the input and the draw are ours (GU's
- * code per row, the Frenzy row with Special Permit's flow, the purple sequence and our label), and the confirm
+ * code per row, the Frenzy row with Special Permit's flow, the red sequence and our label), and the confirm
  * hands GU the row's slot. Confirming the Frenzy row turns Apex mode on (quest.c apex_dev_mode: GU's Special Permit
  * screens then list the Apex quests); the menu's draw turns it off, so do the accept and GU's release or rebuild
  * of the boards (quest.c).
@@ -34,7 +34,8 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define ROW0_ELEM    8           /* Anm_list_v00; GU's rows 8..12 (0x163525c), the sixth 13 (Anm_list_v05) */
 #define COUNTER_INSTS 63         /* counter.gui's instances */
 #define GUI_INST_N   0x298       /* cGUI: its instance count (0x5460ec) */
-#define SEQ_PURPLE   0xf4247     /* counter.gui's own "Purple", in the tab colours' group (S) */
+#define SEQ_RED      0xf4243     /* counter.gui's own "Red", in list_L's tab colours, used by no GU category row
+                                    (C: 0x1635270); its "Purple" is the Events tab's (the maintainer, 2026-12-10) */
 #define SEQ_LOCKED   0xf426e     /* GU's not-enabled row */
 #define SEQ_KIND     0x1635270   /* u32 per kind: the row's sequence */
 #define TEXT_SLOT    0x1635288   /* 2 B per kind: the label's text slot, a part hidden */
@@ -75,16 +76,16 @@ typedef uint32_t (*flag_t)(void *obj, uint32_t a);
 #define play_se     FN(se_t, 0x54f260)
 #define cursor_move FN(cursor_move_t, 0x54ee98)
 
-/* our texts (wystone_ui.c's language order): the label, the help line while open / locked. 4U's frenzy words
- * (Furie, Raserei, frenesia, cólera, 狂龍病), GU's Deviant words (exotiques, Devianz, devianti, mutados, 別名) */
+/* our texts (wystone_ui.c's language order): the label, the help line while open / locked. 4U's Apex word, GU's
+ * Deviant words (exotiques, Devianz, devianti, mutados, 別名) */
 static const struct { const char *tab, *open, *locked; } s_text[7] = {
-    { "Frenzy", "Hunt Deviants in the Apex state.", "Opens once you clear a Deviant's G2 quest." },
-    { "Furie", "Chassez des monstres exotiques en état Apex.", "S'ouvre après une quête G2 d'un monstre exotique." },
-    { "Raserei", "Jage Devianz-Monster im Apex-Zustand.", "Öffnet sich nach einer G2-Quest eines Devianz-Monsters." },
-    { "Frenesia", "Caccia mostri devianti nello stato Apex.", "Si apre dopo una missione G2 di un mostro deviante." },
-    { "Cólera", "Caza monstruos mutados en estado Apex.", "Se abre tras una misión G2 de un monstruo mutado." },
-    { "狂龍病", "狩獵極限個體狀態的別名怪物。", "完成別名怪物的G2任務後開放。" },
-    { "狂龙病", "狩猎极限个体状态的别名怪物。", "完成别名怪物的G2任务后开放。" },
+    { "Apex Deviants", "Hunt Deviants in the Apex state.", "Opens once you clear a Deviant's G2 quest." },
+    { "Exotiques Apex", "Chassez des monstres exotiques en état Apex.", "S'ouvre après une quête G2 d'un monstre exotique." },
+    { "Apex-Devianz", "Jage Devianz-Monster im Apex-Zustand.", "Öffnet sich nach einer G2-Quest eines Devianz-Monsters." },
+    { "Devianti Apex", "Caccia mostri devianti nello stato Apex.", "Si apre dopo una missione G2 di un mostro deviante." },
+    { "Mutados Apex", "Caza monstruos mutados en estado Apex.", "Se abre tras una misión G2 de un monstruo mutado." },
+    { "極限別名", "狩獵極限個體狀態的別名怪物。", "完成別名怪物的G2任務後開放。" },
+    { "极限别名", "狩猎极限个体状态的别名怪物。", "完成别名怪物的G2任务后开放。" },
 };
 
 static uint8_t *s_menu;          /* the menu our rows belong to, 0 = GU's menu as shipped */
@@ -240,7 +241,7 @@ int apex_tab_draw_c(uint32_t *regs)
             continue;
         }
         elem_seq(panel, elem, !row_open(menu, row) ? SEQ_LOCKED
-                              : fr ? SEQ_PURPLE : *(const uint32_t *)MAIN(SEQ_KIND + 4 * kind));
+                              : fr ? SEQ_RED : *(const uint32_t *)MAIN(SEQ_KIND + 4 * kind));
         elem_on(panel, elem, 1);
         part_on(panel, elem, 2, 0);
         part_on(panel, elem, slot[1], 0);
@@ -262,14 +263,14 @@ int apex_tab_draw_c(uint32_t *regs)
  * quest card 0x6135fc is on counter_down.gui. The same code draws GU's own Special Permit, so each hook tests s_look
  * (the card: the quest ID).
  * - Header (element 15 Anm_list_title, C): its sequence is set at 0x617e94 / 0x618408 (r2 = Yellow 0xf4245; the
- *   list_L animation has Purple 0xf4247 too), its title at 0x617ec0 / 0x618434 (r2 = part 4, r3 = "Special
+ *   list_L animation has Red 0xf4243 too), its title at 0x617ec0 / 0x618434 (r2 = part 4, r3 = "Special
  *   Permit"). Both are changed before GU's call: setting a sequence after GU's would switch it twice a frame.
  * - Tickets (C, S for the parts' meaning): the header's part 14 holds the [ Owned ] / [ Req. ] bracket, each row
  *   16..23's part 9 Null_ticket the count (part 10) and the ticket image (part 11), element 61 Anm_ticket the quest
  *   list's owned count. Apex quests are free (decision 8), so all of them are hidden after GU's draw shows them.
  *   The rows keep GU's yellow; part 2 is the row's own permit icon.
  * - Card (C): 0x613790 labels element 44's title part with "Special Permit" (r5 = the quest record, ID at +8; its
- *   decoration title07 has no purple sequence in counter_down.gui, so only the text changes). */
+ *   decoration title07 has no red sequence in counter_down.gui, so only the text changes). */
 #define SEQ_YELLOW   0xf4245u
 #define HDR_ELEM     15
 #define HDR_TITLE    4           /* part: Mes_other */
@@ -281,7 +282,7 @@ int apex_tab_draw_c(uint32_t *regs)
 
 static void hdr_seq(uint32_t *regs)
 {
-    if (s_look && regs[R1] == HDR_ELEM && regs[R2] == SEQ_YELLOW) regs[R2] = SEQ_PURPLE;
+    if (s_look && regs[R1] == HDR_ELEM && regs[R2] == SEQ_YELLOW) regs[R2] = SEQ_RED;
 }
 
 static void hdr_text(uint32_t *regs)

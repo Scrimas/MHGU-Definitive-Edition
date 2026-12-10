@@ -124,8 +124,8 @@ HOOKS = [
     ('apex_tab_rows', 0x78381C), ('apex_tab_input', 0x7838C0), ('apex_tab_pick', 0x782018),
     ('apex_tab_draw', 0x616164),
     ('apex_dev_hdr_seq', 0x617E94), ('apex_quest_hdr_seq', 0x618408),     # Special Permit screens in Apex mode:
-    ('apex_dev_hdr_text', 0x617EC0), ('apex_quest_hdr_text', 0x618434),   # purple Frenzy headers, no ticket
-    ('apex_list_tickets', 0x782E04), ('apex_card_text', 0x613790),       # column, Frenzy on the card (apex_tab.c)
+    ('apex_dev_hdr_text', 0x617EC0), ('apex_quest_hdr_text', 0x618434),   # red Apex Deviants headers, no ticket
+    ('apex_list_tickets', 0x782E04), ('apex_card_text', 0x613790),       # column, the label on the card (apex_tab.c)
     ('apex_free_all', 0x3B63CC), ('apex_free_release', 0x3B6710),   # Apex mode off before GU frees the boards'
     ('apex_free_pass', 0x3BA900), ('apex_accept', 0x784FD0),        # lists, and at the accept (quest.c)
     ('quest_award_star', 0x3B87EC),  # clear-award counter 0x3b85d8, r9 = the ID's star: a ported hub G quest counts

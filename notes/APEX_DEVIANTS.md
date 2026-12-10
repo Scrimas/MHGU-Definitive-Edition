@@ -1,7 +1,7 @@
 # Apex Deviants
 
-GU's 18 Deviants in 4U's Apex state: 54 new quests, three per Deviant, under a purple "Frenzy" row of the Hub quest
-counter. This is not from 4U: it reuses 4U's Apex mechanics on GU monsters, as an addition (the maintainer,
+GU's 18 Deviants in 4U's Apex state: 54 new quests, three per Deviant, under a red "Apex Deviants" row of the Hub
+quest counter. This is not from 4U: it reuses 4U's Apex mechanics on GU monsters, as an addition (the maintainer,
 2026-12-06 / 2026-12-09). Its data stays apart from the 4U-derived tables. The traces behind each point are in
 `notes/apex-deviants.md`; the package is `shared/apex_deviants`, which requires the frenzy package.
 
@@ -41,10 +41,10 @@ counter. This is not from 4U: it reuses 4U's Apex mechanics on GU monsters, as a
 
 ## The Hub counter
 
-A sixth category row, "Frenzy", in purple, before Special Permit (after G Rank; after High Rank before G Rank is
+A sixth category row, "Apex Deviants", in red, before Special Permit (after G Rank; after High Rank before G Rank is
 unlocked). It is enabled once a Deviant's G2 Apex quest is open. Confirming it opens GU's own Special Permit screens
-on the Apex lists, with the Frenzy look: purple "Frenzy" headers, no ticket column, "Frenzy" on the quest card, and
-the red OUTBREAK icon on each quest. GU's own Special Permit is unchanged.
+on the Apex lists, with the Apex look: red "Apex Deviants" headers, no ticket column, "Apex Deviants" on the quest
+card, and the red OUTBREAK icon on each quest. GU's own Special Permit is unchanged.
 
 ## The fight
 
