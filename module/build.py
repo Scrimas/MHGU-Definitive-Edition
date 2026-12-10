@@ -436,6 +436,7 @@ HOOKS = [
     # 4U's Wystones (wystone.c)
     ('wystone_brace', 0x1793F8),   # hunter damage-taken calc 0x178b00 at its float -> int: Brace x0.75, Element malus
     ('wystone_sharp', 0x178418),   # blade hit helper 0x178030 before its sharpness change: Force malus (r6 x2)
+    ('wystone_shot', 0x3016F0),    # a shot's round / coating use (player, item, count): Force malus (count x2)
     ('wystone_blight', 0x2F37F0),  # blight apply 0x2f331c's shared exit: Element malus (blight timers x1.25)
     ('wystone_heal', 0x2A4804),    # heal with recovery skills (player, amount): Brace malus on item heals
     ('wystone_arts', 0x2A2720),    # Hunter Arts gauge add (player, points): Focus x1.5
@@ -727,9 +728,6 @@ if 'MOTION_GUARD' in os.environ.get('GOG_DEFINES', '').split():   # diagnostic: 
     MID_EXIT['motion_guard'] = 0x88F4D4  # add r7, r7, #1: the update loop's next material, this one not evaluated
 if 'TEST_HEAP_LOG' in os.environ.get('GOG_DEFINES', '').split():   # test: the low-water mark of sEquipBox's heap
     HOOKS += [('heap_alloc', 0x7BC00C)]                               # MtScalableAllocator's allocation (equipbox.c)
-if 'TEST_GUNNER_WATCH' in os.environ.get('GOG_DEFINES', '').split():   # test: the callers Force's gunner malus needs
-    HOOKS += [('wywatch_remove', 0x19B7FC),    # pouch remove (mgr, item, count, ..) (wystone.c)
-              ('wywatch_use', 0x3015E0)]       # item use (_, item, count, ..)
 if 'TEST_QUEST_RANK' in os.environ.get('GOG_DEFINES', ''):   # test: Stygian's quests at that rank (em057_01_ai.c)
     HOOKS += [('em057_01_rank', 0x3A8D68)]                   # GU quest rank getter (4U 0x69ae70)
 # test TEST_NEXT_ACTION (the AI's next pick from tools/nextact.py): its nextact_pick_c runs from frenzy_pick's hook on

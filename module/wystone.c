@@ -4,8 +4,10 @@
  * The Wystone rework (WYSTONES.md, the maintainer's design of 2026-12-10, NOT 4U; every frenzied / Apex monster, no
  * switch): every active stone prevents the Apex bounce; on an Apex monster element and status deal 50 % with any
  * stone (Element: element 100 % and x1.2), none without; one item per stone (the Lv2 items stay allocated, unused;
- * Proto Drive unused); the timers drain at 1/3 while the weapon is sheathed (player +0x2505: GU's own drawn flag, the
- * Whetstone end's 0x2b6e94 argument, S); a weakening adds 10 s to each active stone (wystone_knockout, from frenzy.c's
+ * Proto Drive unused); the timers drain at 1/3 while the weapon is sheathed (PL_FLAGS_HI bit 3: the action state
+ * setter 0x282fd8(player, state, drawn, ..) sets it from its third argument, which the weapon classes' 409 calls pass
+ * as 1 and the common actions, the sheathe 0x2e201c and the plain roll among them, as 0; S. +0x2505, the setter's
+ * second argument, stayed 0 through playtest 4's fights, C); a weakening adds 10 s to each active stone (wystone_knockout, from frenzy.c's
  * apex_weaken, which runs on every machine: the overcome action); each hit on an Apex monster knocked out of Apex cuts
  * 1 s off the hitting hunter's recharges, capped per knockout by the quest's level (G2 none, G4 30 s, EX 0). The
  * numbers are s_stone and the RULE_ constants below. What follows is 4U's behaviour as ported first.
@@ -74,7 +76,10 @@
  *  - the rework's maluses, each on the hunter's own machine only (the functions return unless 0x27bcd0(player), C):
  *    wystone_sharp 0x178418 (the blade hit helper 0x178030 before its only per-hit call of the sharpness change
  *    0x2ad288(player, r1 = sxth r6, flag): r6 = the cost, < 0 a loss, r5 the hunter; HI_ENTRY's hi[0] is r6, popped
- *    back: Force x2); wystone_blight 0x2f37f0 (the shared exit of the blight apply 0x2f331c, its one caller the hit
+ *    back: Force x2); wystone_shot 0x3016f0 (player, item, count) at its entry: every bowgun round and bow coating
+ *    a shot uses (its 7 callers are the bow and bowgun classes; count -1, before Spare Shot's 20 % keep; the pouch
+ *    remove 0x19bbe8 clears a slot whose count drops to 0 or below, 0x19be4c, so a last round just goes, C; Force
+ *    x2); wystone_blight 0x2f37f0 (the shared exit of the blight apply 0x2f331c, its one caller the hit
  *    reaction 0x2f0f20, r9 the player: requests s16 player+0x3238 + 2 i, state 2 bits per element at +0x2850, timers
  *    f32 +0x28ec / +0x28f4 / +0x28f8 / +0x28fc / +0x2900 set to 900, 3600, 5400 or 7200, C / S: Element x1.25 on a
  *    timer just set); wystone_heal 0x2a4804 (the heal with recovery skills (player, amount), an item's when its
@@ -132,6 +137,7 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define BRACE_RATE 0.75f        /* 4U 0xbe96dc */
 /* the rework's maluses (header, WYSTONES.md; the maintainer tunes them) */
 #define FORCE_SHARP    2        /* sharpness loss per blade hit */
+#define FORCE_AMMO     2        /* rounds / coatings per shot */
 #define ELEMENT_TAKEN  1.25f    /* damage of the monster's elemental attacks */
 #define ELEMENT_BLIGHT 1.25f    /* blight length */
 #define BRACE_HEAL     0.5f     /* healing items */
@@ -181,7 +187,8 @@ typedef int (*hp_hurt_t)(void *pl, int32_t n);
 #define RULE_CUT_S        1.0f  /* recharge cut per hit on an Apex monster knocked out of Apex */
 static const float s_cut_cap[3] = { 1e9f, 30.0f, 0.0f };   /* by quest level G2 / G4 / EX, per knockout */
 #define PL_ITEM   0x2520        /* u16: the item in use (the Whetstone action's, 0x2d67b8) */
-#define PL_DRAWN  0x2505        /* u8: 1 = weapon drawn (header) */
+#define PL_FLAGS_HI 0x2514      /* u32: the action flags' high word (+0x2510 u64); bit 3 = weapon drawn (header) */
+#define FLAG_DRAWN  8u
 #define ACT_WHETSTONE 90
 #define KIND_COMMON 1           /* 0x2f8a58: the Whetstone's kind */
 #define KIND_NONE 255           /* 0x2f810c: nothing to use */
@@ -331,16 +338,14 @@ static void local_frame(struct hunter *h, float dt)
     float *smax = &FIELD(float, pl, PL_STAM_MAX);
     int k;
 #ifdef TEST_FRENZY
-    {   /* playtest 3: stones drained at the sheathed rate while the maintainer fought, so PL_DRAWN's meaning is in
-         * doubt; the bytes around it, logged on each change, name the drawn state */
-        static uint32_t s_w[2];
+    {   /* playtest 4 checks the drawn flag: each change */
+        static uint8_t s_d = 0xff;
         static uint16_t s_n;
-        uint32_t w0 = FIELD(uint32_t, pl, 0x2504), w1 = FIELD(uint32_t, pl, 0x2508);
-        if ((w0 != s_w[0] || w1 != s_w[1]) && s_n < 300) {
+        uint8_t dr = (FIELD(uint32_t, pl, PL_FLAGS_HI) & FLAG_DRAWN) != 0;
+        if (dr != s_d && s_n < 300) {
             s_n++;
-            s_w[0] = w0, s_w[1] = w1;
-            logf("wywatch: weapon state +2504 %08x +2508 %08x at %d.%d s", w0, w1, (int)h->last,
-                 (int)(h->last * 10) % 10);
+            s_d = dr;
+            logf("wywatch: drawn %u at %d s", dr, (int)h->last);
         }
     }
 #endif
@@ -401,7 +406,7 @@ static void tick(struct hunter *h, float now)
     for (int k = 0; k < 2; k++) {
         float d = dt;
         if (h->st[k] == ACTIVE) {
-            h->left[k] -= FIELD(uint8_t, h->pl, PL_DRAWN) ? d : d * RULE_SHEATHED;
+            h->left[k] -= FIELD(uint32_t, h->pl, PL_FLAGS_HI) & FLAG_DRAWN ? d : d * RULE_SHEATHED;
             if (h->left[k] > 0) continue;
             h->st[k] = RECHARGING;
             h->left[k] += s_stone[h->type[k]].recharge; /* the active overshoot already counts toward it */
@@ -671,6 +676,15 @@ HI_ENTRY(wystone_sharp)
     return 0;
 }
 
+int wystone_shot_c(uint32_t *regs)
+{
+    int32_t n = (int32_t)regs[R2];
+    if (n >= 0 || !wystone_active((void *)regs[R0], WYSTONE_FORCE)) return 0;
+    TLOG(4, "wystone: Force malus: item %u, %d -> %d", regs[R1], n, n * FORCE_AMMO);
+    regs[R2] = (uint32_t)(n * FORCE_AMMO);
+    return 0;
+}
+
 HI_ENTRY(wystone_blight)
 {
     static const uint16_t s_timer[5] = { 0x28ec, 0x28f4, 0x28f8, 0x28fc, 0x2900 };
@@ -815,36 +829,6 @@ int wystone_stun_c(uint32_t *regs)
     regs[R0] = 1;
     return 0;
 }
-
-#ifdef TEST_GUNNER_WATCH
-/* test: Force's gunner malus has no site yet (coatings x2): each distinct caller of the pouch remove
- * 0x19b7fc(mgr, item, count, ..) once (the recoil getters 0x10767c / 0x10f28c are ldrb + bx lr: no hook fits) */
-static int seen_from(uint32_t from)
-{
-    static uint32_t s_from[48];
-    static unsigned s_n;
-    for (unsigned i = 0; i < s_n; i++) if (s_from[i] == from) return 1;
-    if (s_n < sizeof s_from / sizeof s_from[0]) s_from[s_n++] = from;
-    return 0;
-}
-
-int wywatch_remove_c(uint32_t *regs)
-{
-    uint32_t from = regs[LR] - MAIN_BASE;
-    if (!seen_from(from)) logf("wywatch: pouch remove item %u count %d from %x", regs[R1], (int32_t)regs[R2], from);
-    return 0;
-}
-
-/* the item use 0x3015e0(_, item, count, ..), whose count the cheat "Inf Use Carry Item" patches (0x3015f8):
- * playtest 3 logged no coating or ammo removal with it on. Its first 80 calls */
-int wywatch_use_c(uint32_t *regs)
-{
-    static unsigned s_n;
-    if (s_n++ < 80)
-        logf("wywatch: item use item %u count %d from %x", regs[R1], (int32_t)regs[R2], regs[LR] - MAIN_BASE);
-    return 0;
-}
-#endif
 
 /* Status malus: the hunter's ailment apply 0x2f38f8(player) at its entry, local only (its one caller, the hit
  * reaction, C): the hit's requests for poison (s16 +0x321e / +0x3220 / +0x3222: ticks), paralysis (+0x3224) and
