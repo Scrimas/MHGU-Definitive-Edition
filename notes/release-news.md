@@ -4,6 +4,15 @@ tools/release.py puts the section of the core version being packaged into the re
 groups, **New** (something added) and **Fixed** (what works now, not what was broken), one short plain line each,
 written for players; write the section before `release.py package`.
 
+## v5.0.0
+**New**
+- Apex Deviants: All 18 Deviants turned into Apex. Harder than ever.
+- Wystones are reworked for every frenzied and Apex monster: 15 stones, each with a bonus and a drawback, and any
+  active stone stops deflects.
+
+**Fixed**
+- Apex Tidal Najarala fires her water jet while Apex.
+
 ## v4.1.1
 **Fixed**
 - Fixed FPS drops at smithy and Melding Pot

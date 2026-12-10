@@ -3,7 +3,11 @@
 # version (tools/release.py). Bump on every published change of the module or of any data file.
 name = "core"
 title = "MHGU Definitive Edition core"
-version = "4.1.1"          # 4.1.1: the box scans with the size read once (item count, empty entries), the
+version = "5.0.0"          # 5.0.0: the Apex Deviants (Apex state, unlocks and aggression on GU's Deviants, their
+                           #        Hub counter row, permit screens and auras), the Wystone rework (every stone's
+                           #        rules, 15 stones, the 2 x 8 picker), Apex Tidal Najarala's jet while Apex, the
+                           #        virus patches' hum from our own request (se4u);
+                           # 4.1.1: the box scans with the size read once (item count, empty entries), the
                            #        Melding Pot's list past other equipment (MHGU Recomp frame drops);
                            # 4.1.0: frenzied and Apex monsters' virus areas (GU Gore's, infecting), the Wystone
                            #        gate on overcome / weakening counts, the Apex bounce (Mind's Eye, spark), Apex

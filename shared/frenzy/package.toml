@@ -10,7 +10,9 @@ card = true                # ... and ticked like a monster: its own installer ca
                            # manifest; an installer that does not read it installs the package only when required)
 title = "Frenzy"
 icon_4u = 88               # the installer's icon: 4U's purple OUTBREAK icon of frenzy quests (tools/ui_icons.py)
-version = "0.1.4"          # bump on every published change of its arcs or quests
+version = "0.1.5"          # bump on every published change of its arcs or quests
+                           # 0.1.5 (5.0.0): the virus patches' sound table is our copy em071_15u (record 30's
+                           #        request silenced, the core plays the hum); the reworked Wystones' items
                            # 0.1.4 (4.1.0): GU Gore's virus area effects in every frenzy arc
                            # 0.1.3 (2026-12-06): every aura / start / overcome record tools/frenzy_arc.py adds
                            #        has end mode +0x3a 0, so a timed aura plays out instead of restarting (issue
@@ -29,7 +31,8 @@ version = "0.1.4"          # bump on every published change of its arcs or quest
                            #        red, Khezu's and Deviljho's veins as 4U's), Zinogre's second eye light, the
                            #        Wystones' use effect (4U qe008_024, PEL 2900 / 2901); playtest 4: 4U's spotted
                            #        loop bgm_Find_loop (com 10) as bgm_id 0x909 in bgm_frenzy.stqr
-requires_core = "4.1.0"    # 4.1.0: the virus areas; 3.2.0: the core with the frenzy engine (module/frenzy.c: arc swap, aura, look) and the shared
+requires_core = "5.0.0"    # 5.0.0: the virus patches' hum and the reworked Wystones;
+                           # 4.1.0: the virus areas; 3.2.0: the core with the frenzy engine (module/frenzy.c: arc swap, aura, look) and the shared
                            # packages' quests (module/quest.c)
 requires = ["heavens_mount", "sunken_hollow"]   # 8 of its quests run on Heaven's Mount, 2 on Sunken Hollow (the
                            # [[quest]] tables' map)

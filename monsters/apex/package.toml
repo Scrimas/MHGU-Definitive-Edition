@@ -6,7 +6,8 @@ kind = "monster"
 title = "Apex"
 icon_4u = 122              # the installer's icon: 4U's red OUTBREAK icon of Apex quests (tools/ui_icons.py)
 # 0.0.4 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.0.5"          # bump on every published change of its files
+version = "0.0.6"          # bump on every published change of its files
+                           # 0.0.6 (5.0.0): the virus patches' sound table is our copy em071_15u
                            # 0.0.5 (4.1.0): bank-4 motions, Apex AI grafts, orbs, stomp quake, own bodydata,
                            #        bounce spark, Rajang's boulder def, the virus areas' effects
                            # 0.0.3 (4.0.1): Apex Deviljho's stomps (own copy of stomp family 04) and breath hits
@@ -18,7 +19,7 @@ version = "0.0.5"          # bump on every published change of its files
                            #        the arcs' frenzy eyes self-lit on 4U's textures and constants, Apex Zinogre's
                            #        second eye light, the Wystones' use effect (PEL 2900 / 2901)
                            # 0.0.1: IDs claimed, arcs built, untested
-requires_core = "4.1.0"    # 4.1.0: the Apex actions, orbs, bounce and boulder in the module
+requires_core = "5.0.0"    # 5.0.0: the virus patches' hum; 4.1.0: the Apex actions, orbs, bounce and boulder
 requires = ["frenzy", "heavens_mount", "battlequarters", "sunken_hollow"]   # an Apex is frenzied too (the frenzy
                            # engine) and 11037 has frenzied GU-native bosses (their frenzy arcs); 11391 runs on
                            # Heaven's Mount, 11392 / 11383 / 11385 on Battlequarters, 11394 on Sunken Hollow

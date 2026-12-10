@@ -8,7 +8,7 @@ card = true                # its own installer card, ticked like a monster
 title = "Apex Deviants"
 icon_4u = 122              # the installer's icon: 4U's red OUTBREAK icon of Apex quests, as the Apex package's
 version = "0.1.0"          # bump on every published change of its arcs or quests
-requires_core = "4.2.0"    # the core with the Apex Deviant engine (module/apex_dev.h, frenzy.c s_dev, quest.c lists)
+requires_core = "5.0.0"    # the core with the Apex Deviant engine (module/apex_dev.h, frenzy.c s_dev, quest.c lists)
 requires = ["frenzy"]      # its STQR holds 4U's Apex theme, played while the Deviant is Apex (frenzy.c frenzy_bgm:
                            # pose 8 / 9); weakened (pose 0) GU's own pick plays, for variant 4 the Deviant theme
                            # (the maintainer, 2026-12-09); without it GU's themes would play throughout
