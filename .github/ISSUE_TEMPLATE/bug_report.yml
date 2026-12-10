@@ -11,7 +11,7 @@ body:
       label: Release
       description: With the installer, the release it shows at the top. By hand, the one in the all-in-one zip's name.
       # tools/release.py puts each new release first
-      options: ["4.1.1", "4.1.0", "4.0.2", "4.0.1", "4.0.0", "3.1.1", "3.1.0", "3.0.0", "2.0.0", "Older or not sure"]
+      options: ["5.0.0", "4.1.1", "4.1.0", "4.0.2", "4.0.1", "4.0.0", "3.1.1", "3.1.0", "3.0.0", "2.0.0", "Older or not sure"]
     validations:
       required: true
   - type: dropdown
