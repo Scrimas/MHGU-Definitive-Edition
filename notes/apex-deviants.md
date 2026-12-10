@@ -320,6 +320,18 @@ The look arcs (shared/apex_deviants/tools/look_arc.py: emNNN_14.arc = GU's emNNN
   (Daimyo's; Ceanataur's class derives from his and its PEL list 2 posts on 1, S), Soulseer 3 (its PEL list 1 posts on
   3, S). The s_aura rows post 1013 every 40 f (every 4U Apex MEF, C). Plus the Wystone, Apex bounce and virus patch
   records, as every frenzy / Apex arc.
+- Aura size and place (look_arc.py aura_scale, AURA_SHIFT): the donor's records are sized for its own body, so on
+  Elderfrost (Rajang's aura) it was barely visible (the maintainer, 2026-12-10). Each record's scale and offset are
+  multiplied by the Deviant's body size over the donor's 4U Apex body (the diagonal of the box round the bodydata
+  volumes in bind pose, bone 255 out; same-species pairs measure 0.99..1.05, so 4U and GU units agree, C): Redhelm
+  0.73, Snowbaron 0.78, Stonefist 0.95, Dreadqueen 1.04, Drilltusk 0.76, Silverwind 1.04, Crystalbeard 1.18, Deadeye
+  0.84, Dreadking 1.05, Thunderlord 0.99, Grimclaw 1.03, Hellblade 1.39, Nightcloak 0.58, Rustrazor 0.89, Soulseer
+  1.36, Boltreaver 1.17, Elderfrost 3.82, Bloodbath 1.05. The records on no joint (1030 the body aura, 1027 / 1028 /
+  1031) spawn at the monster's position, its root: side views of the hit volumes with the donor's body scaled at the
+  origin line the legs up on every Deviant but Drilltusk, whose root is at his hind legs with his head and jaw ahead
+  (his volume-weighted centre 460 units ahead of the donor's); his move 230 forward (offline renders of PEL 4030 at
+  0 / 230 / 460, the maintainer's pick; 345 considered). Centring every Deviant on its volume-weighted centre was
+  ruled out: heavy tails pull it back (Soulseer 656, Hellblade 397, Boltreaver 285) and the legs no longer line up.
 
 ### Hardness
 

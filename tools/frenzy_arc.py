@@ -402,12 +402,15 @@ def aura_path(r, e4, groups=()):
     return efl4u2gu.GROUP_EFL[13] % r['file']
 
 
-def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_IDS, groups=(), code=(), joint=None):
+def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_IDS, groups=(), code=(), joint=None,
+         scale=1.0, shift=0.0):
     """[(path, type, bytes)] of the aura's EFLs and their resources, GU's PEL u path and its bytes with the aura records
     appended to list 2, notes. ids / need / groups: the MEF records taken / required and the EFL groups besides the
     species' own (the Apex records 1027 / 1028 / 1030 of group = the 4U Apex em: monsters/apex/tools/build_apex_arc.py);
     code: [(efl path, record)] our module posts, with their own ids (WYSTONE_RECS); joint: the joint of the records 4U
-    puts on one, for another species' skeleton (shared/apex_deviants/tools/look_arc.py)"""
+    puts on one, for another species' skeleton (shared/apex_deviants/tools/look_arc.py); scale: the records' size
+    and offset, for another species' body (look_arc.py aura_scale); shift: forward offset added to the records on no
+    joint, which spawn at the monster's position (look_arc.py AURA_SHIFT)"""
     E = efl4u2gu
     S = E.sources(p4, [])
     mef = 'effect\\mef\\em\\em%03d_0' % EFFECT_FAMILY.get(e4, e4)
@@ -433,6 +436,8 @@ def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_I
             assert not E.check_efl(new[path][1])[1], path
             need |= set(E.efl_paths(d4))
         if joint is not None and r['joint'] >= 0: r = dict(r, joint=joint)
+        if scale != 1.0: r = dict(r, pos=tuple(x * scale for x in r['pos']), scl=tuple(x * scale for x in r['scl']))
+        if shift and r['joint'] < 0: r = dict(r, pos=(r['pos'][0], r['pos'][1], r['pos'][2] + shift))
         rec = bytearray(E.pel_record(path, dict(r, id=r['id'] + AURA_PEL), S, motion=True, mef_rotation=True))
         # end mode +0x3a 0: the effect plays out. These are code posts nothing stops, and PEL_TAIL_PREV's 1 restarts
         # the effect each time it ends, so every post of the timer lived on: Khezu's aura piled up until his own
@@ -440,8 +445,9 @@ def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_I
         # 2026-12-04). 4U posts these again on its timer (0x919f38)
         rec[1 + rec[0] + 2 + 0x3a] = 0
         body2 += bytes(rec)
-        notes.append('aura: MEF %d -> PEL u list 2 record %d, %s element %d, joint %d, every %g f' % (
-            r['id'], r['id'] + AURA_PEL, path.split('\\')[-1], r['k'], r['joint'], r['interval']))
+        notes.append('aura: MEF %d -> PEL u list 2 record %d, %s element %d, joint %d, every %g f, scale %.2f, offset %s' % (
+            r['id'], r['id'] + AURA_PEL, path.split('\\')[-1], r['k'], r['joint'], r['interval'], r['scl'][0],
+            [round(x) for x in r['pos']]))
     for path, r in code:
         if path not in new:
             d4 = S[(path, E.T['EFL'])]

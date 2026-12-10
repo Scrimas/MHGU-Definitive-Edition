@@ -11,7 +11,8 @@ kept (as the frenzy arcs), with:
          copied) on a copy of the eye material with albedo RED and emission 1, hidden in every parts state:
          module/frenzy.c s_dev shows that group and hides GU's eye groups while Apex. No eye mesh: no red eye
   aura   the donor's 4U MEF records 1013 (the head smoke, moved to the Deviant's head joint HEAD), 1027 / 1028 / 1030 /
-         1031 from its 4U Apex arc (frenzy_arc.aura), the Wystone and Apex bounce records, the virus patches
+         1031 from its 4U Apex arc (frenzy_arc.aura), sized to the Deviant (aura_scale) and moved by AURA_SHIFT, the
+         Wystone and Apex bounce records, the virus patches
   hard   bodydata flag 4 of +12 (the Apex hardness module/frenzy.c's bounce reads; GU leaves the bit unused, its own
          set bits on Diablos and Bloodbath are 4U leftovers, notes "Hardness"): Grimclaw, Thunderlord and Bloodbath
          take their base's 4U Apex set by the twin match of monsters/apex/tools/build_apex_arc.py (C); the other 15
@@ -65,6 +66,11 @@ DEVIANTS = {
     'Bloodbath': ('em007_04', 'diablos', (37,), 3),
 }
 TINT = {}                       # name: (r, g, b) albedo at full Apex, the maintainer's pick from the previews
+# name: forward offset of the aura records 4U puts on no joint (they spawn at the monster's position, its root). The
+# other Deviants' legs line up with their donor's scaled body, so 4U's spot fits them; Drilltusk's root is at his hind
+# legs with most of his body (head and jaw) ahead of it, so the donor's aura sat under his tail (side views of the hit
+# volumes and offline renders of PEL 4030 at 0 / 230 / 460: the maintainer picked 230, 2026-12-10)
+AURA_SHIFT = {'Drilltusk': 230.0}
 RED = (1.0, 0.12, 0.12)         # the red eye's albedo (x the eye texture), G
 LV2 = ('Normal_to_VirusLv2', 'VirusLv2_to_Normal')    # the only two: a Deviant is Apex or normal (frenzy.c s_to)
 APEX_MEF = (1013, 1027, 1028, 1030, 1031)
@@ -246,6 +252,23 @@ def hardness(name, dg, body, e4b, e4a):
     return bytes(out), notes
 
 
+def body_size(mod_data, body):
+    """the diagonal of the box round a model's bodydata volumes in bind pose, bone 255 (the whole-body spheres round
+    the origin) left out"""
+    recs = [r for r in records(body) if struct.unpack_from('<H', r, 0)[0] != 255]
+    P = np.array([p + s * rad for a, b, rad in build_apex_arc.volumes(mod_data, recs) for p in (a, b) for s in (-1, 1)])
+    return float(np.linalg.norm(P.max(0) - P.min(0)))
+
+
+def aura_scale(dg, body, e4b, e4a):
+    """the Deviant's body size over its donor's 4U Apex body: the donor's aura records are sized for its own body,
+    and on Elderfrost (3.8 x Rajang's) the aura was barely visible (the maintainer, 2026-12-10). Same-species pairs
+    measure 0.99..1.05 (Thunderlord / Zinogre, Grimclaw / Tigrex, Bloodbath / Diablos), so the units agree"""
+    _, ents4 = arc_4u(e4a)
+    m4 = next(d for p, t, d in ents4 if (p, t) == ('enemy\\em%03d\\mod\\em%03d' % (e4b, e4b), T['MOD']))
+    return body_size(dg, body) / body_size(m4, emdata4u.bodydata(emdata4u.load_4u('em%03d' % e4a)['emd'], 8))
+
+
 def build(name, rgb=None, red=RED):
     gid, donor, eyes, head = DEVIANTS[name]
     e4b, e4a = DONORS[donor]
@@ -267,9 +290,12 @@ def build(name, rgb=None, red=RED):
         mats, notes = [mat], notes + n
     mrl_out = frenzy_arc.gu_mrl(rgb_, rg, (), mats, anims)
     p4a, _ = arc_4u(e4a)
+    body_path = 'enemy\\body_data\\%s_bodydata' % gid
+    scale = aura_scale(dg, G[(body_path, T_BODY)], e4b, e4a)
     res, pel, pel_out, n = frenzy_arc.aura(gid, e4b, p4a, ents, ids=APEX_MEF, need=APEX_MEF, groups=(e4a,),
-                                           code=frenzy_arc.WYSTONE_RECS + frenzy_arc.APEX_BOUNCE_RECS, joint=head)
-    notes += n
+                                           code=frenzy_arc.WYSTONE_RECS + frenzy_arc.APEX_BOUNCE_RECS, joint=head,
+                                           scale=scale, shift=AURA_SHIFT.get(name, 0.0))
+    notes += ['aura: x%.2f, the body size over the donor\'s' % scale] + n
     assert not {(p, t) for p, t, _ in ents} & {(p, t) for p, t, _ in res}, '%s: GU has an aura resource path' % gid
     out = []
     for p, t, d in ents:
@@ -280,7 +306,6 @@ def build(name, rgb=None, red=RED):
         elif (p, t) == (stem, T['MOD']): d = mod_out
         elif (p, t) == (stem, T['XFS']): d = xfs
         out.append((p, t, d))
-    body_path = 'enemy\\body_data\\%s_bodydata' % gid
     body, n = hardness(name, dg, G[(body_path, T_BODY)], e4b, e4a)
     notes += n
     out = [(p, t, body if (p, t) == (body_path, T_BODY) else d) for p, t, d in out]
