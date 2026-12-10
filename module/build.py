@@ -441,6 +441,11 @@ HOOKS = [
     ('wystone_arts', 0x2A2720),    # Hunter Arts gauge add (player, points): Focus x1.5
     ('wystone_stamina', 0x2A3E50), # every stamina change (player, flag, s0): Focus recovery, Impact costs
     ('wystone_guard', 0x2A5EBC),   # guard stamina cost (player, r1, s0): Bulwark x0.5
+    ('wystone_part', 0x9D800),     # part damage add 0x9d6f8 at its float value: Breaker x1.3
+    ('wystone_ko', 0x9DB54),       # monster stun add (monster, part, _, value): Impact x1.5
+    ('wystone_exhaust', 0x9DBE4),  # monster exhaust add 0x9dbcc at its add (r3 = value): Impact x1.5
+    ('wystone_mount', 0x9DBF8),    # monster mount build-up (monster, hit, value, hunter): Rider x1.5
+    ('wystone_ride', 0x2F6778),    # the hunter's ride gauge add (player, points): Rider x1.5
     ('wystone_whet_jump', 0x2D6700),  # Whetstone action 0x2d6634 step 1: a stone's use takes the frame-96 jump (MID_EXIT)
     ('wystone_whet_use', 0x2D67A8),   # its frame 260 past the 0x3a5ed0 test: the stone activates (MID_EXIT)
     ('wystone_whet_se', 0x2D68CC),    # its frame 274: no weapon sound for a stone (4U plays none there) (MID_EXIT)

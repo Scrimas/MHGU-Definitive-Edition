@@ -61,7 +61,9 @@
  *  - wystone_status 0x9d8c0 (0x9d8b4 = uFestaEnemy vt+0x40c, the status build-up add that both handlers call per
  *    attack+0x40 status bit after the damage; C): skipped for the monster of the last hunter hit while that hit was
  *    Apex without Element (4U skips its status blocks 0xbeb52c / 0xbeba2c / 0xbec6d8); a hit from another source ends
- *    it (frenzy.c's site marks, S: the other handlers add statuses after their 0x9d6f8 call, as 0x176ad0).
+ *    it (frenzy.c's site marks, S: the other handlers add statuses after their 0x9d6f8 call, as 0x176ad0). The
+ *    rework scales it (50 % on Apex with a stone, Status x1.5): the value is its first stack argument, plus r3 for
+ *    ids 0..10 (C); until the rework only r3 was scaled, which no build-up uses, so only the skip worked.
  *  - wystone_brace 0x1793f8 (the hunter damage-taken calc 0x178b00 = 4U 0xbe8dfc, W, at its float -> int of the
  *    damage, where both its attack-kind paths meet; r4 = the attack kind, r9 = the hunter, sp+0x54 = its r0, the
  *    attacker S, stored at 0x178c3c and reloaded into r10 at 0x1793f4; sp+0x44 holds the attack's motion value,
@@ -149,6 +151,9 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define RALLY_TO       0.6f
 #define RALLY_STAMINA  150.0f   /* max stamina -25 (GU's internal unit is 6 per displayed point, S) */
 #define OVERDRIVE_HP   4.0f     /* per second */
+#define BREAKER_PART   1.3f     /* part damage */
+#define IMPACT_RATE    1.5f     /* stun and exhaust */
+#define RIDER_RATE     1.5f     /* mount build-up and the hunter's ride gauge */
 /* the hunter (C unless marked): s16 health +0x13d6, its max +0x13d8, the red health top +0x13da; f32 stamina +0x13e0,
  * its max +0x13e4, which GU keeps in [150, 900] */
 #define PL_HP          0x13d6
@@ -225,7 +230,7 @@ static struct { uint8_t *spr; float size[2], y, rect[4]; uint32_t colour; uint8_
 static uint8_t s_seen[2];       /* the state + 1 the window last logged per local slot, 0 = none yet this quest */
 
 /* the last hunter hit the damage hooks saw (frenzy_hit's term) and the monster whose statuses it blocks */
-static struct { void *monster, *hunter; int32_t mv; uint32_t kind; } s_hit;
+static struct { void *monster, *hunter, *target; int32_t mv; uint32_t kind; } s_hit;   /* target: not taken */
 static struct { void *monster; float k; } s_status;   /* the status factor of the last hunter hit on that monster */
 
 int wystone_item(int type)
@@ -276,7 +281,7 @@ static void *local_hunter(void)
 void wystone_quest_start(void)
 {
     for (int i = 0; i < HUNTERS; i++) s_h[i].pl = 0;      /* add() sets up the rest */
-    s_hit.monster = s_status.monster = 0;
+    s_hit.monster = s_hit.target = s_hit.hunter = s_status.monster = 0;
     s_seen[0] = s_seen[1] = 0;
 }
 
@@ -461,7 +466,7 @@ int wystone_hit_take(void *monster, void **hunter, int32_t *mv, uint32_t *kind)
 
 void wystone_hit_other(void)
 {
-    s_status.monster = 0;
+    s_status.monster = s_hit.monster = 0;
 }
 
 /* 0x2f80f8 (pl, u16 *kind, u16 *action, flags; stack: _, item, ..) at its entry: a stone of the local hunter's
@@ -538,7 +543,8 @@ void wystone_factors(const uint8_t *atk, void *monster, float *out)
     void *hunter = *(void **)(atk + (atk[0x10] && !atk[0x6e] ? 0x70 : 0xc));
     int f = frenzy_active(monster), level, any;
     out[0] = out[1] = 1.0f;
-    s_hit.monster = monster, s_hit.hunter = hunter, s_hit.mv = FIELD(int16_t, atk, 56), s_hit.kind = atk[0x3a];
+    s_hit.monster = s_hit.target = monster, s_hit.hunter = hunter, s_hit.mv = FIELD(int16_t, atk, 56);
+    s_hit.kind = atk[0x3a];
     s_status.monster = 0;
     if (!hunter) return;
     if (frenzy_apex_state(monster, &level) == 2) recharge_cut(hunter, level);
@@ -587,16 +593,19 @@ __attribute__((naked)) int wystone_dmg_s_c(uint32_t *r)
                      "vadd.f32 s0, s18, s20\n bl wystone_dealt\n add sp, sp, #8\n mov r0, #0\n pop {r4, pc}");
 }
 
-/* 0x9d8b4 (monster, hunter index, status, value, ..) at 0x9d8c0, before 0x9d8c4 keeps r3 (C): r0 = the monster */
+/* 0x9d8b4 (monster, part, status, r3, value on the stack, ..) at 0x9d8c0, before 0x9d8c4 keeps r3 (C) */
 int wystone_status_c(uint32_t *regs)
 {
-    int32_t v = (int32_t)regs[R3];
+    /* the value is the first stack argument (+ r3 for ids 0..10, 0x9d9a0); r3 alone reached none of the build-ups
+     * (ids 11..15 add only the stack one, 0x9d970, C) */
+    int32_t *arg = &FIELD(int32_t, STACK(regs), 0x30), v = (int32_t)regs[R3];
     if (!s_status.monster || (void *)regs[R0] != s_status.monster) return 0;
 #ifdef TEST_FRENZY
-    logf("wystone: Apex hit: status %u +%d x%d%%", regs[R2], v, (int)(s_status.k * 100));
+    logf("wystone: hit: status %u +%d +%d x%d%%", regs[R2], *arg, v, (int)(s_status.k * 100));
 #endif
     if (s_status.k <= 0.0f) return 1;                   /* MID_EXIT 0x9db10: its epilogue */
     regs[R3] = (uint32_t)(int32_t)((float)v * s_status.k);
+    *arg = (int32_t)((float)*arg * s_status.k);
     return 0;
 }
 
@@ -643,6 +652,63 @@ HI_ENTRY(wystone_blight)
         logf("wystone: Element malus: blight %d lasts %d -> %d f", i, (int)*t, (int)(*t * ELEMENT_BLIGHT));
         *t *= ELEMENT_BLIGHT;
     }
+    return 0;
+}
+
+/* a bonus of the stone type for the hunter of the last hunter hit, on a frenzied or Apex monster (as 4U's stones) */
+static int hit_bonus(uint32_t type)
+{
+    return s_hit.hunter && frenzy_active(s_hit.target) && wystone_active(s_hit.hunter, type);
+}
+
+/* Breaker: 0x9d6f8 (monster r5, part, value, mode) at its float value s0, the part damage before the monster's rate
+ * (C); s_hit.monster is this hit's only while it is a hunter's (wystone_hit_other) */
+int wystone_part_c(uint32_t *regs)
+{
+    if ((void *)regs[R5] == s_hit.monster && hit_bonus(WYSTONE_BREAKER))
+        ((float *)(void *)(regs - 16))[0] *= BREAKER_PART;
+    return 0;
+}
+
+static uint32_t scaled(uint32_t v, float k)
+{
+    return (uint32_t)(int32_t)((float)(int32_t)v * k);
+}
+
+/* Impact: stun 0x9db54 (monster, part, _, r3 = value) and exhaust 0x9dbcc (its add at 0x9dbe4: r3 = value) from the
+ * two hunter handlers, by return address (melee 0x177d20 / 0x177da0, shot 0x174750 / 0x174770, C) */
+int wystone_ko_c(uint32_t *regs)
+{
+    uint32_t from = regs[LR] - MAIN_BASE;
+    if ((from == 0x177d20 || from == 0x174750) && (void *)regs[R0] == s_hit.target && hit_bonus(WYSTONE_IMPACT)) {
+        regs[R3] = scaled(regs[R3], IMPACT_RATE);
+        if (regs[R3] > 0xff) regs[R3] = 0xff;           /* a u8 argument (S) */
+    }
+    return 0;
+}
+
+int wystone_exhaust_c(uint32_t *regs)
+{
+    uint32_t from = regs[LR] - MAIN_BASE;
+    if ((from == 0x177da0 || from == 0x174770) && hit_bonus(WYSTONE_IMPACT)) regs[R3] = scaled(regs[R3], IMPACT_RATE);
+    return 0;
+}
+
+/* Rider: the mount build-up 0x9dbf8 (monster, hit, r2 = value, hunter index) from the two hunter handlers (melee
+ * 0x178000, shot 0x174888, C); the hunter's ride gauge 0x2f6778(player, r1 = points), after nothing: its Mounting
+ * skills come inside (C) */
+int wystone_mount_c(uint32_t *regs)
+{
+    uint32_t from = regs[LR] - MAIN_BASE;
+    if ((from == 0x178000 || from == 0x174888) && (void *)regs[R0] == s_hit.target && hit_bonus(WYSTONE_RIDER))
+        regs[R2] = scaled(regs[R2], RIDER_RATE);
+    return 0;
+}
+
+int wystone_ride_c(uint32_t *regs)
+{
+    if ((int32_t)regs[R1] > 0 && wystone_active((void *)regs[R0], WYSTONE_RIDER))
+        regs[R1] = scaled(regs[R1], RIDER_RATE);
     return 0;
 }
 
