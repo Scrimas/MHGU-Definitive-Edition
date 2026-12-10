@@ -27,8 +27,8 @@
  * confirm, greyed-entry refusal and help line see GU's entries; wui_grey moves GU's greyed rows, wui_row writes our
  * label and GU's labels one row lower and draws the tenth row the loop (fixed 0..8) leaves out. Confirming ours
  * opens a sub-list (subtype 6, which GU's text switch skips) of two rows, one per slot, showing the slot's stone; A
- * on a slot opens a picker in the same window, four times as wide (its SclX x 4): the 4 x 4 grid below, column 0 on
- * GU's sub rows, columns 1..3 on gui_patch's copies of the sub rows and lines; left / right change the column; A
+ * on a slot opens a picker in the same window, twice as wide (its SclX x 2) and moved up: the 2 x 8 grid below,
+ * column 0 on GU's six sub rows and two copies, column 1 on gui_patch's copies; left / right change the column; A
  * picks (a type the other slot holds is refused with GU's refusal SE 3: 4U never equips one type twice), B goes
  * back to the slots, B there back to the top list. The bottom help line shows the highlighted stone's item
  * description (our own text on the entry and on "No Wystone"): GU's help object (the UI manager
@@ -41,9 +41,12 @@
  * +0x3696 / +0x3697 their levels (1 / 2) before the Wystone rework (WYSTONES.md: no levels; now unread); a type of 0 =
  * no stone. Types 5..15 are the rework's stones (4U's Proto Drive, type 5, was never offered: 4U, C).
  *
- * The rework's picker (the maintainer's choice, 2026-12-10): a 4 x 4 grid, No Wystone then the 15 stones row by row
- * (s_order). Column 0 is GU's sub rows; gui_patch adds three columns of four row copies and their line copies, the
- * window's SclX x 4, each column one window width further right. */
+ * The rework's picker (the maintainer's choice after the 4 x 4 grid's playtest, 2026-12-10: 4 x 4 covered the screen):
+ * 2 columns x 8 rows, No Wystone then the 15 stones column by column (s_order). Column 0 is GU's six sub rows
+ * (Anm_mesS_00..05, 36 px apart) and two copies of Anm_mesS_05 one and two rows lower; column 1 is eight copies one
+ * window width further right; the lines past GU's five are copies of Anm_line_s five rows lower. Up / down are ours
+ * (GU's sub-cursor never reached a fifth row in an earlier build, notes "Not settled"), and the sub window (Null_sub,
+ * element 15) sits six rows higher while the picker is open, its top on the menu's first row (wui_subpos). */
 #include <stdint.h>
 #include "util.h"
 #include "game.h"
@@ -95,13 +98,19 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define NONE        0xffffffffu
 #define OUR_CASE    9            /* +0x74 while our sub-list is open: past GU's cases 0..8 (their bhi skips it) */
 #define OUR_SUBTYPE 6            /* +0x9c: GU's subtypes are 1..5 (0x5c22d8) */
-#define GRID_ROWS   4            /* the picker's grid (header) */
-#define GRID_COLS   4
-#define ADD_N       (2 + (GRID_COLS - 1) * (GRID_ROWS + 1))   /* the instances gui_patch adds (s_add) */
+#define GRID_ROWS   8            /* the picker's grid (header) */
+#define GRID_COLS   2
+#define SUB_ROWS    6            /* GU's sub rows */
+#define LINE_ROWS   5            /* a line copy's offset: GU's lines end between rows 4 and 5 */
+#define ADD_N       15           /* the instances gui_patch adds (s_add) */
 #define ROW9_INST   GU_INSTS          /* its copies: the tenth row, */
 #define LINE9_INST  (GU_INSTS + 1)    /* the tenth line, */
-#define COL_INST(c, r) (GU_INSTS + 2 + ((c) - 1) * GRID_ROWS + (r))   /* column c's (1..3) rows, */
-#define COL_LINE(c) (GU_INSTS + 2 + (GRID_COLS - 1) * GRID_ROWS + (c) - 1)   /* their lines */
+#define COL0_INST   (GU_INSTS + 2)    /* column 0's rows 6, 7, */
+#define COL1_INST   (GU_INSTS + 4)    /* column 1's rows 0..7, */
+#define COL0_LINE   (GU_INSTS + 12)   /* column 0's lines past GU's, */
+#define COL1_LINE   (GU_INSTS + 13)   /* column 1's lines (GU's five, then the rest) */
+#define BTN_UP      0x10010u     /* d-pad / stick up (the cursor table 0x162d0c0 row 1) */
+#define BTN_DOWN    0x40040u
 #define WINDOW_UNIT 20.0f        /* window_main.gui: Pol_Bg's Size 20 x 20, scaled by the instance's SclX / SclY */
 #define LIST_WINDOW 0x6c         /* cUIOListWindow: its window instance (setCount 0x5c5518), */
 #define LIST_LINE   0x7c         /* its lines' instance, */
@@ -110,8 +119,6 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define LIST_CURSOR 0x88         /* its cursor frame instance (0x5c56e8: only its PosY is set) */
 #define BTN_LEFT    0x80080u     /* d-pad / stick left (the cursor table 0x162d0c0 rows 2 / 6) */
 #define BTN_RIGHT   0x20020u     /* d-pad / stick right */
-#define BTN_UPDOWN  0x50u        /* the cursor's mode 1: up / down (table 0x162d0c0 row 1) */
-#define CURSOR_COUNT 0x2c        /* cursor vt: the rows the move wraps at (0x54f2e8) */
 #define UI_MGR      0x1899458u   /* the UI manager (0x65e5e0's GOT 0x1838bd8) */
 #define HELP_OBJ    4            /* the help line's object (0x65e5f4) */
 #define HELP_TEXT   0x64         /* its text setter (0x642a54) */
@@ -176,14 +183,14 @@ static const struct { const char *entry, *none, *entry_help, *none_help; } s_tex
     { "管理抗龙石", "无抗龙石", "选择出发狩猎时携带的抗龙石。", "此栏位不携带抗龙石。" },
 };
 
-/* the picker's cells after "No Wystone", row by row: 4U's four in the maintainer's order, then the rework's */
+/* the picker's cells after "No Wystone", column by column: 4U's four in the maintainer's order, then the rework's */
 static const uint8_t s_order[WYSTONE_TYPES] = {
     WYSTONE_BRACE, WYSTONE_FORCE, WYSTONE_ELEMENT, WYSTONE_DRIVE, WYSTONE_FOCUS, WYSTONE_SIPHON, WYSTONE_BREAKER,
     WYSTONE_EVADE, WYSTONE_BULWARK, WYSTONE_WARD, WYSTONE_STATUS, WYSTONE_IMPACT, WYSTONE_RALLY, WYSTONE_RIDER,
     WYSTONE_OVERDRIVE,
 };
 _Static_assert(GRID_ROWS * GRID_COLS == WYSTONE_TYPES + 1, "a cell per stone and No Wystone");
-static const uint8_t s_sub_elem[GRID_ROWS] = { 18, 19, 20, 21 };   /* the sub-list rows (0x5c22d8) */
+static const uint8_t s_sub_elem[SUB_ROWS] = { 18, 19, 20, 21, 29, 30 };   /* the sub-list rows (0x5c22d8) */
 
 static uint32_t s_lang;          /* items.c LANGS index */
 static uint32_t s_count;         /* menu entries with ours (GU's count + 1), 0 = no entry */
@@ -247,7 +254,13 @@ static const char *slot_text(int slot, int k)
 }
 
 /* the stone of the picker's cell (row r, column c): 0 = No Wystone */
-static int cell_type(int r, int c) { return r * GRID_COLS + c ? s_order[r * GRID_COLS + c - 1] : 0; }
+static int cell_type(int r, int c) { return c * GRID_ROWS + r ? s_order[c * GRID_ROWS + r - 1] : 0; }
+
+/* the GUI instance of the picker's cell (r, c) */
+static uint32_t cell_inst(int r, int c)
+{
+    return c ? COL1_INST + (uint32_t)r : r < SUB_ROWS ? s_sub_elem[r] : COL0_INST + (uint32_t)(r - SUB_ROWS);
+}
 
 /* the picker's cell (r, c) (k as slot_text) */
 static const char *pick_text(int r, int c, int k)
@@ -340,15 +353,16 @@ static void gui_insert(uint8_t *out, uint32_t *size, uint32_t at, const uint8_t 
 static const struct { uint8_t src, link, rows; char name[12]; } s_add[ADD_N] = {
     { 31, 31, 1, "Anm_mesM_09" },                 /* the tenth row (Anm_mesM_08's copy) */
     { LINE_INST, LINE_INST, 9, "Anm_line_09" },   /* the tenth line (Anm_line plays the one-line sequence 0) */
-    /* the picker's columns 1..3: Anm_mesS_00 .. 03 each, chained after mesS_05 */
-    { 18, 30, 0, "Anm_mesS_06" }, { 19, COL_INST(1, 0), 0, "Anm_mesS_07" },
-    { 20, COL_INST(1, 1), 0, "Anm_mesS_08" }, { 21, COL_INST(1, 2), 0, "Anm_mesS_09" },
-    { 18, COL_INST(1, 3), 0, "Anm_mesS_10" }, { 19, COL_INST(2, 0), 0, "Anm_mesS_11" },
-    { 20, COL_INST(2, 1), 0, "Anm_mesS_12" }, { 21, COL_INST(2, 2), 0, "Anm_mesS_13" },
-    { 18, COL_INST(2, 3), 0, "Anm_mesS_14" }, { 19, COL_INST(3, 0), 0, "Anm_mesS_15" },
-    { 20, COL_INST(3, 1), 0, "Anm_mesS_16" }, { 21, COL_INST(3, 2), 0, "Anm_mesS_17" },
-    /* their lines (Anm_line_s), chained after it */
-    { 24, 24, 0, "Anm_line_s2" }, { 24, COL_LINE(1), 0, "Anm_line_s3" }, { 24, COL_LINE(2), 0, "Anm_line_s4" },
+    /* the picker's rows: column 0's 6 and 7 (Anm_mesS_05 one and two rows lower), column 1's 0..7, chained after
+     * mesS_05 */
+    { 30, 30, 1, "Anm_mesS_06" }, { 30, COL0_INST, 2, "Anm_mesS_07" },
+    { 18, COL0_INST + 1, 0, "Anm_mesS_08" }, { 19, COL1_INST, 0, "Anm_mesS_09" },
+    { 20, COL1_INST + 1, 0, "Anm_mesS_10" }, { 21, COL1_INST + 2, 0, "Anm_mesS_11" },
+    { 29, COL1_INST + 3, 0, "Anm_mesS_12" }, { 30, COL1_INST + 4, 0, "Anm_mesS_13" },
+    { 30, COL1_INST + 5, 1, "Anm_mesS_14" }, { 30, COL1_INST + 6, 2, "Anm_mesS_15" },
+    /* their lines (Anm_line_s), chained after it: column 0's past GU's, column 1's GU's and the rest */
+    { 24, 24, LINE_ROWS, "Anm_line_s2" }, { 24, COL0_LINE, 0, "Anm_line_s3" },
+    { 24, COL1_LINE, LINE_ROWS, "Anm_line_s4" },
 };
 /* GU's layout (GU's and HD UI v4's menu_left) */
 static const struct { uint8_t i; char name[12]; } s_layout[] = {
@@ -452,9 +466,9 @@ static void gui_patch(uint8_t *res)
     ((void (*)(void *, void *))(*(uint32_t **)res)[RES_FREE / 4])(res, f);
     FIELD(uint8_t *, res, 0x64) = out;
     s_gui_n = n + ADD_N;
-    logf("wystone ui: menu_left patched: %u -> %u instances, %u -> %u params, row %u, line %u, picker columns %u..%u, "
-         "lines %u..%u, %u -> %u bytes", n, n + ADD_N, P, P + np, ROW9_INST, LINE9_INST, COL_INST(1, 0),
-         COL_INST(GRID_COLS - 1, GRID_ROWS - 1), COL_LINE(1), COL_LINE(GRID_COLS - 1), G32(f, 8), size);
+    logf("wystone ui: menu_left patched: %u -> %u instances, %u -> %u params, row %u, line %u, picker rows %u..%u, "
+         "lines %u..%u, %u -> %u bytes", n, n + ADD_N, P, P + np, ROW9_INST, LINE9_INST, COL0_INST, COL1_INST + 7,
+         COL0_LINE, COL1_LINE + 1, G32(f, 8), size);
 }
 
 /* The fixup runs once per .gui load, and a hook inside it kept the whole 4.7 KB function in MHGU Recomp's interpreter:
@@ -596,10 +610,17 @@ HI_ENTRY(wui_row)
     return 0;
 }
 
+/* the line copy l (COL0_LINE.., its base row b): line k between rows b + k and b + k + 1, as GU shows its own */
+static void line_show(void *gui, const uint8_t *list, uint32_t l, uint32_t b, int on)
+{
+    for (uint32_t k = 0; k < FIELD(uint32_t, list, LIST_LINES); k++)
+        gui_show(gui, l, FIELD(uint32_t *, list, LIST_LINE_OBJ)[k], on && b + k + 1 < GRID_ROWS);
+}
+
 /* 0x5c25cc (the menu's sub-list texts done, r8 the menu; every frame, any sub-list or none): our sub-list's rows; the
- * picker's window GRID_COLS wide with its columns (gui_patch's copies, column c c window widths to the right, their
- * lines as GU shows the left column's, the cursor frame on the cursor's column, each cell coloured by the cursor
- * cell); any other time GU's width and cursor frame back and the added columns hidden */
+ * picker's window GRID_COLS wide with its cells (GU's sub rows and gui_patch's copies, column 1 one window width to
+ * the right, the lines past GU's, the cursor frame on the cursor's column, each cell coloured by the cursor cell);
+ * any other time GU's width and cursor frame back and the copies hidden */
 HI_ENTRY(wui_subtext)
 {
     uint8_t *menu = (uint8_t *)hi[2], *list = FIELD(uint8_t *, menu, 0xb4);
@@ -613,10 +634,7 @@ HI_ENTRY(wui_subtext)
             gui_set_x(gui, FIELD(uint32_t, list, LIST_CURSOR), s_curx);
             s_wide = 0;
         }
-        for (int c = 1; c < GRID_COLS; c++) {
-            for (int r = 0; r < GRID_ROWS; r++) row_show(gui, COL_INST(c, r), 0);
-            row_show(gui, COL_LINE(c), 0);
-        }
+        for (uint32_t i = COL0_INST; i <= COL1_LINE + 1; i++) row_show(gui, i, 0);
         if (ours)
             for (int r = 0; r < 2; r++) set_text(menu, s_sub_elem[r], slot_text(r, 0));
         return 0;
@@ -632,23 +650,34 @@ HI_ENTRY(wui_subtext)
     float w = WINDOW_UNIT * s_sclx;
     gui_set_sclx(gui, FIELD(uint32_t, list, LIST_WINDOW), GRID_COLS * s_sclx);
     gui_set_x(gui, FIELD(uint32_t, list, LIST_CURSOR), s_curx + (float)s_col * w);
-    for (int r = 0; r < GRID_ROWS; r++) {
-        set_text(menu, s_sub_elem[r], pick_text(r, 0, 0));
-        ui_colour(menu, s_sub_elem[r], 1, row_colour(menu[0xad + r], !s_col && r == s_row, 0, 0));
-    }
-    for (int c = 1; c < GRID_COLS; c++) {
+    for (int c = 0; c < GRID_COLS; c++)
         for (int r = 0; r < GRID_ROWS; r++) {
-            gui_set_x(gui, COL_INST(c, r), (float)c * w);
-            row_show(gui, COL_INST(c, r), 1);
-            set_text(menu, COL_INST(c, r), pick_text(r, c, 0));
-            ui_colour(menu, COL_INST(c, r), 1, row_colour(menu[0xad + r], s_col == c && r == s_row, 0, 0));
+            uint32_t i = cell_inst(r, c);
+            if (i >= COL0_INST) {
+                gui_set_x(gui, i, (float)c * w);
+                row_show(gui, i, 1);
+            }
+            set_text(menu, i, pick_text(r, c, 0));
+            /* 0x5c4160 gives GU's six sub rows one flag (+0xad..), so the copies take row 0's */
+            ui_colour(menu, i, 1, row_colour(menu[0xad], s_col == c && r == s_row, 0, 0));
         }
-        gui_set_x(gui, COL_LINE(c), (float)c * w);
-        row_show(gui, COL_LINE(c), 1);
-        for (uint32_t k = 0; k < FIELD(uint32_t, list, LIST_LINES); k++)
-            gui_show(gui, COL_LINE(c), FIELD(uint32_t *, list, LIST_LINE_OBJ)[k],
-                     k < FIELD(uint32_t, list, LIST_N) && k < GRID_ROWS);
+    gui_set_x(gui, COL1_LINE, w);
+    gui_set_x(gui, COL1_LINE + 1, w);
+    for (uint32_t l = COL0_LINE; l <= COL1_LINE + 1; l++) {
+        row_show(gui, l, 1);
+        line_show(gui, list, l, l == COL1_LINE ? 0 : LINE_ROWS, 1);
     }
+    return 0;
+}
+
+/* 0x5c2640 (the sub window Null_sub's PosY in s0 = menu +0xc0 + the cursor row x the row spacing +0x58, before
+ * 0x545ac0 sets it; r8 the menu): the picker's window OUR_ROW rows higher, its top on the menu's first row, so its
+ * eight rows end inside the menu's ten */
+HI_ENTRY(wui_subpos)
+{
+    const uint8_t *menu = (const uint8_t *)hi[2];
+    if (s_pick < 0 || FIELD(uint32_t, menu, 0x98) != 0 || FIELD(uint32_t, menu, 0x9c) != OUR_SUBTYPE) return 0;
+    ((float *)(regs - 16))[0] -= (float)OUR_ROW * FIELD(float, menu, 0x58);
     return 0;
 }
 
@@ -701,7 +730,7 @@ static void pick_open(uint8_t *box, int k)
         if (s_order[i] == t) cell = i + 1;
     s_pick = k;
     sub_open(box, GRID_ROWS, 0);
-    pick_cursor(box, cell % GRID_COLS, cell / GRID_COLS);
+    pick_cursor(box, cell / GRID_ROWS, cell % GRID_ROWS);
 }
 
 /* A on the picker's cell (r, s_col): the slot takes that stone (No Wystone: none) unless the other slot holds its
@@ -762,17 +791,17 @@ int wui_sub_c(uint32_t *regs)
             pick_cursor(box, c, r);
             play_se(0, 6);
         }
+    } else if (s_pick >= 0) {
+        if (rep & (BTN_UP | BTN_DOWN)) {
+            r = (r + (rep & BTN_DOWN ? 1 : GRID_ROWS - 1)) % GRID_ROWS;
+            pick_cursor(box, s_col, r);
+            play_se(0, 6);
+        }
     } else {
-        static uint32_t s_n;
-        uint8_t *cur = box + 0x150;
-        cursor_move(cur, rep);
+        cursor_move(box + 0x150, rep);
         r = (box[0x15e] * FIELD(uint16_t, box, 0x160) + box[0x15d]) & 0xffff;
         FIELD(uint32_t, box, 0x84) = (uint32_t)r;
         s_row = r;
-        if (s_pick >= 0 && (rep & BTN_UPDOWN) && ++s_n <= 40)     /* playtest 2: the 5th row never reached */
-            logf("wystone ui: picker row %d: cursor rows %u, total %u, page %u of %u, count %u", r, cur[0xe],
-                 FIELD(uint16_t, cur, 0x14), FIELD(uint16_t, cur, 0x10), FIELD(uint16_t, cur, 0x12),
-                 ((uint32_t (*)(void *))(*(uint32_t **)cur)[CURSOR_COUNT / 4])(cur));
     }
     help(s_pick < 0 ? slot_text(r & 1, 1) : pick_text(r < GRID_ROWS ? r : 0, s_col, 1));
     return 0;

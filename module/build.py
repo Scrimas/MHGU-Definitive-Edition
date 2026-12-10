@@ -469,7 +469,8 @@ HOOKS = [
     ('wui_restore_b', 0x7145DC),   # 0x714598's row from +0x70, the same (MID_EXIT)
     ('wui_grey', 0x713CAC),        # the box setup's greyed rows: GU's rows 6..8 one lower (MID_EXIT)
     ('wui_row', 0x5C20F8),         # the menu's row loop past each row's text: our row, GU's lower rows, the tenth row
-    ('wui_subtext', 0x5C25CC),     # the menu's sub-list texts done: our two slot rows / the picker's five
+    ('wui_subtext', 0x5C25CC),     # the menu's sub-list texts done: our two slot rows / the picker's cells
+    ('wui_subpos', 0x5C2640),      # the sub window's PosY: the picker's six rows higher
     ('wui_open', 0x71416C),        # the box's confirm (r5 the entry): ours opens its sub-list (MID_EXIT)
     ('wui_sub', 0x7140FC),         # the box's state 3 before its case switch: our sub-list's update
     # the chosen Wystones at the end of the item bar (wystone.c "The item bar")
