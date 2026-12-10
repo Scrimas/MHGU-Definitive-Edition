@@ -15,6 +15,7 @@ folder) and the list of mods you run.
 | zz-training-area (+ zz-training-ui) | Sunken Hollow area 1 is black and empty (issue #72) | it puts its training room in stage folder `m31`, which is Sunken Hollow's | turn it off for Sunken Hollow quests; its author can move to another folder (see [Stage folders](#stage-folders)) |
 | WishFinder (Forge plugin) | stays off (issue #70) | it checks the item-count word at main `0x6fcebc` against the values it knows, and every release that adds items changes that word | its author: accept any `movw r5, #N` with N >= 0xbad there |
 | Switch Axe Amped 2.0.4 (Forge plugin) | stays off with 4.0.0 (issue #70) | one of our hooks sat on bytes it checks | fixed for the next release |
+| Frontier weapons / monsters mod (its Forge plugin `mhgu-sdk.nro`) | the village Item Box menu shows "Manage Wystones" where its "Extended Equipment Box" should be, and that box can't be opened (issue #80) | both mods add a tenth row to that menu on the same spot: the 7th row (after Manage Equipment), entry 9 | no fix yet: both can't run together while their entries share that row |
 
 Known to work: HD Textures v4, HD UI v4, Key Quest Markers, Damage Numbers, FFXIVGenU. With Forge plugins, use MHGU PC
 Recomp 0.21.4 or later (0.21.3 could crash at start when a plugin hooks a function our patch changes).
