@@ -828,7 +828,7 @@ sunken_hollow = { board = "地底洞窟", full = "地底洞窟" }
 "itemData.6218" = { text = "抗龙石：重整", en = "8037f29e" }
 "itemData.6219" = { text = "濒死时回复体力一次。\r\n耐力上限降低。\r\n发动中攻击极限个体不会被弹开。", en = "630df392" }
 "itemData.6220" = { text = "抗龙石：骑乘", en = "a80498db" }
-"itemData.6221" = { text = "更易骑乘，压制更强。\r\n倒地时间延长。\r\n发动中攻击极限个体不会被弹开。", en = "20bac7fb" }
+"itemData.6221" = { text = "更易骑乘，压制更强。\r\n晕眩时更难挣脱。\r\n发动中攻击极限个体不会被弹开。", en = "27dc8403" }
 "itemData.6222" = { text = "抗龙石：超载", en = "902ba34d" }
 "itemData.6223" = { text = "提升所有伤害。\r\n持续流失体力，可能致死。\r\n发动中攻击极限个体不会被弹开。", en = "0b5d2a8f" }
 "questMessage.120" = { text = "天空山", en = "f1573e4f" }

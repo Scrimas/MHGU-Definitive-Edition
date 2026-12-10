@@ -35,7 +35,7 @@ sunken_hollow = { full = "Sima Hueca" }
 "itemData.6218" = { text = "Wypiedra de aliento", en = "8037f29e" }
 "itemData.6219" = { text = "Una vez, te cura casi muerto.\r\nReduce el aguante máximo.\r\nEvita rebotes contra los Apex.", en = "630df392" }
 "itemData.6220" = { text = "Wypiedra jinete", en = "a80498db" }
-"itemData.6221" = { text = "Monta más fácil y más firme.\r\nLos derribos duran más.\r\nEvita rebotes contra los Apex.", en = "20bac7fb" }
+"itemData.6221" = { text = "Monta más fácil y más firme.\r\nAturdimiento más difícil de quitar.\r\nEvita rebotes contra los Apex.", en = "27dc8403" }
 "itemData.6222" = { text = "Wypiedra sobrecarga", en = "902ba34d" }
 "itemData.6223" = { text = "Aumenta todo el daño.\r\nDrena salud; puede matarte.\r\nEvita rebotes contra los Apex.", en = "0b5d2a8f" }
 

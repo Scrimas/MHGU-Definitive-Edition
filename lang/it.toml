@@ -35,7 +35,7 @@ sunken_hollow = { full = "Fossa abissale" }
 "itemData.6218" = { text = "Wypietra Riscossa", en = "8037f29e" }
 "itemData.6219" = { text = "Una volta, ti cura in fin di vita.\r\nRiduce il vigore massimo.\r\nImpedisce i rimbalzi sugli Apex.", en = "630df392" }
 "itemData.6220" = { text = "Wypietra Cavaliere", en = "a80498db" }
-"itemData.6221" = { text = "Monte facili, presa più salda.\r\nGli atterramenti durano di più.\r\nImpedisce i rimbalzi sugli Apex.", en = "20bac7fb" }
+"itemData.6221" = { text = "Monte facili, presa più salda.\r\nStordimento più duro da scrollare.\r\nImpedisce i rimbalzi sugli Apex.", en = "27dc8403" }
 "itemData.6222" = { text = "Wypietra Furia", en = "902ba34d" }
 "itemData.6223" = { text = "Aumenta tutti i danni.\r\nProsciuga la salute; può uccidere.\r\nImpedisce i rimbalzi sugli Apex.", en = "0b5d2a8f" }
 

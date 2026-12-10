@@ -760,6 +760,14 @@ HI_ENTRY(wystone_guard_lv)
     return 0;
 }
 
+/* Rider malus, as Double Stun (skill 9): the hunter's stun action 0x2bcfd0 ends after a number of escape inputs
+ * that has-skill(9) at 0x2bd1f4 doubles (cmp r2, r6, lsl r0: C); here r0 = that answer, r4 = the player */
+int wystone_stun_c(uint32_t *regs)
+{
+    if ((void *)regs[R4] == local_hunter() && wystone_active((void *)regs[R4], WYSTONE_RIDER)) regs[R0] = 1;
+    return 0;
+}
+
 /* Status malus: the hunter's ailment apply 0x2f38f8(player) at its entry, local only (its one caller, the hit
  * reaction, C): the hit's requests for poison (s16 +0x321e / +0x3220 / +0x3222: ticks), paralysis (+0x3224) and
  * sleep (+0x3228) x1.5 before they apply (S for which ailment each is: their negate skills); build-ups are left */

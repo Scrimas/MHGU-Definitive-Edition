@@ -73,7 +73,7 @@ STONES = (
     ('Status Wystone', 'Full status build-up, raised.', 'Your ailments last longer.', 2),
     ('Impact Wystone', 'Stuns and exhausts faster.', 'Actions cost more stamina.', 10),
     ('Rally Wystone', 'Once, heals you near death.', 'Lowers max stamina.', 12),
-    ('Rider Wystone', 'Easier mounts, stronger holds.', 'Knockdowns last longer.', 13),
+    ('Rider Wystone', 'Easier mounts, stronger holds.', 'Stuns are harder to escape.', 13),
     ('Overdrive Wystone', 'Raises all damage.', 'Drains health; it can kill.', 1),
 )
 STONE_LINE3 = 'Stops Apex deflects when active.'

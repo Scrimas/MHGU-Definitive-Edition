@@ -56,7 +56,7 @@ damage type is never a malus: a raw build loses nothing when element goes down.
 | Status | status 100 %, build-up ×1.5 | the hunter's own ailments last ×1.5 | 80 / 90 s |
 | Impact | stun and exhaust build-up ×1.5 | stamina costs (dash, dodge, guard) ×1.5 | 80 / 90 s |
 | Rally | once per activation: below 30 % health, heal to 60 % | max stamina −25 | 90 / 120 s |
-| Rider | mount build-up ×1.5, stronger mount struggle | knockdowns last longer | 80 / 90 s |
+| Rider | mount build-up ×1.5, stronger mount struggle | stuns are harder to escape (as Double Stun) | 80 / 90 s |
 | Overdrive | all damage ×1.25 | −4 HP every second; the drain can cart | 45 / 150 s |
 
 Force, Element, Brace and Drive are 4U's four, reworked; the other eleven are new. Every number above is a starting

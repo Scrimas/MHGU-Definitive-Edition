@@ -451,6 +451,7 @@ HOOKS = [
     ('wystone_react', 0x2F22E8),   # hunter damage action (player, angle, motions): Bulwark one level lower
     ('wystone_guard_lv', 0x2F0828),  # guard knockback level r8 before vt+0x58c: Bulwark one lower
     ('wystone_ailment', 0x2F38F8), # hunter ailment apply (player): Status malus, poison / paralysis / sleep x1.5
+    ('wystone_stun', 0x2BD1F8),    # hunter stun action's Double Stun answer: Rider malus
     ('wystone_whet_jump', 0x2D6700),  # Whetstone action 0x2d6634 step 1: a stone's use takes the frame-96 jump (MID_EXIT)
     ('wystone_whet_use', 0x2D67A8),   # its frame 260 past the 0x3a5ed0 test: the stone activates (MID_EXIT)
     ('wystone_whet_se', 0x2D68CC),    # its frame 274: no weapon sound for a stone (4U plays none there) (MID_EXIT)
