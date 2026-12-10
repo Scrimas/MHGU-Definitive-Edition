@@ -154,6 +154,9 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define BREAKER_PART   1.3f     /* part damage */
 #define IMPACT_RATE    1.5f     /* stun and exhaust */
 #define RIDER_RATE     1.5f     /* mount build-up and the hunter's ride gauge */
+#define EVADE_IFRAMES  1.5f     /* a dodge's invulnerability */
+#define BULWARK_IFRAMES 0.5f
+#define STATUS_AILMENT 1.5f     /* the hunter's poison, paralysis and sleep */
 /* the hunter (C unless marked): s16 health +0x13d6, its max +0x13d8, the red health top +0x13da; f32 stamina +0x13e0,
  * its max +0x13e4, which GU keeps in [150, 900] */
 #define PL_HP          0x13d6
@@ -709,6 +712,69 @@ int wystone_ride_c(uint32_t *regs)
 {
     if ((int32_t)regs[R1] > 0 && wystone_active((void *)regs[R0], WYSTONE_RIDER))
         regs[R1] = scaled(regs[R1], RIDER_RATE);
+    return 0;
+}
+
+/* Evade x1.5 / Bulwark x0.5: a dodge's invulnerability, 0x2a6844 (player vt+0x514, every dodge kind) storing s0
+ * (frames, from the player's parameters and Evasion) to the timer +0x2b40 at 0x2a69d0; r4 = the player (C). Other
+ * invulnerability (Hunter Arts, class moves: 0x2a6760) is left alone */
+int wystone_dodge_c(uint32_t *regs)
+{
+    float *s0 = (float *)(void *)(regs - 16);
+    void *pl = (void *)regs[R4];
+    if (wystone_active(pl, WYSTONE_EVADE)) s0[0] *= EVADE_IFRAMES;
+    if (wystone_active(pl, WYSTONE_BULWARK)) s0[0] *= BULWARK_IFRAMES;
+    return 0;
+}
+
+/* Evade: the plain roll (0x2cf8a4) pushes on as with Evade Distance (skill 166, its first test at 0x2cfa6c; r4 = the
+ * player): MID_EXIT 0x2cfabc, the skill's branch (C) */
+int wystone_roll_c(uint32_t *regs)
+{
+    return wystone_active((void *)regs[R4], WYSTONE_EVADE);
+}
+
+/* Bulwark: the hunter's damage action 0x2f22e8(player, angle, r2 / r3 = front / back motion, ..) one level lower:
+ * knocked down (4..7) -> thrown, landing on the feet (0x19 / 0x24, GU's own step for a skill), that -> big flinch
+ * (2 / 3), that -> small flinch (0 / 1) (S: GU's own reductions in 0x2f22e8); its hit path runs for the local hunter
+ * only (0x2ee56c, C), the other callers are checked here */
+static uint32_t reaction_down(uint32_t m)
+{
+    return m >= 4 && m <= 7 ? (m & 1 ? 0x24 : 0x19) : m == 0x19 ? 2 : m == 0x24 ? 3 : m == 2 || m == 3 ? m - 2 : m;
+}
+
+int wystone_react_c(uint32_t *regs)
+{
+    void *pl = (void *)regs[R0];
+    if (pl != local_hunter() || !wystone_active(pl, WYSTONE_BULWARK)) return 0;
+    regs[R2] = reaction_down(regs[R2]);
+    regs[R3] = reaction_down(regs[R3]);
+    return 0;
+}
+
+/* Bulwark: the guard's knockback level r8 (0 small, 1 medium, 2 large, from the guard strength and weapon class)
+ * one lower, at 0x2f0828 before 0x2f0670 passes it to vt+0x58c; r4 = the player (C) */
+HI_ENTRY(wystone_guard_lv)
+{
+    if (hi[2] > 0 && wystone_active((void *)regs[R4], WYSTONE_BULWARK)) ((uint32_t *)hi)[2] = hi[2] - 1;
+    return 0;
+}
+
+/* Status malus: the hunter's ailment apply 0x2f38f8(player) at its entry, local only (its one caller, the hit
+ * reaction, C): the hit's requests for poison (s16 +0x321e / +0x3220 / +0x3222: ticks), paralysis (+0x3224) and
+ * sleep (+0x3228) x1.5 before they apply (S for which ailment each is: their negate skills); build-ups are left */
+int wystone_ailment_c(uint32_t *regs)
+{
+    static const uint16_t s_req[] = { 0x321e, 0x3220, 0x3222, 0x3224, 0x3228 };
+    uint8_t *pl = (uint8_t *)regs[R0];
+    if (!wystone_active(pl, WYSTONE_STATUS)) return 0;
+    for (unsigned i = 0; i < sizeof s_req / sizeof s_req[0]; i++) {
+        int16_t *r = &FIELD(int16_t, pl, s_req[i]);
+        float v = (float)*r * STATUS_AILMENT;
+        if (*r <= 0) continue;
+        logf("wystone: Status malus: ailment %x %d -> %d", s_req[i], *r, (int)(v > 32767.0f ? 32767.0f : v));
+        *r = (int16_t)(v > 32767.0f ? 32767.0f : v);
+    }
     return 0;
 }
 

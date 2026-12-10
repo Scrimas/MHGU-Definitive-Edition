@@ -446,6 +446,11 @@ HOOKS = [
     ('wystone_exhaust', 0x9DBE4),  # monster exhaust add 0x9dbcc at its add (r3 = value): Impact x1.5
     ('wystone_mount', 0x9DBF8),    # monster mount build-up (monster, hit, value, hunter): Rider x1.5
     ('wystone_ride', 0x2F6778),    # the hunter's ride gauge add (player, points): Rider x1.5
+    ('wystone_dodge', 0x2A69CC),   # dodge invulnerability 0x2a6844 before its store: Evade x1.5, Bulwark x0.5
+    ('wystone_roll', 0x2CFA6C),    # plain roll's Evade Distance test: Evade pushes on (MID_EXIT)
+    ('wystone_react', 0x2F22E8),   # hunter damage action (player, angle, motions): Bulwark one level lower
+    ('wystone_guard_lv', 0x2F0828),  # guard knockback level r8 before vt+0x58c: Bulwark one lower
+    ('wystone_ailment', 0x2F38F8), # hunter ailment apply (player): Status malus, poison / paralysis / sleep x1.5
     ('wystone_whet_jump', 0x2D6700),  # Whetstone action 0x2d6634 step 1: a stone's use takes the frame-96 jump (MID_EXIT)
     ('wystone_whet_use', 0x2D67A8),   # its frame 260 past the 0x3a5ed0 test: the stone activates (MID_EXIT)
     ('wystone_whet_se', 0x2D68CC),    # its frame 274: no weapon sound for a stone (4U plays none there) (MID_EXIT)
@@ -525,6 +530,7 @@ MID_EXIT = {
     'wystone_whet_use': 0x2D68B8,  # past the item use, sharpness and Protective Polish
     'wystone_whet_se': 0x2D69B4,   # past the frame-274 sound: the motion end test
     'wystone_status': 0x9DB10,     # 0x9d8b4's epilogue: no status added
+    'wystone_roll': 0x2CFABC,      # the plain roll's Evade Distance branch
     'wui_open': 0x714298,          # wystone_ui.c: the frame's end past the cases (0x713db8's common tail)
     'wui_restore_a': 0x713BF0, 'wui_restore_b': 0x7145E4,   # wystone_ui.c: past GU's two loads of +0x13a / +0x70
     'wui_grey': 0x713CB4,          # wystone_ui.c: past GU's last two greyed-row stores (done in C)
