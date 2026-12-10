@@ -728,7 +728,8 @@ if 'MOTION_GUARD' in os.environ.get('GOG_DEFINES', '').split():   # diagnostic: 
 if 'TEST_HEAP_LOG' in os.environ.get('GOG_DEFINES', '').split():   # test: the low-water mark of sEquipBox's heap
     HOOKS += [('heap_alloc', 0x7BC00C)]                               # MtScalableAllocator's allocation (equipbox.c)
 if 'TEST_GUNNER_WATCH' in os.environ.get('GOG_DEFINES', '').split():   # test: the callers Force's gunner malus needs
-    HOOKS += [('wywatch_remove', 0x19B7FC)]    # pouch remove (mgr, item, count, ..) (wystone.c)
+    HOOKS += [('wywatch_remove', 0x19B7FC),    # pouch remove (mgr, item, count, ..) (wystone.c)
+              ('wywatch_use', 0x3015E0)]       # item use (_, item, count, ..)
 if 'TEST_QUEST_RANK' in os.environ.get('GOG_DEFINES', ''):   # test: Stygian's quests at that rank (em057_01_ai.c)
     HOOKS += [('em057_01_rank', 0x3A8D68)]                   # GU quest rank getter (4U 0x69ae70)
 # test TEST_NEXT_ACTION (the AI's next pick from tools/nextact.py): its nextact_pick_c runs from frenzy_pick's hook on

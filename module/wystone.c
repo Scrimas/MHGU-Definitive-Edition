@@ -330,6 +330,20 @@ static void local_frame(struct hunter *h, float dt)
     int16_t *hp = &FIELD(int16_t, pl, PL_HP), max = FIELD(int16_t, pl, PL_HP_MAX);
     float *smax = &FIELD(float, pl, PL_STAM_MAX);
     int k;
+#ifdef TEST_FRENZY
+    {   /* playtest 3: stones drained at the sheathed rate while the maintainer fought, so PL_DRAWN's meaning is in
+         * doubt; the bytes around it, logged on each change, name the drawn state */
+        static uint32_t s_w[2];
+        static uint16_t s_n;
+        uint32_t w0 = FIELD(uint32_t, pl, 0x2504), w1 = FIELD(uint32_t, pl, 0x2508);
+        if ((w0 != s_w[0] || w1 != s_w[1]) && s_n < 300) {
+            s_n++;
+            s_w[0] = w0, s_w[1] = w1;
+            logf("wywatch: weapon state +2504 %08x +2508 %08x at %d.%d s", w0, w1, (int)h->last,
+                 (int)(h->last * 10) % 10);
+        }
+    }
+#endif
     /* Ward: an infection is cleared before it turns into the virus (frenzy.c "Infection"); health stays under 80 %
      * of its max, red health included */
     if (slot_of(h, WYSTONE_WARD) >= 0) {
@@ -392,6 +406,8 @@ static void tick(struct hunter *h, float now)
             h->st[k] = RECHARGING;
             h->left[k] += s_stone[h->type[k]].recharge; /* the active overshoot already counts toward it */
             d = 0;
+            if (h->pl == local_hunter())
+                logf("wystone: stone %u (slot %u) recharging at %d s", h->type[k], k, (int)now);
         }
         if (h->st[k] == RECHARGING && (h->left[k] -= d) <= 0) {
             h->st[k] = READY;
@@ -816,6 +832,16 @@ int wywatch_remove_c(uint32_t *regs)
 {
     uint32_t from = regs[LR] - MAIN_BASE;
     if (!seen_from(from)) logf("wywatch: pouch remove item %u count %d from %x", regs[R1], (int32_t)regs[R2], from);
+    return 0;
+}
+
+/* the item use 0x3015e0(_, item, count, ..), whose count the cheat "Inf Use Carry Item" patches (0x3015f8):
+ * playtest 3 logged no coating or ammo removal with it on. Its first 80 calls */
+int wywatch_use_c(uint32_t *regs)
+{
+    static unsigned s_n;
+    if (s_n++ < 80)
+        logf("wywatch: item use item %u count %d from %x", regs[R1], (int32_t)regs[R2], regs[LR] - MAIN_BASE);
     return 0;
 }
 #endif
