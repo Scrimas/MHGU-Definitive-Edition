@@ -28,7 +28,8 @@ An Apex arc = its parent's arc (GU's emNNN_00 for 7, the Tidal Najarala port's e
             Apex Rajang: his copy of GU Rajang's rock family em023_00_shell22 held at 4U's Apex joint and offset
             (tools/rock_apex.py; swapped in for his Apex lift by module/apex_shells.c).
             Every entry: the frenzy's virus patches, GU Gore's virus-area effects (his PEL u list 2 records 30 / 31
-            under our em071_15u, their EFLs, his PTS u: tools/frenzy_arc.py virus_patches, posted by module/frenzy.c),
+            under our em071_15u, their EFLs, our copy of his PTS u with record 30's sound silenced: tools/frenzy_arc.py
+            virus_patches, posted by module/frenzy.c),
             as in the frenzy arcs.
   carves    the hagi files s0..s4 (manifest fields 46..50): the 4U Apex em's carve / shiny tables in the parent's
             layout (tools/items_apex.py carves; filler where 4U has no table of that rank).

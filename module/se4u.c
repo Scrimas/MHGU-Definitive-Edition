@@ -49,6 +49,7 @@ static const struct { uint16_t se; uint8_t joint, mode, gu; } s_se[] = {
     { 239, 1, M_POINT, 0 }, { 424, 0, M_POINT, 0 }, { 425, 0, M_POINT, 0 }, { 426, 0, M_POINT, 0 },
     { 430, 1, M_POINT, 0 }, { 431, 0, M_POINT, 0 }, { 432, 2, M_POINT, 0 },
     { 19, 0, M_JINGLE, 0 }, { 20, 0, M_JINGLE, 0 }, { 231, 0, M_2D, 1 },
+    { 208, 0, M_POINT, 0 },     /* GU Gore's virus area hum, our copy (tools/se4u.py GU_SE): frenzy.c PATCH_SE */
 };
 #define N_SE ((int)(sizeof s_se / sizeof s_se[0]))
 
@@ -77,7 +78,8 @@ static uint8_t *queue_slot(uint8_t *m)
     return 0;
 }
 
-void se4u_play(void *unit, uint32_t se)
+/* pos: the point of an M_POINT sound (0 = the unit's joint), area: the map area a hunter must be in */
+static void play(void *unit, uint32_t se, const float *pos, uint32_t area)
 {
     int k = 0;
     while (k < N_SE && s_se[k].se != se) k++;
@@ -87,7 +89,6 @@ void se4u_play(void *unit, uint32_t se)
         logf("se4u: SE %u not played (%s)", se, k == N_SE ? "not ours" : !m ? "no sound manager" : "no request");
         return;
     }
-    uint32_t area = unit ? FIELD(uint8_t, unit, UNIT_AREA) : 0;
     if (unit && sndAreaOk(m, area) != 1) return;       /* no hunter in its area: 4U and GU drop it too */
     uint8_t *e = queue_slot(m);
     if (!e) {
@@ -99,7 +100,8 @@ void se4u_play(void *unit, uint32_t se)
     FIELD(uint32_t, e, 0x10) = se;
     if (unit && s_se[k].mode == M_POINT) {             /* 0x4efb98 */
         float p[4];
-        jointPos(unit, s_se[k].joint, p);
+        if (pos) p[0] = pos[0], p[1] = pos[1], p[2] = pos[2];
+        else jointPos(unit, s_se[k].joint, p);
         e[2] = K_POINT;
         e[3] = 1;
         FIELD(float, e, 4) = p[0];
@@ -116,6 +118,16 @@ void se4u_play(void *unit, uint32_t se)
     resAddRef(req);
     logf("se4u: SE %u %s %x area %u", se, e[2] == K_POINT ? "at unit" : e[2] == K_JINGLE ? "jingle" : "2D",
          (uint32_t)(uintptr_t)unit, area);
+}
+
+void se4u_play(void *unit, uint32_t se)
+{
+    play(unit, se, 0, unit ? FIELD(uint8_t, unit, UNIT_AREA) : 0);
+}
+
+void se4u_play_at(void *unit, uint32_t se, const float *pos, uint32_t area)
+{
+    play(unit, se, pos, area);
 }
 
 void se4u_sting(void *monster, int apex)

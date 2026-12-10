@@ -510,13 +510,19 @@ def specular_map(m, cb_offsets, r4, h4):
 # decision from 4U footage; no 4U code posts them for such a monster: module/frenzy.c "Virus patches"). A patch is GU
 # Gore's virus area (0xfc3764), no shell: the module lays it and posts its effect, PEL u list 2 record PATCH_RECS[0]
 # while it lasts and PATCH_RECS[1] at its end (Gore's code-effect ids 1001 / 1002 through his table 0x16a84d4). One
-# copy of the PEL under our own path (GU's two records, same ids) with GU's EFLs and Gore's PTS u (his PEL's sound
-# pair, GU's path and bytes), the same bytes in every frenzy and Apex arc, so the module finds both by path hash
+# copy of the PEL under our own path (GU's two records, same ids) with GU's EFLs and a copy of Gore's PTS u (his PEL's
+# sound pair) under our own path, its record-30 entry silenced (PATCH_SILENT), the same bytes in every frenzy and Apex
+# arc, so the module finds both by path hash
 # (port.c port_resource) whichever arc loaded them: no file ID (the frenzy arcs keep GU's manifests and a shared
 # package has no FILE section), allocations.toml untouched.
 PATCH_ARC = '/nativeNX/arc/enemy/em071_00.arc'
 PATCH_PEL = ('effect\\pel\\em\\em071_00u', 'effect\\pel\\em\\em071_15u')    # GU Gore's PEL u -> ours (two records)
-PATCH_PTS = 'sound\\pts\\em\\em071_00u'     # its sound pair (0xb628 beside 0xb624), GU's path and bytes (no path inside)
+PATCH_PTS = ('sound\\pts\\em\\em071_00u', 'sound\\pts\\em\\em071_15u')   # its sound pair (0xb628 beside 0xb624) -> ours
+# Gore's PTS entry for record 30 (effect type 2, id 30) loops request 208 every 82 frames from the bank of the monster
+# posting it (subclass 1, index 0; S, the call not traced), heard "way too loud" (the maintainer, 2026-12-10). Ours
+# asks for request PATCH_SILENT, which no GU request file has (no GU request id is above 9999); the module plays Gore's
+# hum itself, quieter (module/frenzy.c PATCH_SE, tools/se4u.py GU_SE)
+PATCH_SILENT = 0xFFFF
 PATCH_FX_TABLE = 0x16a84d4                  # Gore's code-effect table: id 1000 + k -> PEL u list 2 record [k] (0xfc3c64)
 PATCH_RECS = (30, 31)                       # ids 1001 (0xfc3764, the area's start) / 1002 (0xfb2490, its end)
 PATCH_C = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'module', 'frenzy.c')
@@ -559,14 +565,22 @@ def virus_patches(rom, ents):
         for t2, data in [(t, x) for (q, t), x in G.items() if q == p]:
             todo |= {x.decode() for x in re.findall(rb'effect\\[ -~]+?(?=\0)', data)} - need
     fx = [(p, t, data) for p, t, data in gore if p in need]
-    pts = [(p, t, data) for p, t, data in gore if p == PATCH_PTS]
+    pts = [(p, t, data) for p, t, data in gore if p == PATCH_PTS[0]]
     assert len(pts) == 1 and not re.search(rb'[a-z]+\\[ -~]{4,}', pts[0][2])
+    import xfs
+    root = xfs.parse(pts[0][2])
+    hit = [o for o in xfs.walk(root) if o.get('mEffectType') == 2 and o.get('mUniqueID') == PATCH_RECS[0]]
+    assert len(hit) == 1 and hit[0]['mReqNo'] == 208, 'GU Gore\'s PTS entry for record %d' % PATCH_RECS[0]
+    hit[0]['mReqNo'] = PATCH_SILENT
+    assert not [o for o in xfs.walk(root) if o.get('mEffectType') == 2 and o.get('mUniqueID') == PATCH_RECS[1]], \
+        'GU Gore\'s PTS has a sound for record %d' % PATCH_RECS[1]
+    pts = [(PATCH_PTS[1], pts[0][1], xfs.build(pts[0][2], root))]
     out = fx + [(PATCH_PEL[1], E.T['PEL'], pel_u)] + pts
     # the module names the two path hashes, their types and the records
     csrc = open(PATCH_C, encoding='utf-8').read()
     num = lambda name: int(re.search(r'#define %s\s+(0x[0-9a-f]+|\d+)u' % name, csrc).group(1), 0)
     assert (num('PATCH_PEL_HASH'), num('T_PEL')) == (_phash(PATCH_PEL[1]), E.T['PEL']), 'module/frenzy.c PEL'
-    assert (num('PATCH_PTS_HASH'), num('T_PTS')) == (_phash(PATCH_PTS), pts[0][1]), 'module/frenzy.c PTS'
+    assert (num('PATCH_PTS_HASH'), num('T_PTS')) == (_phash(PATCH_PTS[1]), pts[0][1]), 'module/frenzy.c PTS'
     assert (num('PATCH_EFX_ON'), num('PATCH_EFX_OFF')) == PATCH_RECS, 'module/frenzy.c records'
     have = {(p, t): data for p, t, data in ents}
     for p, t, data in out:
@@ -574,7 +588,7 @@ def virus_patches(rom, ents):
     add = [e for e in out if (e[0], e[1]) not in have]
     notes = ['virus patches: GU Gore\'s PEL u list 2 records %s as %s (%d EFLs, %d files), PTS %s; %d files added, '
              '%d bytes' % (found, PATCH_PEL[1], len({p for p, t, _ in fx if t == E.T['EFL']}), len(fx),
-                           PATCH_PTS.split('\\')[-1], len(add), sum(len(e[2]) for e in add))]
+                           PATCH_PTS[1].split('\\')[-1], len(add), sum(len(e[2]) for e in add))]
     return add, notes
 
 

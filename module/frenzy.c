@@ -224,8 +224,9 @@
  * PATCH_LIFE = GU Gore's most common pair (7 of the 21 sites); at most one per FRZ_PATCH_GAP (a stand-in for his
  * attacks), one record per monster (the gap outlasts the life; a live one is ended first, as his slot reuse does).
  * The record is ours (s_area), in GU's layout, since 0x6a008 reads it from the manager; the effect comes from our copy
- * of his PEL u (records 30 / 31) with his PTS u, both found by path hash (port.c port_resource) in every frenzy and Apex
- * arc (tools/frenzy_arc.py virus_patches): the monster's own PEL has no such record. Every machine runs it from the
+ * of his PEL u (records 30 / 31) with our copy of his PTS u, both found by path hash (port.c port_resource) in every
+ * frenzy and Apex arc (tools/frenzy_arc.py virus_patches): the monster's own PEL has no such record. His PTS loops his
+ * request 208 from the poster's own bank, so the copy asks for none and the module plays his hum (PATCH_SE). Every machine runs it from the
  * synced action changes and frenzy state (action message byte 19) and keeps its own manager slots, so the area acts on
  * the hunters local to each machine; when both manager slots are taken (Gore's or another monster's areas), the area
  * shows and does nothing (GU ignores 0x69f8c's answer too; logged). An arc without the copy (a port's) lays none
@@ -956,6 +957,7 @@ static struct {
     uint8_t infected;           /* the local hunter was infected by this area (patch_infect) */
     uint16_t serial;            /* the action last seen (EN_ACT_SERIAL) */
     float gap;
+    float hum;                  /* frames to the hum's next request (PATCH_SE_LOOP) */
 } s_patch[FRZ_N];
 /* GU Gore's area record (his work +0xcac0, 0x40 bytes; 0x6a008 reads serial, area, pos, radius from the manager) */
 static struct virus_area {
@@ -1392,7 +1394,13 @@ int frenzy_speed_act_c(uint32_t *regs)
 #define PATCH_EFX_ON   30u          /* PEL u list 2: code id 1001 (0x16a84d4) */
 #define PATCH_EFX_OFF  31u          /* code id 1002 */
 #define PATCH_PEL_HASH 0x32703386u  /* path hash of our copy effect\pel\em\em071_15u (tools/frenzy_arc.py) */
-#define PATCH_PTS_HASH 0x64ebfae9u  /* sound\pts\em\em071_00u, GU Gore's, shipped beside it */
+#define PATCH_PTS_HASH 0x185e649bu  /* sound\pts\em\em071_15u, our copy of GU Gore's, record 30's sound silenced */
+/* the patch's hum (tools/se4u.py GU_SE): GU Gore's PTS entry plays his request 208 every 82 frames while record 30
+ * lives (event 5, loop frame 82), from the bank of the monster posting it: another monster's own 208, loud and
+ * unrelated (the maintainer, 2026-12-10). So our PTS asks for no request (tools/frenzy_arc.py PATCH_SILENT) and the
+ * hum is ours, at the area's point, on the same 82 frames */
+#define PATCH_SE       208u
+#define PATCH_SE_LOOP  82.0f
 #define T_PEL          0x5a525c16u
 #define T_PTS          0x4541367cu
 typedef float (*ground_at_t)(void *col, float *pos, uint32_t a, uint32_t area, uint8_t *hit, uint32_t b, uint32_t flags);
@@ -1444,6 +1452,8 @@ static void patch_lay(struct frz *f, void *self)
                               .life = PATCH_LIFE };
     for (int k = 0; k < 3; k++) a->ang[k] = FIELD(uint32_t, self, 0xfe8 + 4 * k);
     a->eff = efx_pel(self, pel, pts, PATCH_EFX_ON, 2, a->pos);
+    se4u_play_at(self, PATCH_SE, a->pos, area);
+    s_patch[f - s_frz].hum = PATCH_SE_LOOP;
     int reg = areaAdd(GU_UNIT_MGR, a);
     s_patch[f - s_frz].live = 1;
     if (++s_n <= 40)
@@ -1478,6 +1488,10 @@ static void patch_frame(struct frz *f, void *self)
     uint16_t serial = FIELD(uint16_t, self, EN_ACT_SERIAL);
     if (q->gap > 0.0f) timerDown(self, &q->gap, 1.0f);
     if (q->live && timerDown(self, &s_area[f - s_frz].life, 1.0f) == 1) patch_end(f, self);
+    if (q->live && timerDown(self, &q->hum, 1.0f) == 1) {
+        se4u_play_at(self, PATCH_SE, s_area[f - s_frz].pos, s_area[f - s_frz].area);
+        q->hum = PATCH_SE_LOOP;
+    }
     if (q->live) patch_infect(f);
     if (serial != q->serial) {
         int ended = q->cat == 7;

@@ -416,10 +416,17 @@ created only by uEm028 (Gore, Shagaru, Chaotic Gore), and no 4U poster for a fre
   that lay an area at their end).
 - Data (tools/frenzy_arc.py virus_patches): in every frenzy arc and every Apex arc, the same bytes: our PEL u
   effect\pel\em\em071_15u with GU's list-2 records 30 / 31 (same ids: the file is ours), their EFL em071_00_018 with
-  every file it names, and GU Gore's PTS em071_00u (his PEL's sound pair), GU's paths and bytes. No file ID: the module
-  finds both by path hash (port.c port_resource). The builder asserts GU's table 0x16a84d4 and the module's hashes,
-  types and record ids. A port's arc has no copy: its frenzied monster lays none unless another arc of the quest
-  loaded it.
+  every file it names, and our sound\pts\em\em071_15u, GU Gore's PTS em071_00u (his PEL's sound pair) with record 30's
+  entry asking for request 0xffff (PATCH_SILENT) instead of his 208. No file ID: the module finds both by path hash
+  (port.c port_resource). The builder asserts GU's table 0x16a84d4 and the module's hashes, types and record ids. A
+  port's arc has no copy: its frenzied monster lays none unless another arc of the quest loaded it.
+- Sound: GU's PTS entry (effect type 2, id 30, subclass 1, index 0, event 5, loop 82 f) loops request 208 from the bank
+  of the monster that posted the effect (S from the PTS fields, the call not traced): in a frenzied or Apex fight
+  possibly that monster's own 208 (Elderfrost's breath, Drilltusk's rock dig; none for Nightcloak or Tigrex). The
+  maintainer heard Gore's hum, "way too loud" (2026-12-10). Now the PTS asks for none and the module plays Gore's hum
+  itself (module/frenzy.c PATCH_SE, se4u_play_at): his request 208 (em071_vf_shell_territory, group 20 note 8) as our
+  request 208 in core's se4u bank (tools/se4u.py GU_SE), GU's words and wave bytes at -10 dB (his own -2 dB), at the
+  patch's point, once at the lay and every 82 frames while it lives, only when a hunter is in its map area.
 - Rule (module/frenzy.c patch_frame, stand-ins): when a category-7 action of a frenzied or Apex monster ends (the next
   action starts, not our start / overcome / Apex action, HP > 0), one area at its position on the ground (on_ground 0's
   search; none when it is more than 500 above), radius 500, life 480 (GU Gore's most common pair), effect from our PEL

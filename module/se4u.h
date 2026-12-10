@@ -7,5 +7,7 @@
  * 20 Apex start): only while a hunter is in the unit's area when unit != 0 (as 4U); at the unit's 4U joint, a jingle,
  * or 2D (231, any without a unit) */
 void se4u_play(void *unit, uint32_t se);
+/* se4u_play at a point of the map area `area` instead of the unit's joint (208: Gore's virus area hum) */
+void se4u_play_at(void *unit, uint32_t se, const float *pos, uint32_t area);
 /* 4U 0x2fd110, the frenzy (apex 0) / Apex (apex 1) start sting of the monster: SE 231 + jingle 19 / jingle 20 */
 void se4u_sting(void *monster, int apex);

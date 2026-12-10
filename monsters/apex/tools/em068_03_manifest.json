@@ -358,9 +358,9 @@
  ],
  "notes": [
   "look: the Tidal port's model, MRL (all six Virus entries) and aura records, unchanged",
-  "apex aura: MEF 1027 -> PEL u list 2 record 4027, em120_101 element -1, joint -1, every 0 f",
-  "apex aura: MEF 1028 -> PEL u list 2 record 4028, em120_101 element -1, joint -1, every 0 f",
-  "apex aura: MEF 1030 -> PEL u list 2 record 4030, em120_100 element -1, joint -1, every 18 f",
+  "apex aura: MEF 1027 -> PEL u list 2 record 4027, em120_101 element -1, joint -1, every 0 f, scale 1.33, offset [100, 30, 450]",
+  "apex aura: MEF 1028 -> PEL u list 2 record 4028, em120_101 element -1, joint -1, every 0 f, scale 1.33, offset [100, 30, 450]",
+  "apex aura: MEF 1030 -> PEL u list 2 record 4030, em120_100 element -1, joint -1, every 18 f, scale 0.60, offset [0, 0, 0]",
   "apex aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
   "apex aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
   "carves: apex_tidal_najarala field 50: parent table 0 = 4U body",
@@ -369,6 +369,6 @@
   "dttune +0xb4 (4U etd word 24, ailment block, S): bytes [8, 10] of 12 from the 4U Apex, [9, 11] kept as the parent's (retuned there)",
   "dtbase: 5 bytes of the 4U em093 -> em120 differences applied",
   "parent files kept beside their own copies (named by path): ['effect\\\\pel\\\\em\\\\em068_01u']",
-  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_00u; 3 files added, 10301 bytes"
+  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes"
  ]
 }

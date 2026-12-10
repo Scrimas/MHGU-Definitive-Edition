@@ -43,6 +43,14 @@ kept (the monster category map does not apply), w9 / w10 - 2 dB (170 / 157 of 24
 value), w18 0x10000 where 4U has 0 (GU's 239: G for the others), tail word 27 = -1 (all 415). Jingle bank (requests
 1..5 of both games): records 0x0800 | count (GU's one record), w3 0x10000 (4 of 5), w9 - 2 dB, w17 0x10000, w18
 kept, tail word 27 = -1. Each bank keeps its 4U trailer.
+
+One GU sound the module plays itself: GU Gore Magala's request 208 (em071_vf_shell_territory, his virus area's hum,
+group 20 note 8), for the virus patches (module/frenzy.c PATCH_SE). The patch effect's PTS entry loops request 208 every
+82 frames, from the bank of the monster that posted it (subclass 1, index 0; S from the PTS fields, the call not
+traced), so in a frenzied or Apex fight possibly that monster's own 208 (Elderfrost's breath, Drilltusk's rock dig; none
+for Nightcloak or Tigrex). The maintainer heard it as Gore's hum, "way too loud" (2026-12-10). The patch's PTS no longer
+asks for it (tools/frenzy_arc.py PATCH_SILENT); this request, bank group and wave are GU Gore's own entries, words and
+bytes, with our ID and bank, at GU_SE_DB, the same for every monster.
 """
 import os, struct, sys
 
@@ -66,8 +74,12 @@ SES_JGL = (19, 20)                            # module/se4u.c s_se (jingle bank)
 WAVES = {239: 'ef_em_virus_cancel', 424: 'anti_virus_togi', 425: 'anti_virus_effect_loop',
          426: 'anti_virus_item_effect', 430: 'anti_em_parfectbody', 431: 'ef_virus_kaifuku', 432: 'em_parfectbody'}
 WAVES_JGL = {19: 'se_virus', 20: 'se_Perfect'}
+GU_ARC = '/nativeNX/arc/enemy/em071_00.arc'   # GU Gore Magala
+GU_SE = 208                                    # his request (module/se4u.c s_se); our request keeps the number
+GU_WAVE = 'em071_vf_shell_territory'
+GU_SE_DB = -10.0                               # his -2 dB, 8 lower: the hum was the maintainer's "way too loud" one
 FILES = (['se4u.srqr', 'se4u.sbkr', 'se4u_jgl.sbkr'] + ['se4u_%s.adpcm' % WAVES[s] for s in SES] +
-         ['se4u_%s.adpcm' % WAVES_JGL[s] for s in SES_JGL])
+         ['se4u_%s.adpcm' % WAVES_JGL[s] for s in SES_JGL] + ['se4u_%s.adpcm' % GU_WAVE])
 
 
 def wave_path(p4, prefix):
@@ -86,10 +98,23 @@ def group_entry(b4, gid, note):
     raise AssertionError('group %d has no entry for note %#x' % (gid, note))
 
 
-def bank(b4, picks, prefix, gu_flag):
-    """picks: {gid: [4U entry index]} -> GU SBKR of those groups (ascending), 4U's trailer kept"""
+def group_entry_gu(b, gid, note):
+    """group_entry for a GU bank: its entries keep the key {lo, hi, root} at +71 (snd4u2gu.py: 4U's +12 moved there)"""
+    _, f, start, _ = [r for r in b['recs'] if r[0] == gid][0]
+    for k in range(start, start + (f & 0x7FF) // 2):
+        if b['ents'][k][2][71] <= note <= b['ents'][k][2][72]: return k
+    raise AssertionError('group %d has no entry for note %#x' % (gid, note))
+
+
+def bank(b4, picks, prefix, gu_flag, gu=None):
+    """picks: {gid: [4U entry index]} -> GU SBKR of those groups (ascending), 4U's trailer kept; gu: (gid, x, wave
+    name, 76-byte entry) a GU group of one entry, as GU's bank has it"""
     recs, ents = [], []
-    for gid in sorted(picks):
+    for gid in sorted(set(picks) | ({gu[0]} if gu else set())):
+        if gu and gid == gu[0]:
+            recs.append(struct.pack('<HHII', gid, 0x0800 | 2, len(ents), gu[1]))
+            ents.append((PATH + '_' + gu[2]).encode('ascii') + b'\0' + struct.pack('<I', S.TG['WAVE']) + gu[3])
+            continue
         f, x = [(r[1], r[3]) for r in b4['recs'] if r[0] == gid][0]
         recs.append(struct.pack('<HHII', gid, gu_flag | 2 * len(picks[gid]), len(ents), ((f >> 11) & 0xF) << 24 | x))
         for k in picks[gid]:
@@ -100,7 +125,8 @@ def bank(b4, picks, prefix, gu_flag):
     return struct.pack('<4s4I', b'SBKR', 4, len(recs), len(ents), b4['x']) + b''.join(recs + ents) + b4['tail_raw']
 
 
-def request(r4, rj):
+def request(r4, rj, gu_w):
+    """gu_w: GU Gore's request GU_SE (33 words), played from our bank 0 at GU_SE_DB"""
     out = []
     by_id = {w[0] & 0xFFFF: w for w in r4['ents']}
     for se in SES:
@@ -124,6 +150,10 @@ def request(r4, rj):
         g[21] = 1                                                   # PATH_JGL
         g[27] = 0xFFFFFFFF
         out.append(struct.pack('<33I', *g))
+    g = list(gu_w)
+    assert g[21] == 0 and g[0] & 0xFFFF == GU_SE, 'GU Gore\'s request %d' % GU_SE
+    g[9] = g[10] = S.f2u(GU_SE_DB)                                  # w9 / w10: the volume in dB
+    out.append(struct.pack('<33I', *g))
     return S.req_build({'ents': []}, {}, [PATH, PATH_JGL], extra=out)[0]
 
 
@@ -182,6 +212,15 @@ def entries():
     r4, b4 = S.req4_parse(fs.read(SRQ)), S.bank_parse(fs.read(SBK))
     picks, names = picks_of(r4, b4, SES)
     assert names == {s: P4_WAVE + WAVES[s] for s in SES}, names
+    from romfs import RomFS
+    gore = arcpack.read(RomFS(paths.GU_ROMFS).read(GU_ARC))[1]
+    gw = [w for w in S.reqgu_parse([d for p, t, d in gore if t == S.TG['REQ']][0])['ents'] if w[0] & 0xFFFF == GU_SE][0]
+    gb = S.bank_parse([d for p, t, d in gore if t == S.TG['BANK']][0])
+    gk = group_entry_gu(gb, gw[7] >> 16, (gw[0] >> 16) & 0xFF)
+    assert gb['ents'][gk][0].endswith('\\' + GU_WAVE), gb['ents'][gk][0]
+    gu_grp = (gw[7] >> 16, [r[3] for r in gb['recs'] if r[0] == gw[7] >> 16][0], GU_WAVE, gb['ents'][gk][2])
+    assert gu_grp[0] not in picks, 'group %d is taken in our bank' % gu_grp[0]
+    gu_wave = [d for p, t, d in gore if p == gb['ents'][gk][0] and t == S.TG['WAVE']][0]
     jarc = arcpack.read(fs.read(JGL_ARC))[1]
     jf = {t: d for p, t, d in jarc if p == JGL}
     rj, bj = S.req4_parse(jf[S.T4['REQ']]), S.bank_parse(jf[S.T4['BANK']])
@@ -189,12 +228,13 @@ def entries():
     assert names_j == {s: P4_JGL_WAVE + WAVES_JGL[s] for s in SES_JGL}, names_j
     src = {p: d for p, t, d in arcpack.read(fs.read(WAVE_ARC))[1] if t == S.T4['WAVE']}
     src_j = {p: d for p, t, d in jarc if t == S.T4['WAVE']}
-    out = [('se4u.srqr', request(r4, rj)), ('se4u.sbkr', bank(b4, picks, P4_WAVE, 0)),
+    out = [('se4u.srqr', request(r4, rj, gw)), ('se4u.sbkr', bank(b4, picks, P4_WAVE, 0, gu_grp)),
            ('se4u_jgl.sbkr', bank(bj, picks_j, P4_JGL_WAVE, 0x0800))]
     for s in SES:
         out.append(('se4u_%s.adpcm' % WAVES[s], S.gu_wave(S.madp_parse(src[P4_WAVE + WAVES[s]]))))
     for s in SES_JGL:
         out.append(('se4u_%s.adpcm' % WAVES_JGL[s], gu_wave_stereo(madp_stereo(src_j[P4_JGL_WAVE + WAVES_JGL[s]]))))
+    out.append(('se4u_%s.adpcm' % GU_WAVE, gu_wave))              # GU's bytes
     verify(out, src, src_j)
     return out
 
@@ -203,10 +243,13 @@ def verify(out, src, src_j):
     d = dict(out)
     assert [name for name, _ in out] == FILES
     g = S.reqgu_parse(d['se4u.srqr'])
-    assert [w[0] & 0xFFFF for w in g['ents']] == list(SES + SES_JGL)
-    assert [w[21] for w in g['ents']] == [0] * len(SES) + [1] * len(SES_JGL)
+    assert [w[0] & 0xFFFF for w in g['ents']] == list(SES + SES_JGL) + [GU_SE]
+    assert [w[21] for w in g['ents']] == [0] * len(SES) + [1] * len(SES_JGL) + [0]
     b = S.bank_parse(d['se4u.sbkr'])
-    assert sorted(p for p, _, _ in b['ents']) == sorted(PATH + '_' + WAVES[s] for s in SES)
+    assert sorted(p for p, _, _ in b['ents']) == sorted([PATH + '_' + WAVES[s] for s in SES] + [PATH + '_' + GU_WAVE])
+    w = g['ents'][-1]
+    names = [p for p, _, _ in b['ents']]
+    assert group_entry_gu(b, w[7] >> 16, (w[0] >> 16) & 0xFF) == names.index(PATH + '_' + GU_WAVE)
     b = S.bank_parse(d['se4u_jgl.sbkr'])
     assert sorted(p for p, _, _ in b['ents']) == sorted(PATH + '_' + WAVES_JGL[s] for s in SES_JGL)
     for s in SES:
