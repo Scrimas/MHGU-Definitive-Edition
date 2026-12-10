@@ -372,30 +372,29 @@ weakening, recharge cuts by hits while the monster is knocked out of Apex (modul
   (inferred). With Provision Division locked: 9 entries, rows 0..8.
 - Sub-list: confirm opens a 2-row sub-list (wui_open 0x71416c, MID_EXIT 0x714298; subtype 6, which GU's text switch
   skips; texts wui_subtext 0x5c25cc; update wui_sub 0x7140fc in state 3 with +0x74 = 9, past GU's cases), one row per
-  slot with its stone's item name. A slot opens the picker in the same window (0x5c4108 with 5 rows, the cursor reset
-  by 0x54edec), two columns: left No Wystone, Lv1 Brace, Force, Element, Drive (GU's sub rows), right Lv2 Brace ..
-  Drive beside the first four rows; the fifth right cell is empty and never reached (the cursor is set up with 4 rows
-  in the right column). Left / right (pad 0x80 / 0x20, stick 0x80000 / 0x20000: the cursor's direction table
-  0x162d0c0, inferred) change the column (row 4 goes to the right column's row 3); confirm picks (the other slot's type is refused with GU's refusal SE 3, a greyed entry's, 0x7141a8 -> 0x714060,
-  and a log line), back returns to the slots, then to the top list. GU's cursor has no 4-row clamp (setup 0x54edec:
-  +0xe = +0x14 = n, +0x12 = 1; move 0x54ee98 wraps at vt+0x2c = 0x54f2e8 -> 0x557d58, +0x14 % +0xe else +0xe = 5; GU
-  opens its own 5-row sub-list the same way at 0x7144bc). No code in 0x712000..0x72c000 writes the sub-cursor
-  box+0x15d..0x164. Not settled: one build could not reach the fifth row; wui_sub logs the cursor fields after
-  cursor_move on each change.
-- Picker width (C): the sub window Anm_Window_sub is window_main.gui, a 9-slice whose background Pol_Bg is 20 x 20
-  scaled by the instance's SclX / SclY (corners and edges keep their size: ReferenceScale 1), so the window is
-  20 x SclX wide (11.5: 230 px) and the row height 20 x 1.8 = 36 px is its SclY step (setCount 0x5c5500 -> 0x570468:
-  +0xa4 is SclY). Instance fields and setters / getters: PosX +0x90 (0x545a40 / 0x545a78), PosY +0x94 (0x545ac0 /
-  0x545af8), SclX +0xa0 (0x54606c / 0x5460a4), SclY +0xa4 (0x5460ec / 0x546124). No code of the left menu or the
-  Item Box sets SclX (the setter's 13 callers are elsewhere), and the cursor frame (0x5c56e8, list +0x88) only gets
-  its PosY (row x list +0x58), so wui_subtext doubles SclX while the picker is open, puts the right column (gui_patch
-  copies of Anm_mesS_00..03 and Anm_line_s, PosX = one column width at run time) beside it, the cursor frame's PosX
-  one column right in the right column, and every other frame (any sub-list or none; 0x5c25cc runs each frame, the
-  subtype switch 0x5c22d8 skips to it for subtype 0) restores GU's SclX / PosX and hides the copies. The sub lines
-  (Anm_line_s, 'line_s' Pol_line00..04, 226 px) and the cursor (Anm_cursor_s, 225 px) fit one column. The copies'
-  lines follow GU's rule for the left column (line k shown while k < the row count), limited to the 4 right rows.
-  Each cell's colour is set after GU's (0x5c21c0..0x5c22d4 colour the sub rows by the cursor row through 0x54700c,
-  a plain store): highlighted only in the cursor's column.
+  slot with its stone's item name. A slot opens the picker in the same window (0x5c4108 with 8 rows): 2 columns x 8
+  rows (the maintainer's choice after the 4 x 4 grid covered the screen, 2026-12-10), No Wystone then the 15 stones
+  column by column. Up / down are the module's own (wrapping), not GU's sub-cursor: an earlier 5-row build never
+  reached the fifth row through it, never settled. Left / right (pad 0x80 / 0x20, stick 0x80000 / 0x20000; up / down
+  0x10 / 0x40 and 0x10000 / 0x40000: the cursor's direction table 0x162d0c0, rows 1, 2) change the column; confirm
+  picks (the other slot's type is refused with GU's refusal SE 3, a greyed entry's, 0x7141a8 -> 0x714060, and a log
+  line), back returns to the slots, then to the top list.
+- Picker layout (C): the sub window Anm_Window_sub is window_main.gui, a 9-slice whose background Pol_Bg is 20 x 20
+  scaled by the instance's SclX / SclY (corners and edges keep their size: ReferenceScale 1), so the window is 20 x SclX
+  wide (11.5: 230 px) and the row height 20 x 1.8 = 36 px is its SclY step (setCount 0x5c5500 -> 0x570468: +0xa4 is
+  SclY, base 2.3; rows past list +0x5c = 6 stay GU's to show). Instance fields and setters / getters: PosX +0x90
+  (0x545a40 / 0x545a78), PosY +0x94 (0x545ac0 / 0x545af8), SclX +0xa0 (0x54606c / 0x5460a4), SclY +0xa4 (0x5460ec /
+  0x546124). The sub rows Anm_mesS_00..05 (18..21, 29, 30) sit 36 px apart (PosY -5 .. 175) under Null_mesS; the lines
+  Anm_line_s ('line_s' Pol_line00..04) under Null_line_s, line k between rows k and k + 1. gui_patch adds column 0's
+  rows 6 and 7 (copies of Anm_mesS_05 one and two rows lower), column 1's eight rows (copies of the six, then
+  Anm_mesS_05 + 1 and + 2 rows), chained after Anm_mesS_05, and three Anm_line_s copies: column 0's past GU's five (five
+  rows lower, lines 0 and 1 shown), column 1's five and its two more. wui_subtext doubles SclX while the picker is open,
+  places column 1 one window width right and the cursor frame (Anm_cursor_s, list +0x88: GU sets only its PosY, row x
+  list +0x58) on the cursor's column, colours each cell by the cursor cell (the copies take GU's first sub-row flag
+  menu+0xad: 0x5c4160 gives the six the same byte, and +0xb3 / +0xb4 are no row flags), and every other frame restores
+  GU's SclX / PosX and hides the copies. The window sits at Null_sub (element 15) PosY = menu +0xc0 + the main cursor
+  row x +0x58, set every frame at 0x5c2650 (0x545ac0): wui_subpos (mid hook 0x5c2640, s0) lifts it OUR_ROW (6) rows
+  while the picker is open, its top on the menu's first row. Playtest 4 (2026-12-10): looks right.
 - Help line: the highlighted stone's item description, own text on the entry and on "No Wystone": GU's help object =
   object 4 of 0x55d2b4([0x1899458], 0) (0x65e5bc), its text setter vt+0x64 (0x6429a4's), its cache +0x54 (u8) /
   +0x56 (u16) cleared so GU's next help text goes through (inferred).
