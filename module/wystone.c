@@ -133,6 +133,35 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define ELEMENT_TAKEN  1.25f    /* damage of the monster's elemental attacks */
 #define ELEMENT_BLIGHT 1.25f    /* blight length */
 #define BRACE_HEAL     0.5f     /* healing items */
+#define EVADE_TAKEN    1.2f     /* damage taken */
+/* the rework's bonuses beyond 4U's (vs a frenzied / Apex monster, as 4U's stones) */
+#define STATUS_RATE    1.5f     /* status build-up (on an Apex monster: from 100 %) */
+#define OVERDRIVE_RATE 1.25f    /* raw and element */
+#define PL_VIRUS       0x2984   /* s16 virus gauge: 0 clean, 1..99 infected, 100 the virus (frenzy.c) */
+#define VIRUS_FULL     100
+#define FOCUS_ARTS     1.5f     /* Hunter Arts gauge fill */
+#define FOCUS_REGEN    0.5f     /* stamina recovery */
+#define SIPHON_HEAL    0.03f    /* of the damage dealt */
+#define BULWARK_GUARD  0.5f     /* guard stamina cost */
+#define WARD_HP        0.8f     /* of max health */
+#define IMPACT_COST    1.5f     /* dash and action stamina costs */
+#define RALLY_BELOW    0.3f     /* of max health: heal to RALLY_TO */
+#define RALLY_TO       0.6f
+#define RALLY_STAMINA  150.0f   /* max stamina -25 (GU's internal unit is 6 per displayed point, S) */
+#define OVERDRIVE_HP   4.0f     /* per second */
+/* the hunter (C unless marked): s16 health +0x13d6, its max +0x13d8, the red health top +0x13da; f32 stamina +0x13e0,
+ * its max +0x13e4, which GU keeps in [150, 900] */
+#define PL_HP          0x13d6
+#define PL_HP_MAX      0x13d8
+#define PL_HP_RED      0x13da
+#define PL_STAM        0x13e0
+#define PL_STAM_MAX    0x13e4
+#define STAM_MIN       150.0f
+#define STAM_MAX       900.0f
+typedef void (*hp_add_t)(void *pl, int32_t n, int32_t mode);
+#define hpAdd          FN(hp_add_t, 0x2a451c)   /* vt+0x4f0: + n health up to max, local hunter only (C) */
+typedef int (*hp_hurt_t)(void *pl, int32_t n);
+#define hpHurt         FN(hp_hurt_t, 0x2f4930)  /* poison's tick: - health, carts at 0 (C) */
 #define KIND_NO_BRACE 29        /* 4U 0xbe9480: this attack kind skips the multiplier */
 #define FORCE_RATE 1.2f         /* 4U s25 / s27 (0xbea590) */
 #define ELEMENT_RATE 1.2f       /* 4U 0xbeb1f8 */
@@ -182,6 +211,9 @@ struct hunter {
     float ready_at[2];          /* quest time the slot got ready again, < 0 = not since its last use */
     float last;                 /* quest time of the last tick, < 0 = none yet */
     float aura;                 /* quest time of the next SE 425 */
+    uint8_t rallied[2];         /* Rally's heal used in this activation */
+    float stam_cut;             /* Rally's max stamina cut now applied */
+    float drain, siphon;        /* Overdrive / Siphon HP not yet whole */
 };
 #define HUNTERS 4
 static struct hunter s_h[HUNTERS];
@@ -269,6 +301,61 @@ static struct hunter *local(void)
     return h;
 }
 
+static int slot_of(const struct hunter *h, uint32_t type)
+{
+    for (int k = 0; k < 2; k++) if (h->type[k] == type && h->st[k] == ACTIVE) return k;
+    return -1;
+}
+
+/* the stones' effects on the local hunter's own fields, which only its machine writes (GU's health / stamina /
+ * virus functions return for another machine's hunter, 0x27bcd0, C); dt = 0 on a second tick in a frame */
+static void local_frame(struct hunter *h, float dt)
+{
+    uint8_t *pl = h->pl;
+    int16_t *hp = &FIELD(int16_t, pl, PL_HP), max = FIELD(int16_t, pl, PL_HP_MAX);
+    float *smax = &FIELD(float, pl, PL_STAM_MAX);
+    int k;
+    /* Ward: an infection is cleared before it turns into the virus (frenzy.c "Infection"); health stays under 80 %
+     * of its max, red health included */
+    if (slot_of(h, WYSTONE_WARD) >= 0) {
+        int16_t *g = &FIELD(int16_t, pl, PL_VIRUS), cap = (int16_t)((float)max * WARD_HP);
+        if (*g > 0 && *g < VIRUS_FULL) {
+            logf("wystone: Ward: infection %d cleared", *g);
+            *g = 0;
+        }
+        if (*hp > cap) *hp = cap;
+        if (FIELD(int16_t, pl, PL_HP_RED) > cap) FIELD(int16_t, pl, PL_HP_RED) = cap;
+    }
+    /* Siphon: no red health, a hit takes all it removes */
+    if (slot_of(h, WYSTONE_SIPHON) >= 0) FIELD(int16_t, pl, PL_HP_RED) = *hp;
+    /* Rally: once per activation, under 30 % health back to 60 %; max stamina -25 while active */
+    if ((k = slot_of(h, WYSTONE_RALLY)) >= 0) {
+        if (!h->rallied[k] && *hp > 0 && *hp < (int16_t)((float)max * RALLY_BELOW)) {
+            int32_t n = (int32_t)((float)max * RALLY_TO) - *hp;
+            h->rallied[k] = 1;
+            logf("wystone: Rally: health %d +%d", *hp, n);
+            hpAdd(pl, n, 0);
+        }
+        if (h->stam_cut == 0.0f) {
+            h->stam_cut = *smax - STAM_MIN < RALLY_STAMINA ? *smax - STAM_MIN : RALLY_STAMINA;
+            *smax -= h->stam_cut;
+            if (FIELD(float, pl, PL_STAM) > *smax) FIELD(float, pl, PL_STAM) = *smax;
+        }
+    } else if (h->stam_cut != 0.0f) {                   /* food may have raised the max meanwhile: GU's cap */
+        *smax = *smax + h->stam_cut > STAM_MAX ? STAM_MAX : *smax + h->stam_cut;
+        h->stam_cut = 0.0f;
+    }
+    /* Overdrive: -4 health a second through poison's own tick, so 0 carts */
+    if (slot_of(h, WYSTONE_OVERDRIVE) >= 0 && *hp > 0) {
+        int32_t n;
+        h->drain += dt * OVERDRIVE_HP;
+        if ((n = (int32_t)h->drain) > 0) {
+            h->drain -= (float)n;
+            hpHurt(pl, -n);
+        }
+    }
+}
+
 /* the hunter's timers advanced to now: the active drain slowed while sheathed, SE 431 when a local stone gets ready
  * (4U 0xb18560: 2D) */
 static void tick(struct hunter *h, float now)
@@ -295,6 +382,7 @@ static void tick(struct hunter *h, float now)
             }
         }
     }
+    if (h->pl == local_hunter()) local_frame(h, dt);
 }
 
 /* the hunter's entry with its timers up to date, 0 = none */
@@ -430,6 +518,7 @@ int wystone_whet_use_c(uint32_t *regs)
         h->st[k] = ACTIVE;
         h->left[k] = s_stone[t].active;
         h->ready_at[k] = -1;
+        h->rallied[k] = 0;
         logf("wystone: hunter %x stone %u (slot %u) active %u s at %d s", (uint32_t)(uintptr_t)pl, t, k,
              (uint32_t)s_stone[t].active, (int)h->last);
         stone_fx(pl, 0);
@@ -458,7 +547,9 @@ void wystone_factors(const uint8_t *atk, void *monster, float *out)
     if (wystone_active(hunter, WYSTONE_FORCE)) out[0] *= FORCE_RATE;
     if (wystone_active(hunter, WYSTONE_ELEMENT)) out[1] *= ELEMENT_RATE;
     else if (f == 2) out[1] *= any ? RULE_APEX_ELEMENT : 0.0f;
-    if (f == 2) s_status.monster = monster, s_status.k = any ? RULE_APEX_STATUS : 0.0f;
+    if (wystone_active(hunter, WYSTONE_OVERDRIVE)) out[0] *= OVERDRIVE_RATE, out[1] *= OVERDRIVE_RATE;
+    s_status.k = wystone_active(hunter, WYSTONE_STATUS) ? STATUS_RATE : f != 2 ? 1.0f : any ? RULE_APEX_STATUS : 0.0f;
+    if (s_status.k != 1.0f) s_status.monster = monster;
 #ifdef TEST_FRENZY
     if (out[0] != 1.0f || out[1] != 1.0f || s_status.monster)
         logf("wystone: hit kind %u: raw x%d%% element x%d%% status x%d%%", atk[0x3a], (int)(out[0] * 100),
@@ -466,19 +557,34 @@ void wystone_factors(const uint8_t *atk, void *monster, float *out)
 #endif
 }
 
+/* Siphon: 3 % of the hit's damage (raw + element, as the handler adds them next) back as health; the heal does
+ * nothing for another machine's hunter (C) */
+void wystone_dealt(float dmg) __attribute__((used));
+void wystone_dealt(float dmg)
+{
+    struct hunter *h = s_hit.hunter ? find(s_hit.hunter) : 0;
+    int32_t n;
+    if (!h || dmg <= 0 || !wystone_active(h->pl, WYSTONE_SIPHON)) return;
+    h->siphon += dmg * SIPHON_HEAL;
+    if ((n = (int32_t)h->siphon) > 0) {
+        h->siphon -= (float)n;
+        hpAdd(h->pl, n, 0);
+    }
+}
+
 /* melee 0x1774f8 (vadd s0, s20, s16): raw s16, element s20; shots 0x173f9c (vadd s0, s20, s18): raw s18 */
 __attribute__((naked)) int wystone_dmg_m_c(uint32_t *r)
 {
     __asm__ volatile("push {r4, lr}\n sub sp, sp, #8\n mov r0, r6\n mov r1, r9\n mov r2, sp\n bl wystone_factors\n"
                      "vldr s0, [sp]\n vldr s1, [sp, #4]\n vmul.f32 s16, s16, s0\n vmul.f32 s20, s20, s1\n"
-                     "add sp, sp, #8\n mov r0, #0\n pop {r4, pc}");
+                     "vadd.f32 s0, s16, s20\n bl wystone_dealt\n add sp, sp, #8\n mov r0, #0\n pop {r4, pc}");
 }
 
 __attribute__((naked)) int wystone_dmg_s_c(uint32_t *r)
 {
     __asm__ volatile("push {r4, lr}\n sub sp, sp, #8\n mov r0, r6\n mov r1, r9\n mov r2, sp\n bl wystone_factors\n"
                      "vldr s0, [sp]\n vldr s1, [sp, #4]\n vmul.f32 s18, s18, s0\n vmul.f32 s20, s20, s1\n"
-                     "add sp, sp, #8\n mov r0, #0\n pop {r4, pc}");
+                     "vadd.f32 s0, s18, s20\n bl wystone_dealt\n add sp, sp, #8\n mov r0, #0\n pop {r4, pc}");
 }
 
 /* 0x9d8b4 (monster, hunter index, status, value, ..) at 0x9d8c0, before 0x9d8c4 keeps r3 (C): r0 = the monster */
@@ -506,6 +612,7 @@ HI_ENTRY(wystone_brace)
 #endif
         fp[0] *= ELEMENT_TAKEN;
     }
+    if (wystone_active(hunter, WYSTONE_EVADE)) fp[0] *= EVADE_TAKEN;
     if (!wystone_active(hunter, WYSTONE_BRACE) || !frenzy_active(attacker)) return 0;
 #ifdef TEST_FRENZY
     logf("wystone: Brace: damage taken %d -> %d", (int32_t)fp[0], (int32_t)(fp[0] * BRACE_RATE));
@@ -536,6 +643,35 @@ HI_ENTRY(wystone_blight)
         logf("wystone: Element malus: blight %d lasts %d -> %d f", i, (int)*t, (int)(*t * ELEMENT_BLIGHT));
         *t *= ELEMENT_BLIGHT;
     }
+    return 0;
+}
+
+/* Focus: the Hunter Arts gauge fills x1.5 (0x2a2720(player, points) adds to all three slots, local only, C) */
+int wystone_arts_c(uint32_t *regs)
+{
+    if (wystone_active((void *)regs[R0], WYSTONE_FOCUS))
+        regs[R1] = (uint32_t)(int32_t)((float)(int32_t)regs[R1] * FOCUS_ARTS);
+    return 0;
+}
+
+/* every stamina change 0x2a3e50(player, per-frame flag, s0 = delta), local only (C), told apart by its return
+ * address: the recovery (0x29de60), the dash (0x2a6224) and the action costs after the Constitution skills
+ * (0x2a5e20, which also carries gains: the roll's own caller was not found, so every action cost, S) */
+int wystone_stamina_c(uint32_t *regs)
+{
+    float *s0 = (float *)(void *)(regs - 16);
+    uint32_t from = regs[LR] - MAIN_BASE;
+    void *pl = (void *)regs[R0];
+    if (from == 0x29de64 && s0[0] > 0 && wystone_active(pl, WYSTONE_FOCUS)) s0[0] *= FOCUS_REGEN;
+    else if ((from == 0x2a6228 || from == 0x2a5e24) && s0[0] < 0 && wystone_active(pl, WYSTONE_IMPACT))
+        s0[0] *= IMPACT_COST;
+    return 0;
+}
+
+/* Bulwark: the guard's stamina cost 0x2a5ebc(player, r1, s0 = cost) before its Guard skills, local only (C) */
+int wystone_guard_c(uint32_t *regs)
+{
+    if (wystone_active((void *)regs[R0], WYSTONE_BULWARK)) ((float *)(void *)(regs - 16))[0] *= BULWARK_GUARD;
     return 0;
 }
 

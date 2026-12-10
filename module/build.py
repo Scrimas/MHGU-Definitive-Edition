@@ -438,6 +438,9 @@ HOOKS = [
     ('wystone_sharp', 0x178418),   # blade hit helper 0x178030 before its sharpness change: Force malus (r6 x2)
     ('wystone_blight', 0x2F37F0),  # blight apply 0x2f331c's shared exit: Element malus (blight timers x1.25)
     ('wystone_heal', 0x2A4804),    # heal with recovery skills (player, amount): Brace malus on item heals
+    ('wystone_arts', 0x2A2720),    # Hunter Arts gauge add (player, points): Focus x1.5
+    ('wystone_stamina', 0x2A3E50), # every stamina change (player, flag, s0): Focus recovery, Impact costs
+    ('wystone_guard', 0x2A5EBC),   # guard stamina cost (player, r1, s0): Bulwark x0.5
     ('wystone_whet_jump', 0x2D6700),  # Whetstone action 0x2d6634 step 1: a stone's use takes the frame-96 jump (MID_EXIT)
     ('wystone_whet_use', 0x2D67A8),   # its frame 260 past the 0x3a5ed0 test: the stone activates (MID_EXIT)
     ('wystone_whet_se', 0x2D68CC),    # its frame 274: no weapon sound for a stone (4U plays none there) (MID_EXIT)
