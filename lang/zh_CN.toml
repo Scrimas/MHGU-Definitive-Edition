@@ -749,14 +749,14 @@ sunken_hollow = { board = "地底洞窟", full = "地底洞窟" }
 "itemData.6139" = { text = "比一般坚壳更厚的外壳。\r\n是各地工匠\r\n梦寐以求的素材。", en = "683bdbcb" }
 "itemData.6140" = { text = "纯净的狂龙结晶", en = "42df061c" }
 "itemData.6141" = { text = "纯净得不像这世上之物\r\n的结晶。会使人萌生\r\n破坏的冲动。", en = "13435c31" }
-"itemData.6142" = { text = "抗龙石Lv1：防御", en = "de8d3a3e" }   # this project's (4U has no Chinese): the Wystones (wystone_ui.c's names; 4G's 抗竜石)
-"itemData.6143" = { text = "提升狂龙病抗体，\r\n减轻来自狂龙化\r\n怪物的伤害。", en = "9e2abb64" }
-"itemData.6144" = { text = "抗龙石Lv1：属性", en = "6b297b7c" }
-"itemData.6145" = { text = "提升狂龙病抗体，\r\n提高对狂龙化怪物\r\n的属性伤害。", en = "260bdab5" }
-"itemData.6146" = { text = "抗龙石Lv1：攻击", en = "b85d7310" }
-"itemData.6147" = { text = "提升狂龙病抗体，\r\n提高对狂龙化怪物\r\n造成的伤害。", en = "606cbef9" }
-"itemData.6148" = { text = "抗龙石Lv1：心眼", en = "1ed308f2" }
-"itemData.6149" = { text = "提升狂龙病抗体，\r\n使狂龙化怪物\r\n难以弹开攻击。", en = "895bd814" }
+"itemData.6142" = { text = "抗龙石：防御", en = "16fcfa03" }   # this project's (4U has no Chinese): the Wystones (wystone_ui.c's names; 4G's 抗竜石); Lv1 = the Wystone rework's text
+"itemData.6143" = { text = "减轻所受伤害。\r\n回复道具效果减半。\r\n发动中攻击极限个体不会被弹开。", en = "a184eb46" }
+"itemData.6144" = { text = "抗龙石：属性", en = "8651f0d9" }
+"itemData.6145" = { text = "属性伤害完全发挥并提升。\r\n属性攻击与属性异常加重。\r\n发动中攻击极限个体不会被弹开。", en = "4ea280ea" }
+"itemData.6146" = { text = "抗龙石：攻击", en = "de6a4271" }
+"itemData.6147" = { text = "提升物理伤害。\r\n斩味消耗加倍，后坐力增加。\r\n发动中攻击极限个体不会被弹开。", en = "44340919" }
+"itemData.6148" = { text = "抗龙石：心眼", en = "362ded1f" }
+"itemData.6149" = { text = "更快削弱极限个体。\r\n充能速度减半。\r\n发动中攻击极限个体不会被弹开。", en = "5db47ad3" }
 "itemData.6150" = { text = "抗龙石Lv2：防御", en = "a9f7fcc6" }
 "itemData.6151" = { text = "大幅提升狂龙病抗体，\r\n减轻来自狂龙化\r\n怪物的伤害。", en = "2db6f76c" }
 "itemData.6152" = { text = "抗龙石Lv2：属性", en = "c15a6e15" }
@@ -809,6 +809,28 @@ sunken_hollow = { board = "地底洞窟", full = "地底洞窟" }
 "itemData.6199" = { text = "苍火龙沉重的重壳。\r\n如此坚固的外壳\r\n极为罕见。", en = "d8f8e4ed" }
 "itemData.6200" = { text = "苍火龙的韧尾", en = "e674583a" }
 "itemData.6201" = { text = "苍火龙的优质尾巴。\r\n如此强韧的尾巴人人珍视，\r\n能以高价卖出。", en = "df8a42ea" }
+"itemData.6202" = { text = "抗龙石：专注", en = "0591f55c" }   # the Wystone rework's stones (frenzy_stones, not 4U)
+"itemData.6203" = { text = "狩技量表累积加快。\r\n耐力回复速度减半。\r\n发动中攻击极限个体不会被弹开。", en = "4adead89" }
+"itemData.6204" = { text = "抗龙石：吸收", en = "5c95c94e" }
+"itemData.6205" = { text = "依造成的伤害回复体力。\r\n受击时体力一次全部扣除。\r\n发动中攻击极限个体不会被弹开。", en = "2928e00b" }
+"itemData.6206" = { text = "抗龙石：破坏", en = "140ab282" }
+"itemData.6207" = { text = "更容易破坏部位。\r\n无助于削弱极限个体。\r\n发动中攻击极限个体不会被弹开。", en = "6dce5d68" }
+"itemData.6208" = { text = "抗龙石：回避", en = "7b1ec479" }
+"itemData.6209" = { text = "延长回避与翻滚。\r\n所受伤害增加。\r\n发动中攻击极限个体不会被弹开。", en = "065856da" }
+"itemData.6210" = { text = "抗龙石：坚守", en = "fee97374" }
+"itemData.6211" = { text = "防御消耗的耐力减少。\r\n回避无敌时间缩短。\r\n发动中攻击极限个体不会被弹开。", en = "ff1d09d8" }
+"itemData.6212" = { text = "抗龙石：守护", en = "6f081fd8" }
+"itemData.6213" = { text = "不会感染狂龙病毒。\r\n体力上限限制为80%。\r\n发动中攻击极限个体不会被弹开。", en = "c6b4e9d0" }
+"itemData.6214" = { text = "抗龙石：异常", en = "ad7bbedb" }
+"itemData.6215" = { text = "异常累积完全发挥并提升。\r\n自身异常状态持续更久。\r\n发动中攻击极限个体不会被弹开。", en = "a87ab7e1" }
+"itemData.6216" = { text = "抗龙石：冲击", en = "eac49be5" }
+"itemData.6217" = { text = "更易造成晕眩与疲劳。\r\n动作消耗更多耐力。\r\n发动中攻击极限个体不会被弹开。", en = "cdc52b88" }
+"itemData.6218" = { text = "抗龙石：重整", en = "8037f29e" }
+"itemData.6219" = { text = "濒死时回复体力一次。\r\n耐力上限降低。\r\n发动中攻击极限个体不会被弹开。", en = "630df392" }
+"itemData.6220" = { text = "抗龙石：骑乘", en = "a80498db" }
+"itemData.6221" = { text = "更易骑乘，压制更强。\r\n倒地时间延长。\r\n发动中攻击极限个体不会被弹开。", en = "20bac7fb" }
+"itemData.6222" = { text = "抗龙石：超载", en = "902ba34d" }
+"itemData.6223" = { text = "提升所有伤害。\r\n持续流失体力，可能致死。\r\n发动中攻击极限个体不会被弹开。", en = "0b5d2a8f" }
 "questMessage.120" = { text = "天空山", en = "f1573e4f" }
 "questMessage.121" = { text = "地底洞窟", en = "d4985f38" }
 "questMessage.122" = { text = "战斗街", en = "000ce616" }   # this project's (4U has no Chinese): 4G's own name 戦闘街

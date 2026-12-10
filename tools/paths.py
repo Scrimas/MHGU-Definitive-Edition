@@ -40,7 +40,8 @@ def package(name):
     global _PACKAGES
     if _PACKAGES is None:
         with open(os.path.join(ROOT, 'allocations.toml'), 'rb') as f:
-            _PACKAGES = {m['name']: m.get('package', m['name']) for m in tomllib.load(f).get('monster', [])}
+            reg = tomllib.load(f)
+        _PACKAGES = {m['name']: m.get('package', m['name']) for m in reg.get('monster', []) + reg.get('shared', [])}
     return _PACKAGES.get(name, name)
 
 
@@ -59,7 +60,8 @@ def gen(name):
     a data file of its own (allocations.toml [map.append]), shared/<name>/gen for a shared package (its data file,
     allocations.toml [shared.append])"""
     if os.path.exists(os.path.join(ROOT, 'maps', name, 'package.toml')): return os.path.join(ROOT, 'maps', name, 'gen')
-    if os.path.exists(os.path.join(ROOT, 'shared', name, 'package.toml')): return os.path.join(ROOT, 'shared', name, 'gen')
+    if os.path.exists(os.path.join(SHARED, package(name), 'package.toml')):
+        return os.path.join(SHARED, package(name), 'gen')
     return os.path.join(monster(name), 'gen')
 
 
@@ -102,7 +104,7 @@ def package_dir(name):
     package, else monsters/<package of name>"""
     if os.path.exists(os.path.join(map_dir(name), 'package.toml')): return map_dir(name)
     if os.path.exists(os.path.join(BUNDLES, name, 'package.toml')): return os.path.join(BUNDLES, name)
-    if os.path.exists(os.path.join(SHARED, name, 'package.toml')): return os.path.join(SHARED, name)
+    if os.path.exists(os.path.join(SHARED, package(name), 'package.toml')): return os.path.join(SHARED, package(name))
     return monster(name)
 
 

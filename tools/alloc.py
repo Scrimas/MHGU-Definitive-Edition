@@ -179,6 +179,7 @@ def pkg_quests(reg=None):
     quests; dict(quest, pkg = the owning package, map = the map package of its stage alias or None, after, tour)"""
     out = [dict(t, pkg=t['map'], tour=True) for t in tours(reg)]
     for e in shared(reg):
+        if package(e) != e['name']: continue        # a second entry of a package (its quests are the first's)
         for q in paths.package_toml(e['name']).get('quest', []):
             out.append(dict(quest=q['quest'], pkg=e['name'], map=q.get('map'), after=e.get('append_after'), spec=q,
                             tour=False))
@@ -518,9 +519,9 @@ def check_shared(reg, seen):
     errs, names = [], [m['name'] for m in monsters(reg)]
     for e in shared(reg):
         name = e.get('name')
-        if name not in paths.shared():
-            errs.append('shared entry %r: no shared/%s/package.toml' % (name, name)); continue
-        extra = set(e) - {'name', 'quests', 'append_after', 'items', 'append', 'bgm_ids'}
+        if package(e) not in paths.shared():
+            errs.append('shared entry %r: no shared/%s/package.toml' % (name, package(e))); continue
+        extra = set(e) - {'name', 'package', 'quests', 'append_after', 'items', 'append', 'bgm_ids'}
         if extra: errs.append('shared %s: unknown keys %s' % (name, sorted(extra)))
         for v in e.get('bgm_ids', []):
             if not reg['pools']['bgm_ids'][0] <= v <= reg['pools']['bgm_ids'][-1]:
@@ -543,6 +544,10 @@ def check_shared(reg, seen):
             if q not in reg['pools']['quests']: errs.append('shared %s: quest %d not in the pool' % (name, q))
             if ('quests', q) in seen: errs.append('shared %s: quest %d already taken by %s' % (name, q, seen['quests', q]))
             seen['quests', q] = name
+        if package(e) != name:                         # a package's second entry: items only, its quests the first's
+            if e.get('quests') or e.get('bgm_ids') or not e.get('append'):
+                errs.append('shared %s: a second entry of package %s takes appended items only' % (name, package(e)))
+            continue
         pk = paths.package_toml(name)
         qs = pk.get('quest', [])
         if [q.get('quest') for q in qs] != e.get('quests', []):

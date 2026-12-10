@@ -1521,3 +1521,16 @@ quests = [2040112, 2040114, 2040116, 2040212, 2040214, 2040216, 2040312, 2040314
           2041312, 2041314, 2041316, 2041412, 2041414, 2041416, 2041512, 2041514, 2041516,
           2041612, 2041614, 2041616, 2041712, 2041714, 2041716, 2041812, 2041814, 2041816]
 append_after = "azure_rathalos"         # after the last monster entry: no earlier quest's list index moves
+
+[[shared]]
+name = "frenzy_stones"                  # the frenzy package's second entry (package below, data file frenzy_stones.bin
+package = "frenzy"                      # from shared/frenzy/tools/items_frenzy.py): the 11 Wystones the Wystone rework
+                                        # adds (WYSTONES.md, the maintainer's 2026-12-10, not 4U): Focus, Siphon,
+                                        # Breaker, Evade, Bulwark, Ward, Status, Impact, Rally, Rider, Overdrive
+                                        # (module/wystone.h order). The frenzy entry's 3070..3078 are followed by
+                                        # Apex Rajang's, so these append after the last monster entry
+append_after = "azure_rathalos"
+items = [3101, 3111]
+
+[shared.append]
+items = 11

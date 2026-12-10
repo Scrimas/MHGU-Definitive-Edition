@@ -195,7 +195,7 @@ def packages():
     for s in paths.shared():                # shared/<name>: installed with the packages requiring it, or ticked when its
         qs = [t['quest'] for t in alloc.pkg_quests() if t['pkg'] == s]   # package.toml has card = true; its quests
         out.append(dict(paths.package_toml(s), entries=[], alloc=None, romfs=os.path.join(paths.package_dir(s), 'romfs'),
-                        data=[e for e in alloc.data_entries() if e['name'] == s],
+                        data=[e for e in alloc.data_entries() if alloc.package(e) == s],
                         tours=qs, boards=qs))   # (allocations.toml [[shared]]) are listed like a map's tours
     return out
 

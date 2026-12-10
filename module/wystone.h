@@ -3,15 +3,28 @@
 #pragma once
 #include <stdint.h>
 
-/* 4U's AntiVirus types (4U item table 0xf029e4, C); the level (1 / 2) is the stone's second number */
+/* 4U's AntiVirus types 1..4 (4U item table 0xf029e4, C), then the Wystone rework's (WYSTONES.md, not 4U; 5 was 4U's
+ * Proto Drive, never choosable, so no saved selection holds it) */
 #define WYSTONE_BRACE 1
 #define WYSTONE_ELEMENT 2
 #define WYSTONE_FORCE 3
 #define WYSTONE_DRIVE 4
+#define WYSTONE_FOCUS 5
+#define WYSTONE_SIPHON 6
+#define WYSTONE_BREAKER 7
+#define WYSTONE_EVADE 8
+#define WYSTONE_BULWARK 9
+#define WYSTONE_WARD 10
+#define WYSTONE_STATUS 11
+#define WYSTONE_IMPACT 12
+#define WYSTONE_RALLY 13
+#define WYSTONE_RIDER 14
+#define WYSTONE_OVERDRIVE 15
+#define WYSTONE_TYPES 15
 
-/* the character's chosen stone of a slot (0 / 1): nonzero with *type 1..4 and *level 1 / 2 when one is chosen
+/* the character's chosen stone of a slot (0 / 1): nonzero with *type 1..WYSTONE_TYPES when one is chosen
  * (module/wystone_ui.c, the Item Box menu's selection; weak here: no stones without it) */
-int wystone_sel(int slot, int *type, int *level) __attribute__((weak, visibility("hidden")));
+int wystone_sel(int slot, int *type) __attribute__((weak, visibility("hidden")));
 
 /* 1 = the hunter (GU player object) has a Wystone of that type active now [4U 0xb485b0 / 0xb4820c / 0xb46f90 /
  * 0xb485f8: pw+0x1f8 bit 0x100000 / 0x200000 (slot timer > 0) and the slot's type]; from the quest time of its use */
@@ -21,10 +34,11 @@ int wystone_active(void *hunter, uint32_t type);
  * gate, frenzy_hit] */
 int wystone_any_active(void *hunter);
 
-/* the appended item of a stone (the frenzy package's items after its crystal: Lv1 Brace .. Drive, then Lv2) */
-int wystone_item(int type, int level);
-/* the stone of an item ID: its type (0 = no stone) and *level (level may be a null pointer) */
-int wystone_of(uint32_t item, int *level);
+/* the appended item of a stone: 4U's four are the frenzy entry's Lv1 items after its crystal, the others the
+ * frenzy_stones entry's (allocations.toml) */
+int wystone_item(int type);
+/* the stone type of an item ID, 0 = no stone (4U's Lv2 items count as their type: older selections) */
+int wystone_of(uint32_t item);
 
 /* the overcome / weaken bonus of the hunter's best active slot (the rework's per-stone value; 4U 0xb46708: Lv1 0.16,
  * Lv2 0.28), 0 for none */

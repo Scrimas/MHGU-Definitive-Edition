@@ -146,8 +146,14 @@ static const float s_cut_cap[3] = { 1e9f, 30.0f, 0.0f };   /* by quest level G2 
 static const struct { float active, recharge, ko; } s_stone[] = {
     [WYSTONE_BRACE] = { 110, 90, 0.28f }, [WYSTONE_ELEMENT] = { 80, 90, 0.28f },
     [WYSTONE_FORCE] = { 70, 110, 0.28f }, [WYSTONE_DRIVE] = { 65, 260, 0.60f },
+    [WYSTONE_FOCUS] = { 80, 90, 0.28f }, [WYSTONE_SIPHON] = { 70, 110, 0.28f },
+    [WYSTONE_BREAKER] = { 80, 90, 0.0f }, [WYSTONE_EVADE] = { 80, 90, 0.28f },
+    [WYSTONE_BULWARK] = { 90, 90, 0.28f }, [WYSTONE_WARD] = { 90, 100, 0.28f },
+    [WYSTONE_STATUS] = { 80, 90, 0.28f }, [WYSTONE_IMPACT] = { 80, 90, 0.28f },
+    [WYSTONE_RALLY] = { 90, 120, 0.28f }, [WYSTONE_RIDER] = { 80, 90, 0.28f },
+    [WYSTONE_OVERDRIVE] = { 45, 150, 0.28f },
 };
-#define STONE_TYPES ((int)(sizeof s_stone / sizeof s_stone[0]) - 1)
+_Static_assert(sizeof s_stone / sizeof s_stone[0] == WYSTONE_TYPES + 1, "a row per stone");
 
 enum { READY, ACTIVE, RECHARGING };
 struct hunter {
@@ -173,18 +179,16 @@ static uint8_t s_seen[2];       /* the state + 1 the window last logged per loca
 static struct { void *monster, *hunter; int32_t mv; uint32_t kind; } s_hit;
 static struct { void *monster; float k; } s_status;   /* the status factor of the last hunter hit on that monster */
 
-int wystone_item(int type, int level)
+int wystone_item(int type)
 {
-    return STONE_FIRST + (level - 1) * 4 + type - 1;
+    return type <= WYSTONE_DRIVE ? STONE_FIRST + type - 1 : SHARED_FRENZY_STONES_ITEM_FIRST + type - WYSTONE_FOCUS;
 }
 
-/* a Lv2 item counts as its type's stone: selections made before the rework keep working */
-int wystone_of(uint32_t item, int *level)
+int wystone_of(uint32_t item)
 {
-    uint32_t k = item - STONE_FIRST;
-    if (k >= 8) return 0;
-    if (level) *level = (int)(k / 4) + 1;
-    return (int)(k % 4) + WYSTONE_BRACE;
+    uint32_t k = item - STONE_FIRST, n = item - SHARED_FRENZY_STONES_ITEM_FIRST;
+    if (k < 8) return (int)(k % 4) + WYSTONE_BRACE;
+    return n <= WYSTONE_TYPES - WYSTONE_FOCUS ? (int)n + WYSTONE_FOCUS : 0;
 }
 
 /* the quest time in seconds (header), < 0 without a quest clock */
@@ -235,15 +239,14 @@ static struct hunter *local(void)
     struct hunter *h = find(pl);
     if (h || !pl || !(h = add(pl))) return h;
     for (int k = 0; k < 2; k++) {
-        int t = 0, l = 0;
+        int t = 0;
 #ifdef TEST_WYSTONE
         t = k ? WYSTONE_ELEMENT : WYSTONE_FORCE;             /* test: Force, Element */
 #else
-        if (!wystone_sel || !wystone_sel(k, &t, &l)) continue;
+        if (!wystone_sel || !wystone_sel(k, &t)) continue;
 #endif
-        if (t < 1 || t > STONE_TYPES || (k && t == h->type[0])) continue;
+        if (t < 1 || t > WYSTONE_TYPES || (k && t == h->type[0])) continue;
         h->type[k] = (uint8_t)t;
-        (void)l;
     }
     logf("wystone: hunter %x: stones %u / %u", (uint32_t)(uintptr_t)pl, h->type[0], h->type[1]);
     return h;
@@ -303,7 +306,11 @@ float wystone_overcome_bonus(void *hunter)
 {
     struct hunter *h = get(hunter);
     float b = 0;
-    for (int k = 0; h && k < 2; k++) if (h->st[k] == ACTIVE && s_stone[h->type[k]].ko > b) b = s_stone[h->type[k]].ko;
+    for (int k = 0; h && k < 2; k++) {
+        if (h->st[k] != ACTIVE) continue;
+        if (s_stone[h->type[k]].ko <= 0) return 0;      /* Breaker's malus: the other slot can't make it up */
+        if (s_stone[h->type[k]].ko > b) b = s_stone[h->type[k]].ko;
+    }
     return b;
 }
 
@@ -356,7 +363,7 @@ void wystone_hit_other(void)
  * slots -> the Whetstone's action while that slot is ready, else nothing to use (header) */
 int wyb_classify_c(uint32_t *regs)
 {
-    int t = wystone_of(regs[8 + 1] & 0xffff, 0), ok = 0;
+    int t = wystone_of(regs[8 + 1] & 0xffff), ok = 0;
     struct hunter *h;
     if (!t) return 0;
     if ((void *)regs[R0] == local_hunter() && local() && (h = get(local_hunter())) != 0)
@@ -370,7 +377,7 @@ int wyb_classify_c(uint32_t *regs)
 
 static int stone_in_use(void *pl)
 {
-    return wystone_of(FIELD(uint16_t, pl, PL_ITEM), 0);
+    return wystone_of(FIELD(uint16_t, pl, PL_ITEM));
 }
 
 int wystone_whet_jump_c(uint32_t *regs)
@@ -391,7 +398,7 @@ static void stone_fx(void *pl, uint32_t element)
 int wystone_whet_use_c(uint32_t *regs)
 {
     void *pl = (void *)regs[R4];
-    int t = wystone_of(FIELD(uint16_t, pl, PL_ITEM), 0), k;
+    int t = wystone_of(FIELD(uint16_t, pl, PL_ITEM)), k;
     struct hunter *h;
     if (!t) return 0;
     h = pl == local_hunter() ? local() : find(pl) ? find(pl) : add(pl);
@@ -532,7 +539,7 @@ static void *bar_slot(int k)
 {
     struct hunter *h = local();
     int t = h ? h->type[k] : 0;
-    s_bar[k].item = (uint16_t)(t ? wystone_item(t, 1) : 0);
+    s_bar[k].item = (uint16_t)(t ? wystone_item(t) : 0);
     s_bar[k].count = t ? 1 : 0;
     return &s_bar[k];
 }
@@ -622,6 +629,12 @@ static const uint16_t s_icon_at[2][4][2] = {
     { {96, 144}, {112, 144}, {128, 144}, {144, 144} },
     { {96, 448}, {120, 448}, {144, 448}, {168, 448} },
 };
+/* each stone's shape among those four (the rework's stones reuse them; the item colour tells them apart) */
+static const uint8_t s_shape[WYSTONE_TYPES + 1] = {
+    [WYSTONE_BRACE] = 0, [WYSTONE_ELEMENT] = 1, [WYSTONE_FORCE] = 2, [WYSTONE_DRIVE] = 3, [WYSTONE_FOCUS] = 3,
+    [WYSTONE_SIPHON] = 2, [WYSTONE_BREAKER] = 2, [WYSTONE_EVADE] = 0, [WYSTONE_BULWARK] = 0, [WYSTONE_WARD] = 0,
+    [WYSTONE_STATUS] = 1, [WYSTONE_IMPACT] = 2, [WYSTONE_RALLY] = 0, [WYSTONE_RIDER] = 3, [WYSTONE_OVERDRIVE] = 2,
+};
 
 /* the bar's work once per HUD frame: every hunter's timers (tick: SE 431); every second at each hunter with an active
  * stone 4U's pulse 0xb37294(pl, 1) (0xb362ac) */
@@ -709,7 +722,7 @@ int wyb_window_c(uint32_t *regs)
         uint32_t cross = FIELD(uint32_t, ent, 0x18);
         uint8_t *spr[2] = { icons_sprite((uint32_t)(uintptr_t)win, a, obj[0]),
                             icons_sprite((uint32_t)(uintptr_t)win, a, obj[1]) };
-        int t = wystone_of(item, 0), j = 0, st = 0, own;
+        int t = wystone_of(item), j = 0, st = 0, own;
         if (!t || !spr[0] || !spr[1]) {
             for (int i = 0; i < 2; i++) restore(win, a, obj[i], spr[i], 2 * k + i);
             continue;
@@ -723,7 +736,7 @@ int wyb_window_c(uint32_t *regs)
         own = kind <= 1 && icons_item_own(spr[0], 1);
         icons_item_own(spr[1], own);
         if (own) {                                      /* our cell, in 2x units as 0x560918 writes GU's */
-            const uint16_t *at = s_icon_at[kind][t - 1];
+            const uint16_t *at = s_icon_at[kind][s_shape[t]];
             float c = kind ? 24.0f : 16.0f;
             r[0] = 2.0f * at[0], r[1] = 2.0f * at[1], r[2] = 2.0f * (at[0] + c), r[3] = 2.0f * (at[1] + c);
         } else {                                        /* no atlas: the Whetstone cell 0x54e96c set this frame */

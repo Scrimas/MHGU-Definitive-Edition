@@ -21,7 +21,8 @@ English or 4U text they translate:
   [items]     "<GU item ID>.name" / ".desc" = { text, en }    data file ITEM records
   [quests]    "<quest ID>.<field>" = { text, en }             questData GMDs (fields: QUEST_FIELDS)
 `en` = the first 8 hex digits of the English string's SHA-1 when it was translated: a changed English string makes
-the key stale. Chinese (GAME) needs every key; French, Spanish, German and Italian (LATIN) only the OWN_TEXT quests'. Line breaks are GU's \\r\\n, written "\\r\\n" in TOML. The data file languages chT / chS come from
+the key stale. Chinese (GAME) needs every key; French, Spanish, German and Italian (LATIN) only the OWN_TEXT quests'
+and own_items' (the Wystone rework's stones). Line breaks are GU's \\r\\n, written "\\r\\n" in TOML. The data file languages chT / chS come from
 zh_TW / zh_CN (portdata.py ZH, packed by portdata.pack); a key a file lacks shows English.
 """
 import glob, hashlib, json, os, struct, sys, tomllib
@@ -37,6 +38,15 @@ LATIN = {'fr': 'fre', 'es': 'spa', 'de': 'ger', 'it': 'ita'}   # codes 4U gives 
 # shared packages whose quests are the mod's own (no 4U quest): only these questData fields are new text, the others
 # are GU's own in every language (shared/apex_deviants/tools/build_quests.py)
 OWN_TEXT = {'apex_deviants': ('title', 'client', 'desc')}
+
+
+def own_items():
+    """item IDs whose itemData strings are the mod's own (no 4U text: needed in LATIN too): the Wystone rework's 15
+    stones (shared/frenzy/tools/items_frenzy.py STONES): the frenzy entry's four Lv1 stones after its crystal and
+    every frenzy_stones item"""
+    import alloc
+    f, (a, b) = alloc.data_entry('frenzy')['items'][0], alloc.data_entry('frenzy_stones')['items']
+    return set(range(f + 1, f + 5)) | set(range(a, b + 1))
 QUEST_FIELDS = ('title', 'client', 'desc', 'other', 'obj', 'fail', 'sub')   # questData GMD string order
 _CACHE = {}
 
@@ -73,9 +83,9 @@ def game_text(lang, table, key, en, missing=None):
 # ---- the keys the mod needs ----
 def needed(code=None):
     """[(table, key, English)] of every string the data files and quests carry (their source sections and arcs); for a
-    LATIN code only the OWN_TEXT quests' strings"""
+    LATIN code only the OWN_TEXT quests' and own_items' strings"""
     import alloc, portdata
-    out = []
+    out, mine = [], own_items()
     for m in alloc.data_entries():
         e = m['name']
         d = portdata.sec_dir(e)
@@ -91,12 +101,13 @@ def needed(code=None):
                     for i, en in enumerate(t['text'][0]):
                         if en and t['gmd'] == 'monsterName':     # an appended name (portdata.name_section)
                             out.append(('monsters', e, en))
-                        elif en: out.append(('text', '%s.%d' % (t['gmd'], t['base'] + i), en))
+                        elif en: out.append(('text', '%s.%d' % (t['gmd'], t['base'] + i), en,
+                                             t['gmd'] == 'itemData' and (t['base'] + i) // 2 in mine))
             elif tag == 'ITEM':
                 for gu, name, desc in item_texts(body, 0):
                     out += [('items', '%d.name' % gu, name), ('items', '%d.desc' % gu, desc)]
     seen, uniq = set(), []
-    for t, k, en, own in [x + (False,) for x in out] + quest_texts():
+    for t, k, en, own in [x if len(x) == 4 else x + (False,) for x in out] + quest_texts():
         if (t, k) not in seen and (own or code not in LATIN):
             seen.add((t, k))
             uniq.append((t, k, en))

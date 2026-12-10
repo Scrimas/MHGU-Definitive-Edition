@@ -32,9 +32,10 @@ STEPS = [
      lambda: [py(os.path.join(PKG, 'tools', 'bgm_frenzy.py'))]),
     ('quests', 'the frenzy quests (allocations.toml [[shared]])',
      lambda: [py(os.path.join(PKG, 'tools', 'build_frenzy_quest.py'))]),
-    ('items', 'TBLA + TXTA (the appended Pure Frenzy Crystal, the Wystones)',
+    ('items', 'TBLA + TXTA (the appended Pure Frenzy Crystal, the Wystones; the rework\'s stones: frenzy_stones)',
      lambda: [py(os.path.join(PKG, 'tools', 'items_frenzy.py'))]),
-    ('pack', 'gen/*.sec -> gen/frenzy.bin', lambda: [py('tools/portdata.py', 'pack', 'frenzy')]),
+    ('pack', 'gen/*.sec -> gen/frenzy.bin, gen/frenzy_stones/*.sec -> gen/frenzy_stones.bin',
+     lambda: [py('tools/portdata.py', 'pack', 'frenzy'), py('tools/portdata.py', 'pack', 'frenzy_stones')]),
 ]
 
 if __name__ == '__main__':

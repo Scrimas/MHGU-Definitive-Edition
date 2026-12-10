@@ -43,11 +43,11 @@ damage type is never a malus: a raw build loses nothing when element goes down.
 
 | Stone | Bonus | Malus | Active / recharge |
 |---|---|---|---|
-| Force | raw ×1.2 | sharpness drains ×2 (gunners: recoil +1) | 70 / 110 s |
-| Element | element 100 %, ×1.2 | damage from the monster's elemental attacks and blights ×1.25 | 80 / 90 s |
+| Force | raw ×1.2 | sharpness drains ×2 (bowguns: recoil +1; bows: each coated shot uses two coatings) | 70 / 110 s |
+| Element | element 100 %, ×1.2 | damage from the monster's elemental attacks ×1.25, blights last ×1.25 | 80 / 90 s |
 | Brace | damage taken ×0.75 | healing items heal ×0.5 | 110 / 90 s |
 | Drive | knockout contribution +60 % (instead of +28 %) | recharge ×2 | 65 / 260 s |
-| Focus | Hunter Arts and weapon gauges ×1.5 | stamina recovery ×0.5 | 80 / 90 s |
+| Focus | Hunter Arts gauge fills ×1.5 | stamina recovery ×0.5 | 80 / 90 s |
 | Siphon | heals 3 % of the damage dealt | no red health: a hit removes all of its damage at once | 70 / 110 s |
 | Breaker | part damage ×1.3 | knockout contribution 0 % (instead of +28 %) | 80 / 90 s |
 | Evade | dodge invulnerability +50 %, longer roll | damage taken ×1.2 | 80 / 90 s |
@@ -65,8 +65,9 @@ value: the maintainer tunes them, and they live in one table in `module/wystone.
 ## Choosing and using stones
 
 As in 4U: two slots, picked before the quest from the Wystone entry of the Item Box menu (`module/wystone_ui.c`),
-never the same stone twice. At quest start they become fixed item-bar entries, and using one plays the Whetstone
-motion. A stone is usable when it is neither active nor recharging.
+never the same stone twice. The picker is a 4 × 4 grid: No Wystone and the 15 stones. At quest start they become
+fixed item-bar entries, and using one plays the Whetstone motion. A stone is usable when it is neither active nor
+recharging.
 
 ## Multiplayer
 
