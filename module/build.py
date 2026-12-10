@@ -75,6 +75,7 @@ HOOKS = [
     ('quest_prep', 0x68A70),   # quest spawn prep: requests enemy\em%03d_%02d.arc for id r1
     ('em_arc_request', 0x15334C),  # (mgr, id): kind-48 arc request used by the quest loader (aQuest/sQuest)
     ('em_record', 0x69C258),   # (res, index): per-index record of the global resource [[g]+0x2590] -> enemy+0x7628
+    ('aat_record', 0x70C8C),   # enemy init after that call: a port's own area-move record (AATO, area_kinds.c)
     ('file_id', 0x152960),     # (_, fileId) -> resource: serves the monsters' file IDs (port.c, data file FILE)
     ('gear_pwl', 0x272910),    # rPlayerWeaponList load exit: Gogma HBG / SA motion sets (gear.c)
     ('stats_add', 0x3A75FC),   # quest-end tally: index from 0x50b64 (obj+0x114/0x116+index*8, no bound)
@@ -150,9 +151,31 @@ HOOKS = [
     ('stage_kobj_bcast', 0x500D18),  # quest-start KowareObj command 0: held in the alias's areas (stage_alias.c)
     ('stage_ceiling', 0x8F3A4),     # area-move setup 0x8f004: the host's mCeilingArea -> the map's (stage_alias.c)
     ('stage_walk', 0x8F40C),        # the same setup, the type after vt slot 227: a fly-out / fly-in of a [stage]
-                                    # walk_areas area walks (type 2, stage_alias.c)
+                                    # walk_areas area walks (type 2), and on every alias each move start is
+                                    # logged (from / next / destination / type / reason, stage_alias.c)
     ('stage_walk_watch', 0x9549C),  # the area move's per-frame time-out counter (entry): such a walk that cannot
                                     # reach its exit flies after all (stage_alias.c)
+    ('area4u_exit', 0xB3640),       # the area move's exit search (entry): 4U's own point of a picked AR4U entry
+    ('area4u_entry', 0xB3E4C),      # the next area's entry search (entry): 4U's own entry point (module/area4u.c)
+    ('area4u_follow', 0x97130),     # GU's route follower (entry): a 4U route walk goes step by step from 4U's start
+                                    # step to its exit (AR4W, module/area4u.c)
+    ('area4u_keep', 0xB5E74),       # the transfer's "move goes on" test: a weakened / hunger move 4U ends at the
+                                    # first stay area on the way ends there (MID_EXIT, module/area4u.c)
+    ('area4u_direct', 0x8F15C),     # the move setup before its vt+0x470 "next = destination" question: 4U's direct
+                                    # moves (op 03 kind 6) take that path (MID_EXIT, module/area4u.c)
+    ('flyin4u_plane', 0xA4EF4),     # GU's walk-over a4e88 after its flag tests (r4 = enemy, r0 = record): a 4U fly-in
+                                    # crosses 4U's half-way plane between the area origins (MID_EXIT, module/flyin4u.c)
+    ('spots4u_sleep', 0xB29BC),     # GU's sleep spot search (entry, flags-0x40 point): 4U's own sleep spot of the
+                                    # monster's area from its SP4U record (module/spots4u.c)
+    ('spots4u_eat', 0xB3088),       # GU's point search (entry): flags 0x80 / variant 0 = the eat spot -> 4U's own (SP4U)
+    ('spots4u_exit', 0x8F7F4),      # the type-2 walker at the exit edge, before its walk-out: on a 4U exit it changes
+                                    # area at once as 4U does at route step 0 (MID_EXIT, module/spots4u.c)
+    ('area4u_arrive', 0x8F7C0),     # type 2 after the transfer: on a 4U entry no walk-in, it stands at 4U's point
+                                    # (MID_EXIT to GU's own phase-2 finish, module/area4u.c)
+    ('area4u_dig_far', 0x906C4),    # type 4 at the dig: on a 4U exit no burrowed walk-out (MID_EXIT, area4u.c)
+    ('area4u_dig9', 0x91D58),       # type 9 after the dive: on a 4U entry GU's "no entry record" branch (MID_EXIT)
+    ('area4u_dig_aim', 0x8FBF4),    # type 3 at the dig: aims along 4U's route (area4u.c)
+    ('area4u_leap_yaw', 0x95FB0),   # types 5 / 6 before the landing: 4U's arrival facing (area4u.c)
     ('stage_direct', 0xB317C),      # (enemy, area, next) "no direct exit" by the host map's table -> the map's links
     ('stage_ai_case', 0x857F8),     # EMC op 0x2a's stage: Red Khezu / Purple Gypceros read 4U 2's number on their alias
     ('stage_bit26', 0xA6FBC),       # wall contact search a6d28, before its vt slot 184 call: 4U's bit-26 rule on a
@@ -278,6 +301,15 @@ HOOKS = [
     # pick and query (0x6ffa74 / 0x701aa8) answered by em009_01.c (MID_EXIT): stage 2 on his alias, stage 3 on GU's
     # own Primal Forest
     ('em009_01_cond0', 0xD569E0),
+    # Emerald Congalala (uEm021_00 variant 1; monsters/emerald_congalala/module/em021_01_moves.c): 4U's em-18 lines of
+    # the remapper dd1f88 (entry) and his category-7 actions GU sends to the no-case thunk (dispatcher dd95b0, entry)
+    ('em021_01_remap', 0xDD1F88), ('em021_01_act7', 0xDD95B0),
+    # his own shots on his copy of family 161 (em021_01_shots.c): 7/20 / 7/65's gas at dd7f84's step change, 7/64's at
+    # dd81e8's, 7/23 / 7/62 / 7/63 (dd7a78: its r2 gate and the kind), the death gas past GU's variant exit (MID_EXIT),
+    # the dung's side balls after dd8418's post and their yaw in the shell's param reader, the frame-33 fan of 7/0 / 7/1
+    ('em021_01_fart', 0xDD8180), ('em021_01_gas64', 0xDD8340), ('em021_01_gas23', 0xDD7AD0),
+    ('em021_01_gaskind', 0xDD7B7C), ('em021_01_death', 0xDD2B88), ('em021_01_dung', 0xDD853C),
+    ('em021_01_yaw', 0xDDC1F4), ('em021_01_fan', 0xDD79E4),
     # his charged crest (em009_01.c section 6): slot 132 d61514 before its light countdown (MID_EXIT past it while
     # charged), slot 129 d565f8's entry (the light set again at an action start), slot 130 d60680 at its charged
     # tail (d613b4: the unit) and at its 12-frame reset (d61468: his 4U effect posted)
@@ -361,6 +393,21 @@ HOOKS = [
     ('seltas_dsq_call', 0xBE5EC), ('seltas_ds_stay', 0xFC768C), ('seltas_ds_popout', 0xFD4594),
     # her hold points (seltas_hold.c, 0.1.19): her action dispatcher and GU's twin of 4U 0x798fe0 in her 16/5
     ('seltas_dsq_hold', 0xF9C8B4), ('seltas_dsq_hold3', 0xF9BAF4),
+    ('berserk_act', 0xF662F8),     # uEm066_00 slot 125: Berserk Tetsucabra (variant 1) log (monsters/berserk_tetsucabra/module/berserk.c)
+    ('berserk_cond', 0xF660BC),    # uEm066_00 slot 133, the AI condition switch: its 4U conditions 14 (tusk level) and 15 (is it
+                                   # Berserk Tetsucabra) (monsters/berserk_tetsucabra/module/berserk.c)
+    ('berserk_tusk_pick', 0xF615E0),  # uEm066_00's tusk attack choice: its 4U tusk hits 50 / 52 (berserk.c)
+    ('berserk_tusk_swing1', 0xF61038), ('berserk_tusk_swing2', 0xF62840),  # the tusk swings: its hit 51 (berserk.c)
+    ('berserk_tusk_g122', 0xF631FC), ('berserk_tusk_g121', 0xF632E4),  # 7/121 / 7/122 step 0: 4U's G-rank second hit 48 / 49 (berserk.c)
+    ('berserk_pick_atk', 0xF5D16C), ('berserk_pick_end', 0xF5D234), ('berserk_pick_wait', 0xF5D11C),  # 1/82, 7/117: 4U's pick-up (berserk.c)
+    ('berserk_tired', 0x816F0),    # GU's AI tired test (only caller: EMC op 0x24 handler 0x87068 at 0x87090): 4U's rule for it (berserk.c)
+    ('berserk_slam', 0xF60BA8),    # 7/13 frame 26: 4U's tremor uShell005 5 (berserk_blast.c)
+    ('berserk_throw', 0xF61AC4),   # rock throw 0xf61a1c frame 124: 4U's thrown rocks (uShell001 98 / 99, berserk_throw.c)
+    ('berserk_rock_n1', 0xF61AD0), ('berserk_rock_n2', 0xF61B60),  # its GU rock counts (berserk_shots.c; not reached for it since 0.3.6)
+    ('berserk_look_n1', 0xF66994), ('berserk_look_n2', 0xF669EC),  # slot 132 0xf6681c: 4U's tusk look counts (berserk_shots.c)
+    ('berserk_ev', 0xF5B104), ('berserk_ev_state', 0xF5BE3C), ('berserk_ev_post', 0xF5BF48),  # its boulders (berserk_boulder.c)
+    ('berserk_rockfx', 0xF67384),  # uEm066_00 slot 116, its PEL list-2 post by index: not GU's held rock 1001 / 1002 for it (berserk_rock.c)
+    ('berserk_hit_a', 0x171B4C), ('berserk_hit_b', 0x173398), ('berserk_hit_c', 0x1741E8), ('berserk_hit_d', 0x17775C),  # contact points (berserk_rock.c)
     ('gear_listed_set', 0x524980), ('gear_listed_get', 0x5249F4),  # the smithy's armor "listed" save bits: a record past their 576 is kept in the mod's store (gear.c)
     ('enemy_drop_log', 0xAC0EC),   # the item drop (shiny), entry: log only, ported monsters (port.c)
     ('dala_dmg_end', 0x98E44),     # enemy damage update 0x97ddc, after the rage add, before the reaction dispatcher
@@ -479,10 +526,25 @@ MID_EXIT = {
     'em057_01_volley1': 0xEFAA94, 'em057_01_volley2': 0xEFAADC,
     'apex_zinogre_shot1': 0xF00D78, 'apex_zinogre_shot2': 0xF00E68,
     'intruder_came': 0x3A1814,   # ldrb r0, [r8, #0x55]: GU's intruder count skipped, the second intruder armed
+    'area4u_keep': 0xB5E8C,      # GU's "arrived" path of the transfer: the move is cleared (area4u.c)
+    'area4u_direct': 0x8F170,    # the setup's direct path: the destination is the next area (area4u.c)
+    'spots4u_exit': 0x8F73C,     # GU's own transfer path (entry point 0xb3e4c, 0xb5d6c), as its phase 1 at 0x8f5f4
+    'area4u_arrive': 0x8F71C,    # GU's own phase-2 finish of type 2 (0x95ca0, same frame)
+    'area4u_dig_far': 0x90854,   # type 4's "no variant-2 record" path: phase 64, b 0x96208
+    'area4u_dig9': 0x91E80,      # type 9's "no entry record" branch: phase 64 -> 0x96208
+    'flyin4u_plane': 0xA4FE0,    # blt 0xa50a0 on the trampoline's cmp r0, #0: -1 = not crossed (to the end), +1 =
+                                 # crossed (on to GU's mapping and transfer 0xa4fe4, flyin4u.c)
     # seltas_shots.c: past GU's variant test (`cmp r0, #0; bne` skip) to its post, for the Desert Seltas / Queen
     'seltas_shot_a': 0xFD5328, 'seltas_shot_b': 0xFD613C, 'seltas_shot_c': 0xFD7F40, 'seltas_shot_d': 0xFD824C,
     'seltas_shot_e': 0xFD86F0, 'seltas_shot_q': 0xF987E0,
     'seltas_mark': 0x4E4B20,     # seltas.c: past sSoundControl's clear of the unit's announce mark (it stays set)
+    # berserk_boulder.c: past GU's rock state (not taken since Berserk 0.3.4: GU's rock state runs as 4U's); past GU's
+    # shell16 post for 119 / 137
+    'berserk_ev_state': 0xF5BE78, 'berserk_ev_post': 0xF5C094,
+    'berserk_throw': 0xF61FEC,
+    'berserk_tusk_g122': 0xF63324, 'berserk_tusk_g121': 0xF63324,   # berserk.c: 0xf63184's pop
+    'berserk_pick_atk': 0xF5D278, 'berserk_pick_end': 0xF5D278, 'berserk_pick_wait': 0xF5D278,   # berserk.c: 0xf5d0fc's epilogue      # berserk_throw.c: past GU's rock posts to the throw's turn + motion-end tail
+    'em021_01_death': 0xDD2C5C,     # em021_01_shots.c: GU's death-gas pop (his post done by the hook)
     'stage_bit26': 0xA6FD0,         # a6d28's slot-184 "1" path: the contact's attribute bit 26 decides (4U 0x943c50)
     'stage_noclimb_wall': 0xA6FF4,  # a6d28's "no match" path (r9 = 1 from a6f90): the contact is not taken
     # em013_06_alias.c: variant 1's branch for variant 6
@@ -1068,13 +1130,15 @@ def monsters_c(stub=False):
         bgm = next((e.get('bgm_ids', [0])[0] for e in alloc.maps() if e['name'] == mp), 0)   # its own battle theme
         bgm_hash = zlib.crc32(alloc.battle_stqr_path(t['folder']).encode('ascii')) ^ 0xFFFFFFFF if bgm else 0
         climb = climb_rule(st)               # port.h climb_rule / climb_species / no_climb_walls (stage_alias.c)
-        out.append('    {"%s", %d, %d, 0x%x, 0x%x, %d, {%s}, {%s}, {%s}, %sf, %d, 0x%x, %d, {%s}, %d, routes_%d, %d, '
-                   '0x%x, 0x%x, %d, %d, {0x%x, 0x%x, 0x%x, 0x%x}, 0x%x, 0x%x},'
+        out.append('    {"%s", %d, %d, 0x%x, 0x%x, %d, {%s}, {%s}, {%s}, %sf, %d, 0x%x, %d, %d, {%s}, %d, routes_%d, '
+                   '%d, 0x%x, 0x%x, %d, %d, {0x%x, 0x%x, 0x%x, 0x%x}, 0x%x, 0x%x},'
                    % (mp, t['gu_stage'], t['folder'], sum(1 << a for a in st.get('hold_kobj_areas', [])),
                       sum(1 << (kk - 48) for kk in st.get('kinds', [])), len(st.get('maprec', [])),
                       ', '.join('%rf' % float(r[0]) for r in mr), ', '.join('%d' % r[1] for r in mr),
                       ', '.join('%d' % r[2] for r in mr), repr(float(st.get('wholemap_k', 0))), board.get(mp, 0),
-                      sum(1 << a for a in st.get('ceiling_areas', [])), int(bool(st.get('links'))),
+                      sum(1 << a for a in st.get('ceiling_areas', [])),
+                      int('ceiling_areas' in st),   # port.h has_ceiling: an empty list = no ceiling area (not the host's)
+                      int(bool(st.get('links'))),
                       ', '.join('0x%x' % v for v in links),
                       len(routes[mp]), k, data_maps.index(mp) if mp in data_maps else -1, bgm, bgm_hash,
                       int(bool(st.get('wall_bit26_4u'))), *climb, sum(1 << a for a in st.get('walk_areas', []))))
@@ -1161,8 +1225,8 @@ FILES_TABLE, FILEID_TABLE = 0x1732A68, 0x15A0CE0   # registry index -> manifest 
 
 def stage_alias_of(mp):
     """[stage] of map package mp, checked (module/stage_alias.c port_stages): besides the alias, a map may give the GU
-    monsters' area moves on it (ceiling_areas, links = [[area, area]...] direct exits: port.h),
-    4U's bit-26 wall rule for its 4U collision (wall_bit26_4u: stage_alias.c stage_bit26_c), its climb rule
+    monsters' area moves on it (ceiling_areas: absent = the host's mCeilingArea, [] = none, a list = those areas;
+    links = [[area, area]...] direct exits: port.h), 4U's bit-26 wall rule for its 4U collision (wall_bit26_4u: stage_alias.c stage_bit26_c), its climb rule
     (climb_species, no_climb_walls: climb_rule below, stage_alias.c "climb rule") and its areas with a rock ceiling,
     which no area move flies out of or into (walk_areas: stage_alias.c stage_walk_c)"""
     st = paths.package_toml(mp).get('stage')
@@ -1203,8 +1267,9 @@ def map_routes(mp):
     name: [area file kinds]}, alloc.ROUTE_FIELDS): each a GU monster's area file of its registry manifest -> the map's
     own copy at alloc.route_path, in its map_com arc (module/port.c route_c), port -1. Then [port_routes] = {ported arc
     name: {routes = a [routes] arc, monster_4u}}: the port's own file of each of that arc's kinds (its manifest field,
-    known only from its data file: port.c reads it at run time, file ID 0 here) -> the same copy; its donor must be that
-    GU monster (its files hold the donor's records for the map, the ports' area-file rule)"""
+    known only from its data file: port.c reads it at run time, file ID 0 here) -> the same copy, or with own = true
+    (its 4U data differ from that monster's) its own copy at alloc.route_path(port arc name, ...); its donor must be
+    that GU monster (its files hold the donor's records for the map, the ports' area-file rule)"""
     toml = paths.package_toml(mp)
     routes, ports = toml.get('routes', {}), toml.get('port_routes', {})
     assert routes or not ports, (mp, '[port_routes] name [routes] copies: the map has none')
@@ -1225,12 +1290,16 @@ def map_routes(mp):
     port = {m['em_id']: k for k, m in enumerate(MONSTERS)}
     for em, spec in sorted(ports.items()):          # after the GU routes: a manifest field still the donor's (data
         gu = spec['routes']                         # file not read) matches the donor's own route first
-        assert em_id(em) in port and gu in routes and set(spec) == {'routes', 'monster_4u'}, (mp, em, spec)
+        assert em_id(em) in port and gu in routes and set(spec) in ({'routes', 'monster_4u'},
+                                                                     {'routes', 'monster_4u', 'own'}), (mp, em, spec)
         m = MONSTERS[port[em_id(em)]]
         assert m['donor_index'] == pairs[em_id(gu)], (mp, em, 'its donor is not', gu)
         for kind in routes[gu]:
             h, gtype = next((hh, t) for _, hh, t, p, _, w in out if p < 0 and w == '%s %s' % (gu, kind))
-            out.append((0, h, gtype, port[em_id(em)], alloc.ROUTE_FIELDS[kind], '%s %s -> %s' % (em, kind, gu)))
+            if spec.get('own'):
+                h = zlib.crc32(alloc.route_path(em, kind, folder).encode('ascii')) ^ 0xFFFFFFFF
+            out.append((0, h, gtype, port[em_id(em)], alloc.ROUTE_FIELDS[kind], '%s %s -> %s' % (
+                em, kind, em + ' (own)' if spec.get('own') else gu)))
     return out
 
 
@@ -1440,7 +1509,8 @@ def main():
                                             'notes.c', 'stage_alias.c', 'bgm.c', 'icons.c', 'save.c',
                                             'modsave.c', 'savefile.c', 'b0gate.c', 'shell.c', 'efx.c',
                                             'shellswap.c', 'nextact.c', 'frenzy.c', 'wystone.c',
-                                            'wystone_ui.c', 'se4u.c', 'itembox.c', 'equipbox.c')]
+                                            'wystone_ui.c', 'se4u.c', 'itembox.c', 'equipbox.c', 'area4u.c',
+                                            'area_kinds.c', 'flyin4u.c', 'spots4u.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))
     srcs += [os.path.join(OUT, 'port_monsters.c'), os.path.join(OUT, 'tables.S')]

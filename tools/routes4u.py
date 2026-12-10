@@ -21,6 +21,15 @@
              of an area ((area << 8) | n: the walk-to-point op `01 00 05 08 n` through setTarget kind 5 sub 8, and the
              classes' own picks, e.g. Gypceros 0x6ffa74 / 0x701aa8), the position only; who reads the radius is not
              traced (C for the layout, every area of every stage of em009 / em010 parses to n == n). emd_points.
+    word 19: a pointer to a list-form table (2026-12-06, C) -> per area 8-B entries {u8 area, s8 count, u16, u32
+             routes} closed by 0xff -> count 12-B patrol routes {u8 0xfc, ..., u32 steps, ...} -> 12-B steps {u16 own
+             point n (word 18), pad, f32 radius (300 / 500), ...} closed by 0xffff. The EMC op `06 n 00` (0x9411a8)
+             walks route n of the current area: rec+0xb04 = the em_cmd resource + 104 (0x915afc; the loader 0x682cc8
+             puts "emNNN_cmd" in the slot), setTarget kind 8 (0x92ed9c) -> 0x9459c4 -> 0x68ef40 reads this word
+             (record +0x44); n = 255 picks the route whose first byte = the next area. Used as an in-area patrol (GU's
+             area_patrol: Rathian stage 2 has 1 route per area, area 4 two, area 7 three, and her g1 s14 picks 1 / 2
+             there) and, before a move, as 4U's route exit: the monster walks the route to its step 0 and leaves
+             there (tools/leave4u.py, module/area4u.c; 2026-12-06; until then read as a patrol only).
 - EMC (cmdtbl of dump/romfs/data/emNNN.arc): `2a CASE stage > 07 CASE area` blocks with `03 01 Z` = go toward area Z
   (4U op 0x03 = 0x9361e4, kind 1 0x936264: destination Z, next hop by the word-14 table; kind 2 the same with checks;
   kind 6 direct; 0xfd = the target the move logic set in +0x1f4), switched on `22` (the area it came from, 0xff =
@@ -275,6 +284,29 @@ def select_entries(cases, e0):
     return out
 
 
+def select_4u(cases, e0, areas, a):
+    """the area_select rows of area a from 4U's routing cases there (select_entries: Next = 4U's destination itself,
+    2026-12-06): GU's move setup steps toward it one area at a time, a random one of the nearest at each step as 4U's
+    0x68eb34 does, and goes on through the areas on the way (setup 0x8f14c writes the destination to +0x73f9, the
+    transfer 0xb5e74 keeps the move while it is not the area entered; 4U keeps W+0x202, 0x918c60; C). Until then the
+    map builders wrote the first area of one fixed path (GU stopped in every area on the way) and filled an origin
+    without a 4U case with equal shares of the neighbours (G). A 4U destination = a itself (Deviljho's Heaven's Mount
+    3, its 0xff case: 80 % 3) is "no move" in 4U: 0x68eb34 returns a for from == to (0x68eb7c -> 0x68ec60) and op 03
+    sets the move flag W+0x1f2 only when that next hop is not the area it is in (0x9363f0..0x936404, C); its share
+    becomes Next 255, the value GU's own pick writes when an area has no entry (0xb84e0; GU's pick 0xb84a4.. takes
+    each Next with Rand >= 1, so 255 is picked with that share, C; GU then makes no move as with no entry, S). Until
+    2026-12-06 that share went to the other destinations (G). Asserted: every other destination one of the monster's
+    areas here; a 4U area without cases has no 4U destination (asserted none here: say so first). A case that sets no
+    destination (an empty `22` ELSE: 4U em099 / em100 / em101 / em119 night Dunes area 3, entered from none of 1 / 4 /
+    7, C: no `03` op in it, only the route call after the switch) is no move as well: Next 255 (2026-12-08)"""
+    assert cases, (a, 'no 4U routing case in this area')
+    cases = {b: c or [(1.0, a)] for b, c in cases.items()}
+    for c in cases.values():
+        for w, z in c:
+            assert z in areas or z == a, (a, z, 'a 4U destination outside its areas here')
+    return select_entries({b: [(w, 0xff if z == a else z) for w, z in c] for b, c in cases.items()}, e0)
+
+
 def next_hops(hops, a, z):
     """the areas GU's 0xb31a0 picks from (at random) for one step from a toward z over a hop table {area: {area: n}}
     (z itself when one hop away, else the one-hop neighbours nearest to z; 4U's route step 0x947658 is taken to use
@@ -315,7 +347,8 @@ def gu_against_4u(link, map_info, gu_map, em, stage, eat, sleep):
 def select_pick(ents, prev):
     """((Next area, Rand), ..) GU's 0xb7b1c takes from an area's entries for the area it came from (prev, 255 = none):
     the matching entry with the highest Status (the first of them), else the Status-0 entry (the last one), else the
-    last entry (module doc: GU's side)"""
+    last entry (module doc: GU's side); a slot counts when its Rand is >= 1 as a signed byte (0xb84a8: 0xff = -1 is
+    an empty slot), so Next 255 with a share is listed (no move, select_4u)"""
     best = None
     for e in ents:
         s = e['Status'] & 6
@@ -325,7 +358,7 @@ def select_pick(ents, prev):
     if best is None:
         best = ([e for e in ents if not e['Status'] & 6] or ents)[-1]
     return tuple((best['Next%dArea' % i], best['Next%dRand' % i]) for i in range(1, 5)
-                 if best['Next%dArea' % i] != 0xff)
+                 if 1 <= best['Next%dRand' % i] < 0x80)
 
 
 def select_file(data, gu_map, em, stage, link=None):

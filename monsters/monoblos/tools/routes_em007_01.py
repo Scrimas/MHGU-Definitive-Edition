@@ -21,7 +21,7 @@ import copy, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import paths, emc, emdata4u, xfs   # noqa: E402
+import paths, emc, emdata4u, xfs, routes4u   # noqa: E402
 sys.path.insert(0, paths.GU_PY)
 import arcpack                      # noqa: E402
 
@@ -218,10 +218,9 @@ def area_link_file(data, P, notes):
 
 
 def area_select_file(data, P, notes):
-    """map-5 rows from his 4U routing, GU's three kinds (the Sunken Hollow work's select_rows rule): Status 2 per
-    neighbour it came from (4U's case for that area, else its default), Status 4 = the first step toward his sleep area
-    (4U's weakened move walks there), Status 0 = 4U's 'from nowhere' (0xff) case or its default; a 4U destination =
-    the first area of the walk to it; weights = 4U's `4a` shares, at most 4 next areas"""
+    """map-5 rows from his 4U routing (tools/routes4u.py select_4u: Status 4 = 4U's 'from nowhere' (0xff) case, Status 2
+    = its case for the area it came from, Status 0 = its ELSE case; Next = 4U's destination, GU walks the areas on the
+    way without stopping; weights = 4U's `4a` shares, at most 4); until 2026-12-06 the first area of the walk to it"""
     root = xfs.parse(data)
     arr = root['RouteFindDataResource']['mpArray']
     arr = arr if isinstance(arr, list) else [arr]
@@ -231,36 +230,9 @@ def area_select_file(data, P, notes):
     e0 = copy.deepcopy(first[0] if isinstance(first, list) else first)
     adj, route = P['adj'], P['route']
 
-    def conv(a, dests):
-        acc = {}
-        for w, z in dests:
-            p = _path(adj, a, z) if z != a else None
-            if p and len(p) > 1: acc[p[1]] = acc.get(p[1], 0) + w
-        return acc
-
-    def entry(status, back, acc):
-        e = copy.deepcopy(e0)
-        ns = sorted(acc, key=lambda x: (-acc[x], x))[:4]
-        tot = sum(acc[x] for x in ns)
-        share = [int(100 * acc[x] / tot) for x in ns]
-        share[0] += 100 - sum(share)
-        e.update(Status=status, RouteNo=0, Param=0, BackArea=back)
-        for i in range(4):
-            e['Next%dArea' % (i + 1)] = ns[i] if i < len(ns) else 255
-            e['Next%dRand' % (i + 1)] = share[i] if i < len(ns) else 255
-        return e
-
     log = {}
     for a in P['areas']:
-        r, ns, rows = route.get(a, {}), adj[a], []
-        for b in ns:
-            acc = conv(a, r[b] if b in r else (r.get(None) or [(1.0, x) for x in ns if x != b] or [(1.0, b)]))
-            rows.append(entry(2, b, acc or {x: 1.0 for x in ns if x != b} or {b: 1.0}))
-        p = _path(adj, a, SLEEP[0])
-        if p and len(p) > 1:
-            rows.append(entry(4, 255, {p[1]: 1.0}))
-        acc = conv(a, r.get(255) or r.get(None) or [])
-        rows.append(entry(0, 255, acc or {x: 1.0 for x in ns}))
+        rows = routes4u.select_4u(route.get(a, {}), e0, P['areas'], a)   # Next = 4U's destination (tools/routes4u.py)
         mine[a]['mAreaSelDataArray']['mpArray'] = rows
         log[a] = [(x['Status'], x['BackArea'], [(x['Next%dArea' % i], x['Next%dRand' % i]) for i in range(1, 5)
                                                  if x['Next%dArea' % i] != 255]) for x in rows]

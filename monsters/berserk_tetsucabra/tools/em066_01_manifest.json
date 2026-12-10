@@ -1,0 +1,588 @@
+{
+ "monster": "em066_01 (Berserk Tetsucabra)",
+ "id": "0x142",
+ "registry_index": 166,
+ "file_id_base": "0x10ec0",
+ "file_count": 28,
+ "manifest": [
+  {
+   "field": 0,
+   "file_id": "0x10ec0",
+   "path": "enemy\\em066\\em066_01\\mod\\em066_01",
+   "type": "0x58a15856",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 1,
+   "file_id": -1
+  },
+  {
+   "field": 2,
+   "file_id": -1
+  },
+  {
+   "field": 3,
+   "file_id": "0x10ec1",
+   "path": "enemy\\em066\\em066_01\\mod\\em066_01",
+   "type": "0x7cd0e77e",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 4,
+   "file_id": "0x10ec2",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_0",
+   "type": "0x76820d81",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 5,
+   "file_id": -1
+  },
+  {
+   "field": 6,
+   "file_id": "0x10ec3",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_2",
+   "type": "0x76820d81",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 7,
+   "file_id": "0x10ec4",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_3",
+   "type": "0x76820d81",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 8,
+   "file_id": "0x10ec5",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_4",
+   "type": "0x76820d81",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 9,
+   "file_id": -1
+  },
+  {
+   "field": 10,
+   "file_id": -1
+  },
+  {
+   "field": 11,
+   "file_id": "0x7df3",
+   "path": "enemy\\em066\\em066_00\\mot\\em066_00_cam",
+   "type": "0x39c52040",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 12,
+   "file_id": "0x10ecc",
+   "path": "sound\\call\\em\\em066_01",
+   "type": "0x10ebe843",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 13,
+   "file_id": "0x10ecd",
+   "path": "sound\\se\\em\\em066_01\\snd_em066_01",
+   "type": "0x1bcc4966",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 14,
+   "file_id": "0x7dfc",
+   "path": "sound\\pts\\em\\em066_00c",
+   "type": "0x4541367c",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 15,
+   "file_id": "0x7dfd",
+   "path": "sound\\pts\\em\\em066_00u",
+   "type": "0x4541367c",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 16,
+   "file_id": "0x7df6",
+   "path": "effect\\pel\\em\\em066_00c",
+   "type": "0x5a525c16",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 17,
+   "file_id": "0x10ec7",
+   "path": "effect\\pel\\em\\em066_01u",
+   "type": "0x5a525c16",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 18,
+   "file_id": "0x10ec8",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_0",
+   "type": "0x254309c9",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 19,
+   "file_id": -1
+  },
+  {
+   "field": 20,
+   "file_id": "0x10ec9",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_2",
+   "type": "0x254309c9",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 21,
+   "file_id": "0x10eca",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_3",
+   "type": "0x254309c9",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 22,
+   "file_id": "0x10ecb",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_4",
+   "type": "0x254309c9",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 23,
+   "file_id": -1
+  },
+  {
+   "field": 24,
+   "file_id": -1
+  },
+  {
+   "field": 25,
+   "file_id": "0x7dfe",
+   "path": "arc\\shell\\em\\em066_00_shell",
+   "type": "0x73850d05",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 26,
+   "file_id": "0x10edb",
+   "path": "enemy\\hit_data\\em066_01_attackdata",
+   "type": "0x70bb64ba",
+   "source": "GU em066_00's + 4U em091 41 / 42"
+  },
+  {
+   "field": 27,
+   "file_id": -1
+  },
+  {
+   "field": 28,
+   "file_id": "0x7e00",
+   "path": "enemy\\hit_data\\em066_00_hitsize",
+   "type": "0x5653c1b0",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 29,
+   "file_id": -1
+  },
+  {
+   "field": 30,
+   "file_id": "0x7e01",
+   "path": "enemy\\body_data\\em066_00_bodydata",
+   "type": "0x1ac7b52d",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 31,
+   "file_id": "0x7e02",
+   "path": "enemy\\cam_body_data\\em066_00_cambodydata",
+   "type": "0x1ac7b52d",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 32,
+   "file_id": "0x7e03",
+   "path": "enemy\\dt_base\\em066_00_dtbase",
+   "type": "0x59d9c3da",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 33,
+   "file_id": "0x10ece",
+   "path": "enemy\\dt_tune\\em066_01_dttune",
+   "type": "0x48e8ac29",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 34,
+   "file_id": "0x7e05",
+   "path": "enemy\\dt_base\\em066_00_dtbparts",
+   "type": "0x1bbc291e",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 35,
+   "file_id": -1
+  },
+  {
+   "field": 36,
+   "file_id": -1
+  },
+  {
+   "field": 37,
+   "file_id": "0x10ec6",
+   "path": "enemy\\cmd_tbl\\em066_01_cmdtbl",
+   "type": "0x3aabba02",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 38,
+   "file_id": "0x7e07",
+   "path": "enemy\\dou_mou_ka\\em066_00_doumouka",
+   "type": "0x1f149aec",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 39,
+   "file_id": "0x7e08",
+   "path": "enemy\\dou_mou_ka\\em066_00_doumouka_G",
+   "type": "0x1f149aec",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 40,
+   "file_id": "0x10ed4",
+   "path": "enemy\\area_link\\em066_01",
+   "type": "0x4bf84f6f",
+   "source": "the Sunken Hollow package (4U em021 stage 2 = its own)"
+  },
+  {
+   "field": 41,
+   "file_id": "0x10ed7",
+   "path": "enemy\\area_eat\\em066_01",
+   "type": "0x56d892d0",
+   "source": "the Sunken Hollow package (4U em021 stage 2 = its own)"
+  },
+  {
+   "field": 42,
+   "file_id": "0x10ed5",
+   "path": "enemy\\map_info\\em066_01",
+   "type": "0x197e4d7a",
+   "source": "the Sunken Hollow package (4U em021 stage 2 = its own)"
+  },
+  {
+   "field": 43,
+   "file_id": "0x10ed6",
+   "path": "enemy\\area_select\\em066_01",
+   "type": "0x15e98d21",
+   "source": "the Sunken Hollow package (4U em021 stage 2 = its own)"
+  },
+  {
+   "field": 44,
+   "file_id": "0x7e0d",
+   "path": "enemy\\area_patrol\\em066_00",
+   "type": "0x0947f3c8",
+   "source": "shared (GU em066_00, its file ID)"
+  },
+  {
+   "field": 45,
+   "file_id": -1
+  },
+  {
+   "field": 46,
+   "file_id": "0x10ecf",
+   "path": "enemy\\hagi\\hagi_s0_em066_01",
+   "type": "0x33a84e14",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 47,
+   "file_id": "0x10ed0",
+   "path": "enemy\\hagi\\hagi_s1_em066_01",
+   "type": "0x33a84e14",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 48,
+   "file_id": "0x10ed1",
+   "path": "enemy\\hagi\\hagi_s2_em066_01",
+   "type": "0x33a84e14",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 49,
+   "file_id": "0x10ed2",
+   "path": "enemy\\hagi\\hagi_s3_em066_01",
+   "type": "0x33a84e14",
+   "source": "converted (4U em091)"
+  },
+  {
+   "field": 50,
+   "file_id": "0x10ed3",
+   "path": "enemy\\hagi\\hagi_s4_em066_01",
+   "type": "0x33a84e14",
+   "source": "converted (4U em091)"
+  }
+ ],
+ "files": [
+  {
+   "file_id": "0x10ec0",
+   "path": "enemy\\em066\\em066_01\\mod\\em066_01",
+   "type": "0x58a15856",
+   "path_hash": "0x333a3d50"
+  },
+  {
+   "file_id": "0x10ec1",
+   "path": "enemy\\em066\\em066_01\\mod\\em066_01",
+   "type": "0x7cd0e77e",
+   "path_hash": "0x333a3d50"
+  },
+  {
+   "file_id": "0x10ec2",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_0",
+   "type": "0x76820d81",
+   "path_hash": "0xf531beb4"
+  },
+  {
+   "file_id": "0x10ec3",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_2",
+   "type": "0x76820d81",
+   "path_hash": "0x1b3fdf98"
+  },
+  {
+   "file_id": "0x10ec4",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_3",
+   "type": "0x76820d81",
+   "path_hash": "0x6c38ef0e"
+  },
+  {
+   "file_id": "0x10ec5",
+   "path": "enemy\\em066\\em066_01\\mot\\em066_01_4",
+   "type": "0x76820d81",
+   "path_hash": "0xf25c7aad"
+  },
+  {
+   "file_id": "0x10ec6",
+   "path": "enemy\\cmd_tbl\\em066_01_cmdtbl",
+   "type": "0x3aabba02",
+   "path_hash": "0xbd962636"
+  },
+  {
+   "file_id": "0x10ec7",
+   "path": "effect\\pel\\em\\em066_01u",
+   "type": "0x5a525c16",
+   "path_hash": "0x2ea29300"
+  },
+  {
+   "file_id": "0x10ec8",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_0",
+   "type": "0x254309c9",
+   "path_hash": "0x91111dc6"
+  },
+  {
+   "file_id": "0x10ec9",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_2",
+   "type": "0x254309c9",
+   "path_hash": "0x7f1f7cea"
+  },
+  {
+   "file_id": "0x10eca",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_3",
+   "type": "0x254309c9",
+   "path_hash": "0x08184c7c"
+  },
+  {
+   "file_id": "0x10ecb",
+   "path": "effect\\psl\\enemy\\em066\\em066_01\\mot\\em066_01_4",
+   "type": "0x254309c9",
+   "path_hash": "0x967cd9df"
+  },
+  {
+   "file_id": "0x10ecc",
+   "path": "sound\\call\\em\\em066_01",
+   "type": "0x10ebe843",
+   "path_hash": "0x978888dc"
+  },
+  {
+   "file_id": "0x10ecd",
+   "path": "sound\\se\\em\\em066_01\\snd_em066_01",
+   "type": "0x1bcc4966",
+   "path_hash": "0x1e70c15f"
+  },
+  {
+   "file_id": "0x10ece",
+   "path": "enemy\\dt_tune\\em066_01_dttune",
+   "type": "0x48e8ac29",
+   "path_hash": "0x3817b30f"
+  },
+  {
+   "file_id": "0x10ecf",
+   "path": "enemy\\hagi\\hagi_s0_em066_01",
+   "type": "0x33a84e14",
+   "path_hash": "0xcd7567f3"
+  },
+  {
+   "file_id": "0x10ed0",
+   "path": "enemy\\hagi\\hagi_s1_em066_01",
+   "type": "0x33a84e14",
+   "path_hash": "0x22b70ccd"
+  },
+  {
+   "file_id": "0x10ed1",
+   "path": "enemy\\hagi\\hagi_s2_em066_01",
+   "type": "0x33a84e14",
+   "path_hash": "0xc980b7ce"
+  },
+  {
+   "file_id": "0x10ed2",
+   "path": "enemy\\hagi\\hagi_s3_em066_01",
+   "type": "0x33a84e14",
+   "path_hash": "0x2642dcf0"
+  },
+  {
+   "file_id": "0x10ed3",
+   "path": "enemy\\hagi\\hagi_s4_em066_01",
+   "type": "0x33a84e14",
+   "path_hash": "0xc49ec789"
+  },
+  {
+   "file_id": "0x10ed4",
+   "path": "enemy\\area_link\\em066_01",
+   "type": "0x4bf84f6f",
+   "path_hash": "0x467d5af0"
+  },
+  {
+   "file_id": "0x10ed5",
+   "path": "enemy\\map_info\\em066_01",
+   "type": "0x197e4d7a",
+   "path_hash": "0x602f9a34"
+  },
+  {
+   "file_id": "0x10ed6",
+   "path": "enemy\\area_select\\em066_01",
+   "type": "0x15e98d21",
+   "path_hash": "0xf1110cec"
+  },
+  {
+   "file_id": "0x10ed7",
+   "path": "enemy\\area_eat\\em066_01",
+   "type": "0x56d892d0",
+   "path_hash": "0x0d0bb199"
+  },
+  {
+   "file_id": "0x10ed8",
+   "path": "shell\\em\\em066_01_shell00\\em066_01_00",
+   "type": "0x4aa69872",
+   "path_hash": "0x46d7408f"
+  },
+  {
+   "file_id": "0x10ed9",
+   "path": "shell\\em\\em066_01_shell16\\em066_01_16",
+   "type": "0x4aa69872",
+   "path_hash": "0x8b45ea50"
+  },
+  {
+   "file_id": "0x10eda",
+   "path": "shell\\em\\em066_01_shell01\\em066_01_01",
+   "type": "0x4aa69872",
+   "path_hash": "0xec46a99c"
+  },
+  {
+   "file_id": "0x10edb",
+   "path": "enemy\\hit_data\\em066_01_attackdata",
+   "type": "0x70bb64ba",
+   "path_hash": "0xa5690cec"
+  }
+ ],
+ "notes": [
+  "body: its 4U normal map = the Tetsucabra's (r [0.994, 0.993, 0.989, 0.974]): GU em066_00 mat 0 with GU's NM and gloss map",
+  "body albedo: its 4U colours x GU Tetsucabra's detail at 1024 x 1024 (layout r 0.965)",
+  "material XfB_N__E0__m00_body: template tetsu_body, type 0, ['em066_01_01_BM', 'em066_01_01_BM+A'], 2 4U animations",
+  "material XfB_0__m02_eye: template unlit, type 2, ['em066_01_01_BM', 'em066_01_01_BM+A']",
+  "material XfB_0__m03_Virs: template add_const, type 3, ['em066_01_03_BM', 'em066_01_03_BM+A']",
+  "material XfB_0__m01_tail: template blend, type 1, ['em066_01_02_BM', 'em066_01_02_BM+A'], 2 4U animations",
+  "material XfB_0__m04_sekinetu: template add_const, type 4, ['em066_01_02_BM', 'em066_01_02_BM+A'], 1 4U animations",
+  "skeleton: 32 bones equal to GU em066_00's; largest bind position difference 0.0 (bone 203)",
+  "parts states: 14 (GU layout), groups dropped (not in em091): [3, 5, 7, 9, 11], hidden in base states [0]: [50]",
+  "motions bank 0: GU's tracks in 27 slots, the 4U event blocks kept; 4U's kept whole in [] (GU's frames differ: []); 0 slots only the 4U list has ([]); file 369480 B -> 466832 B",
+  "motions bank 2: GU's tracks in 3 slots, the 4U event blocks kept; 4U's kept whole in [] (GU's frames differ: []); 0 slots only the 4U list has ([]); file 41296 B -> 57024 B",
+  "motions bank 3: GU's tracks in 24 slots, the 4U event blocks kept; 4U's kept whole in [] (GU's frames differ: []); 0 slots only the 4U list has ([]); file 489436 B -> 612816 B",
+  "motions bank 4: GU's tracks in 33 slots, the 4U event blocks kept; 4U's kept whole in [] (GU's frames differ: []); 0 slots only the 4U list has ([]); file 733828 B -> 828272 B",
+  "motions bank 4: the 4U list + GU's animations in the slots it lacks [10, 21, 22]",
+  "AI table: the root's move request reaches g0 s[7] with ops 0x94 / 0x95 (GU's area move)",
+  "AI table: 4U em091_cmd for em 91; GU's variant-1 body in [(0, 0), (0, 1), (0, 7), (0, 9), (4, 0), (20, 0)]; GU extra entries appended (['g0 s15..s23', 'g1 s167..s255']); GU's op-0x92 scripts whose variant-1 body equals the 4U one [(1, 96), (1, 97), (1, 109), (1, 113), (1, 115), (6, 0)], differs [(0, 2), (0, 4), (1, 101), (1, 105), (1, 107), (1, 114), (1, 117), (1, 125)]; 4U scripts past GU's count appended [(7, 0), (16, 0), (18, 0), (18, 1), (18, 2)]; left out (a 4U-only op): [(18, 3, [140])]",
+  "effect area colour: median of the Sunken Hollow and Volcanic Hollow soils (142, 113, 80, 255) (each map: {2: (142, 121, 91, 255), 15: (146, 104, 79, 255)})",
+  "effects: its own ground effects at 1x ('em091_004', 'em091_008', 'em091_009', 'em091_012', 'em091_014', 'em091_018', 'em091_022', 'em091_023', 'em091_024', 'em091_200', 'em091_201')",
+  "effects: MEF records with a 4U condition bit: [(1, 6), (7, 1), (11, 1), (20, 2), (21, 2), (35, 7), (36, 7), (40, 8), (41, 8)] gated by module/berserk_fx.c (core b0gate), [(0, 5), (517, 6), (518, 5), (519, 5)] posted by no motion",
+  "effects: 23 records on the ground [9, 10, 13, 15, 17, 30, 35, 36, 37, 40, 41, 502, 503, 504, 505, 506, 507, 511, 512, 513, 514, 515, 517] (world posts, module/berserk_fx.c), 3 records end with their event range",
+  "effects bank 0: GU's common effects in 14 motions; its own 4U sand left out for GU's dust in {'7': [517]}; its own 4U animations (frames differ) keep their effects: []",
+  "effects bank 2: GU's common effects in 0 motions; its own 4U sand left out for GU's dust in {}; its own 4U animations (frames differ) keep their effects: []",
+  "effects bank 3: GU's common effects in 12 motions; its own 4U sand left out for GU's dust in {}; its own 4U animations (frames differ) keep their effects: []",
+  "effects bank 4: GU's common effects in 14 motions; its own 4U sand left out for GU's dust in {'414': [9, 10], '423': [503], '447': [17]}; its own 4U animations (frames differ) keep their effects: []",
+  "effects bank 0: 4U ground-flag records left in its motions: {503: [23, 26]}",
+  "effects bank 2: 4U ground-flag records left in its motions: {}",
+  "effects bank 3: 4U ground-flag records left in its motions: {}",
+  "effects bank 4: 4U ground-flag records left in its motions: {13: [1], 15: [2], 30: [23], 35: [28], 40: [28], 36: [29], 41: [29], 37: [31]}",
+  "effects: 73 entries (tools/efl4u2gu.py effect_set)",
+  "  MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "  MODEL effect\\base\\em\\em091\\ef_em091: 3 materials",
+  "  MODEL effect\\base\\qe\\qe000\\qe000_001: 1 materials",
+  "  MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "  PSL anim 4 slot 2: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 19 slot 0: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 12 slot 2: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 14 slot 1: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 1 slot 1: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 2 slot 1: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 7 slot 5: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 17 slot 4: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 20 slot 3: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 30 slot 0: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 31 slot 3: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 32 slot 2: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PSL anim 71 slot 2: MEF id 1100 has no PEL record (not in the MEF)",
+  "  PEL effect\\pel\\em\\em066_01u: 62 records (list 1) + 37 GU records (list 2) + 20 code records [9100, 9102, 9103, 9101, 9104, 9105, 9106, 9107, 9108, 9109, 9110, 9111, 9112, 9113, 9114, 9115, 9119, 9120, 9117, 9118]; PSL x4 from LMT event group 2",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em091_025 element 0, joint 3, every 40 f",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em091_025 element 1, joint 3, every 20 f",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em091_025 element 2, joint 132, every 30 f",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em091_013 element -1, joint 3, every 40 f",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em091_102 element -1, joint -1, every 0 f",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 0 files added ([]), 13 shipped by the port already",
+  "em091 sound: 56 waves (56 used by the bank), bank 12 groups / 153 entries, request 295 entries (20 common-bank entries from GU em066_00, 0 converted, + 18 more of its common-bank requests), sound call 26980 B",
+  "dttune: em091 on GU em066_00's layout (1508 B, GU 1508 B) + 18 of GU's 22 retuned bytes (4 left out: its own bytes there); base HP 4200 (GU's species 4000)",
+  "data: dtbase, bodydata, attackdata, hitsize, camera bodydata: its 4U records equal Tetsucabra's: GU's files shared",
+  "routes: ['area_link', 'area_eat', 'map_info', 'area_select'] = the Sunken Hollow package's em066_00_m31 files (GU's maps unchanged, map 13 = the Sunken Hollow); GU's Volcanic Hollow (map 12) from its 4U data next (routes_native)",
+  "GU map 12 from 4U em091 stage 15: areas [1, 2, 3, 8, 9], 4U links {1: [2], 2: [1, 3, 8], 3: [2, 8], 8: [3, 9], 9: [8]}, move types of em066_00 ([3, 4, 3, 4], 2); without GU points (left out, the user decides): none; without GU points but with the 4U exit / entry points (module/area4u.c, kept): none; routing g0 s9, sleep [9], eat [8]",
+  "area_link map 12 (its own, kinds [1, 2, 4]): its 4U hops over the links {1: [2], 2: [1, 3, 8], 3: [2, 8], 8: [3, 9], 9: [8]}; the weak way to area 9: {1: [1, 2, 8, 9], 2: [2, 8, 9], 3: [3, 8, 9], 8: [8, 9], 9: [9]}",
+  "area_eat map 12: GU's record of the species kept",
+  "map_info block 12 (GU's species: masks 030e 0100 0200): areas [1, 2, 3, 8, 9], eat [8], sleep [9], stay timers its 4U (s) {1: (120, 120, 240), 2: (90, 60, 300), 3: (30, 60, 150), 8: (150, 60, 240), 9: (90, 120, 300)}",
+  "area_select map 12 (its own) from its 4U routing (g0 s9), sleep [9]: {1: [(0, 255, [(2, 100)])], 2: [(4, 255, [(8, 100)]), (2, 1, [(3, 30), (8, 70)]), (2, 3, [(8, 100)]), (0, 255, [(8, 100)])], 3: [(2, 2, [(8, 100)]), (2, 8, [(2, 100)]), (0, 255, [(8, 100)])], 8: [(0, 255, [(3, 100)])], 9: [(0, 255, [(8, 100)])]}",
+  "kept effect\\pel\\em\\em066_00u although replaced: named by ['shell\\\\em\\\\em066_00_shell00\\\\em066_00_00', 'shell\\\\em\\\\em066_00_shell01\\\\em066_00_01', 'shell\\\\em\\\\em066_00_shell13\\\\em066_00_13', 'shell\\\\em\\\\em066_00_shell16\\\\em066_00_16']",
+  "shared from em066_00: 528 files kept, 28 dropped (replaced or its model)",
+  "effects: 104 files moved before its PEL u",
+  "its rock family for GU shell 0x11a (em066_00_00):",
+  "  PEL list 2 id 20: GU tint 000000ff at 0.5 -> none (their 4U EFL has no colour block)",
+  "  PEL list 2 id 20: GU cm202_200 -> em091_016, mask ffffffff",
+  "  PEL list 2 id 21: GU tint 000000ff at 0.2 -> none (their 4U EFL has no colour block)",
+  "  PEL list 2 id 21: GU cm202_200 -> em091_016, mask ffffffff",
+  "  PEL list 2 id 22: GU tint 000000ff at 0.5 -> none (their 4U EFL has no colour block)",
+  "  PEL list 2 id 22: GU cm202_250 -> em091_017, mask ffffffff",
+  "  PEL list 2 id 23: GU tint 000000ff at 0.2 -> none (their 4U EFL has no colour block)",
+  "  PEL list 2 id 23: GU cm202_250 -> em091_017, mask ffffffff",
+  "  PEL list 2 id 24: GU tint 000000ff at 0.5 -> none (their 4U EFL has no colour block)",
+  "  PEL list 2 id 24: GU cm202_250 -> em091_017, mask ffffffff",
+  "  PEL list 2 id 25: GU tint 000000ff at 0.2 -> none (their 4U EFL has no colour block)",
+  "  PEL list 2 id 25: GU cm202_250 -> em091_017, mask ffffffff",
+  "its shell family shell\\em\\em066_01_shell16\\em066_01_16: 22 files from shell\\em\\em066_00_shell16\\em066_00_16; HDS / HTS: 003_196 record 196 (power 40, window 0 + 12, bone 255 r 200); 003_197 record 197 (power 80, window 0 + 12, bone 255 r 800); 003_198 record 198 (power 80, window 0 + 12, bone 255 r 400); 033_2 record 8 (power 40, window 0 + 10, bone 255 r 400); 033_3 record 10 (power 40, window 0 + 10, bone 255 r 200); 033_4 record 4 (power 40, window 0 + 10, bone 255 r 400); 033_5 record 5 (power 40, window 0 + 10, bone 255 r 200); 013_27 record 16 (power 60, window 0 + 99, bone 255 r 400); 013_28 record 17 (power 40, window 0 + 99, bone 255 r 200); 001_55 record 55 (power 55, window 0 + 99, bone 1001 r 200); 003_254 record 254 (power 60, window 0 + 12, bone 255 r 400); 005_5 record 5 (power 0, window 0 + 10, bone 255 r 600); bodydata 00 = 4U 0x102e674 (sphere r 350); bodydata 02 = 4U 0x102e724 (sphere r 200); bodydata 01 = 4U 0x102e6cc (sphere r 200)",
+  "its splash family for GU shell 0x11b: shell\\em\\em066_01_shell01\\em066_01_01 with its hitsize group 2 r 250 -> 300 (4U uShell003 173 volume)",
+  "attackdata: GU em066_00's 57 records + 4U 41 / 42 as 57 / 58 (its 1/26; GU's retunes 5, 20..23 kept)",
+  "  def shell\\em\\em066_01_shell00\\em066_01_00 (file ID 0x10ed8)",
+  "  def shell\\em\\em066_01_shell16\\em066_01_16 (file ID 0x10ed9)",
+  "  def shell\\em\\em066_01_shell01\\em066_01_01 (file ID 0x10eda)",
+  "  attackdata enemy\\hit_data\\em066_01_attackdata (file ID 0x10edb)"
+ ]
+}

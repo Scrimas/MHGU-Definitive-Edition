@@ -31,7 +31,8 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
 static const struct shellswap *const s_ports[] = { &em076_01_shellswap, &em069_01_shellswap, &em013_06_shellswap,
                                                    &em009_01_shellswap, &em003_01_shellswap, &em002_01_shellswap,
-                                                   &em001_01_shellswap, &em043_03_shellswap, &em023_03_shellswap };
+                                                   &em001_01_shellswap, &em043_03_shellswap, &em023_03_shellswap,
+                                                   &em066_01_shellswap, &em021_01_shellswap };
 #define NPORTS (sizeof s_ports / sizeof s_ports[0])
 #define MAX_LOG 60u
 

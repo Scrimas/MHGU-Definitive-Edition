@@ -4,7 +4,13 @@ kind = "monster"
 title = "Black Gravios"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 1.0.7 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "1.0.7"       # bump on every published change of this monster's files (data, assets or code); 1.0.6:
+version = "1.0.8"       # bump on every published change of this monster's files (data, assets or code); 1.0.8
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                         # (2026-12-06, area moves): his Primal Forest (map 13) records from 4U em041's stage-3 data
+                         # (4U's one-hop 5 > 9 was missing, stay timers, routing; sleep 9 / eat 5;
+                         # tools/routes_native.py, the user's rule: every area change as in 4U): own area_link /
+                         # map_info / area_select, file IDs after the shipped ones; 1.0.6:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura);
                         # requires the frenzy package: 10780's Gravios is frenzied (4U m10611, its em005_15 arc,
                         # module/frenzy.c); 11430 gets 4U m10923's frenzied intruder Iodrome (GU's intruder system,

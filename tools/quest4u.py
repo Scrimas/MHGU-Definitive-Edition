@@ -439,6 +439,34 @@ def port_items(pkg, mod):
     return {k: first + i for i, k in enumerate(items)}
 
 
+NIGHT_MAPS = ('dunes_night',)    # map packages whose quests need Hot Drinks (night_drinks)
+
+
+def night_quest(qid):
+    """True when allocations.toml quest_maps puts quest qid on a NIGHT_MAPS map (2026-12-08: the night Dunes, whose
+    areas 2 / 7 are cold: 4U m18's temperatures, maps/dunes_night/tools/build_dunes_night.py temperatures)"""
+    import alloc
+    return any(q == qid and mp in NIGHT_MAPS for m in alloc.monsters(alloc.load()) for q, mp in m.get('quest_maps', []))
+
+
+def night_drinks(R, qid, supp, log=print):
+    """the supply box of quest qid with Hot Drinks for Cool Drinks when it runs on a night map (night_quest; else
+    unchanged): 4U's night Dunes boxes hold Hot Drinks (C: m00812 / m00818 / m01014 / m10902 / m10914 / m10921 /
+    m10924 / m11011 / m11020), GU's Dunes boxes Cool Drinks (the hot day map). The builders took GU's day boxes or
+    swapped 4U's Hot Drinks for Cool ones while these quests ran on GU's Dunes; slots, counts and groups stay"""
+    if not night_quest(qid):
+        return supp
+    import gmd as gmdlib, gear4u
+    it = gmdlib.gmd_strings(gear4u.gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\itemData_eng'])
+    cool, hot = (next(i // 2 for i in range(0, len(it), 2) if it[i] == n) for n in ('Cool Drink', 'Hot Drink'))
+    supp = bytearray(supp)
+    hits = [s for s in range(40) if struct.unpack_from('<H', supp, 8 + 4 * s)[0] == cool]
+    for s in hits:
+        struct.pack_into('<H', supp, 8 + 4 * s, hot)
+    log('q%d (night Dunes): supply Cool Drink -> Hot Drink in %d slot(s)' % (qid, len(hits)))
+    return bytes(supp)
+
+
 def guest_add_rows():
     """allocations.toml [[monster.guest_add]] (module/quest.c port_guest_add): [(quest, id, slot, weight, restore,
     vital, attack, other, diff, size, size_tbl, stamina, area, yaw, x, y, z)] (floats as float32)"""
@@ -472,7 +500,10 @@ def guest_add_check(R, guest, owner_arc, qid, q4, em4u, gu_ref, log=print):
     have built it into the owner's quest (the first empty intruder slot after the owner's, 4U's weight, area, angle,
     position and size, the GU record gu_ref = (GU quest, slot) of an intruder of the guest's species and the quest's
     rank), asserted against module/quest.c, module/frenzy.c (4U's state +0xF on the slot), allocations.toml guest_in and
-    the owner's built file (slot empty, its chance = 4U's kept share without the guest). Returns the row."""
+    the owner's built file (slot empty, its chance = 4U's kept share without the guest). Returns the row.
+    gu_ref = (GU quest, slot, kin): where GU has no intruder of the guest's species at that rank, the record of kin, a
+    species of the same GU intruder row group (GU splits its intruder rows by species into groups at every star:
+    monsters/purple_gypceros/tools/build_em009_01_quest.py, Boss records); the caller says why."""
     import alloc
     g = alloc.monster(guest)
     assert qid in g.get('guest_in', []), (guest, qid, 'not in its guest_in')
@@ -499,7 +530,7 @@ def guest_add_check(R, guest, owner_arc, qid, q4, em4u, gu_ref, log=print):
     d = arc_files(R.read('/nativeNX/loc/arc/quest/q%07d.arc' % gu_ref[0]))[
         'loc\\quest\\questData\\questData_%07d' % gu_ref[0]][1]
     b = struct.unpack_from('<HBBBBBBBHBB', d, 0x64 + 13 * gu_ref[1])
-    assert gu_ref[1] in INTRUDER_SLOTS and b[0] == g['standin_id'] and \
+    assert gu_ref[1] in INTRUDER_SLOTS and b[0] == (gu_ref[2] if len(gu_ref) > 2 else g['standin_id']) and \
         struct.unpack_from('<H', d, 0x16F)[0] & INTRUDER_FLAG and (d[0x12], d[0x13]) == (qd[0x12], qd[0x13]), \
         ('not a GU intruder of the guest species and this rank', gu_ref, hex(b[0]))
     size = struct.unpack_from('<H', q4, STATS_4U + 8 * e['block'])[0] or 100

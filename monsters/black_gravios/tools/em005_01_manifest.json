@@ -3,7 +3,7 @@
  "id": "0x105",
  "registry_index": 144,
  "file_id_base": "0x10900",
- "file_count": 16,
+ "file_count": 19,
  "manifest": [
   {
    "field": 0,
@@ -260,10 +260,10 @@
   },
   {
    "field": 40,
-   "file_id": "0x844b",
-   "path": "enemy\\area_link\\em005_00",
+   "file_id": "0x10910",
+   "path": "enemy\\area_link\\em005_01",
    "type": "0x4bf84f6f",
-   "source": "shared (GU em005_00, its file ID)"
+   "source": "GU em005_00 area_link, map 13 from 4U em041's stage-3 data"
   },
   {
    "field": 41,
@@ -274,17 +274,17 @@
   },
   {
    "field": 42,
-   "file_id": "0x844d",
-   "path": "enemy\\map_info\\em005_00",
+   "file_id": "0x10911",
+   "path": "enemy\\map_info\\em005_01",
    "type": "0x197e4d7a",
-   "source": "shared (GU em005_00, its file ID)"
+   "source": "GU em005_00 map_info, map 13 from 4U em041's stage-3 data"
   },
   {
    "field": 43,
-   "file_id": "0x844e",
-   "path": "enemy\\area_select\\em005_00",
+   "file_id": "0x10912",
+   "path": "enemy\\area_select\\em005_01",
    "type": "0x15e98d21",
-   "source": "shared (GU em005_00, its file ID)"
+   "source": "GU em005_00 area_select, map 13 from 4U em041's stage-3 data"
   },
   {
    "field": 44,
@@ -432,6 +432,24 @@
    "path": "effect\\psl\\enemy\\em005\\em005_01\\mot\\em005_01_3",
    "type": "0x254309c9",
    "path_hash": "0xc01a7b76"
+  },
+  {
+   "file_id": "0x10910",
+   "path": "enemy\\area_link\\em005_01",
+   "type": "0x4bf84f6f",
+   "path_hash": "0xdb8800be"
+  },
+  {
+   "file_id": "0x10911",
+   "path": "enemy\\map_info\\em005_01",
+   "type": "0x197e4d7a",
+   "path_hash": "0xfddac07a"
+  },
+  {
+   "file_id": "0x10912",
+   "path": "enemy\\area_select\\em005_01",
+   "type": "0x15e98d21",
+   "path_hash": "0x6ce456a2"
   }
  ],
  "notes": [
@@ -478,7 +496,12 @@
   "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
   "aura: 0 files added ([]), 14 shipped by the port already",
   "carves: 4U em041 High / G tables in hagi s2 / s4 (tools/hagi_em005_01.py)",
+  "GU map 13 from 4U em041 stage 3: areas [1, 2, 4, 5, 9], 4U links {1: [2, 4], 2: [1, 5], 4: [1, 5], 5: [2, 4, 9], 9: [5]}, move types of em005_00 ([2, 2, 3, 3], 15); without GU points (left out, the user decides): none; without GU points but with the 4U exit / entry points (module/area4u.c, kept): none; routing g0 s4, sleep [9], eat [5]",
+  "area_link map 13 (its own, kinds [1, 2, 4]): its 4U hops over the links {1: [2, 4], 2: [1, 5], 4: [1, 5], 5: [2, 4, 9], 9: [5]}; the weak way to area 9: {1: [1, 2, 5, 9], 2: [2, 5, 9], 4: [4, 5, 9], 5: [5, 9], 9: [9]}",
+  "area_eat map 13: GU's record of the species kept",
+  "map_info block 13 (GU's species: masks 0236 0020 0200): areas [1, 2, 4, 5, 9], eat [5], sleep [9], stay timers its 4U (s) {1: (60, 40, 240), 2: (60, 30, 180), 4: (60, 40, 300), 5: (60, 40, 300), 9: (60, 60, 300)}",
+  "area_select map 13 (its own) from its 4U routing (g0 s4), sleep [9]: {1: [(2, 4, [(2, 100)]), (0, 255, [(4, 100)])], 2: [(2, 5, [(1, 100)]), (0, 255, [(5, 100)])], 4: [(2, 5, [(1, 100)]), (0, 255, [(5, 100)])], 5: [(4, 255, [(2, 100)]), (2, 4, [(2, 50), (4, 50)]), (0, 255, [(2, 100)])], 9: [(0, 255, [(5, 100)])]}",
   "kept effect\\pel\\em\\em005_00u although replaced: named by ['shell\\\\em\\\\em005_00_shell02\\\\em005_00_02', 'shell\\\\em\\\\em005_00_shell13\\\\em005_00_13']",
-  "shared from em005_00: 491 files kept, 24 dropped (replaced or its model)"
+  "shared from em005_00: 488 files kept, 27 dropped (replaced or its model)"
  ]
 }

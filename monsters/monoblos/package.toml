@@ -4,7 +4,15 @@ kind = "monster"
 title = "Monoblos"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 1.0.5 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "1.0.5"       # bump on every published change of this monster's files (data, assets or code); 1.0.4:
+version = "1.0.6"       # bump on every published change of this monster's files (data, assets or code); 1.0.6
+                        # (2026-12-08, night Dunes): 1058 / 10785 on the night Dunes (allocations.toml quest_maps, maps/dunes_night: 4U's night
+                        # area moves there from its stage-18 data, its data file's AR4U for stage 18, Hot Drinks); requires dunes_night;
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                        # (2026-12-06): the first area move after it appears is 4U's own case (area_select Status 4 =
+                        # 4U's 0xff case 'came from no area', first; it was an invented rule), as Red Khezu / Purple
+                        # Gypceros already do; nothing else in the arc changed;
+                        # 1.0.4:
                         # 4U's overcome effect in the arc (MEF 1031 -> PEL 4031, tools/frenzy_arc.py aura);
                         # the 4U frenzy aura in the arc (PEL u 4013..4015 from 4U MEF 1013..1015) for the core frenzy
                         # engine; 1.0.3:
@@ -53,7 +61,7 @@ version = "1.0.5"       # bump on every published change of this monster's files
                         # stage 1 (notes/plan.md "Stages"): his model, own motions, dttune, name, icon, size, lease save
                         # and his three 4U quests; GU Diablos' AI and handlers (a deviation until stage 2)
 requires_core = "1.9.0"    # oldest core module (exefs) that runs this version: the save store (save = "lease")
-requires = []              # packages it needs besides the core (maps/<name>; later shared utilities)
+requires = ["dunes_night"]              # packages it needs besides the core (maps/<name>; later shared utilities)
 code = "em007_01"          # C prefix of its module code (hooks gated on GU variant 1)
 gu_class = "uEm007_00"     # GU's Diablos class runs it as variant 1 (module/build.py: registry DTI = donor's; built
                            # with that name at GU 0x50410, the class tools/apialign2.py pairs with 4U uEm099)

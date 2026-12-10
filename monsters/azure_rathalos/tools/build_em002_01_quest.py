@@ -329,6 +329,10 @@ def build(R, ems, gu_item, names, zmap, others, fz, out, spec, hp_table=None):
         assert gid in [gu_of(b['em'], qid, ems)[0] for b in bosses], (m4, 'ARC_ONLY of a GU ID not in it', hex(gid))
         rows.append('{%d, %#x, ARC_ONLY}' % (qid, gid))
     want_rows = {gu_of(em, qid, ems)[1] for em in kept} | set(spec.get('arc_only', ()))
+    # a port swapped in for a frenzied GU stand-in here (its guest_in; Berserk Tetsucabra on 11397's Tetsucabra) has its own
+    # row, its em_id being the spawned monster's ID (module/frenzy.c quest_state)
+    want_rows |= {m['em_id'] for m in alloc.monsters() if qid in m.get('guest_in', []) and m.get('standin_id') in
+                  {gu_of(em, qid, ems)[1] for em in kept}}
     assert {g for q, g in fz if q == qid} == want_rows, (m4, 'module/frenzy.c rows of this quest differ')
     stage = STAGE_GU[q4[0xC4]]
     tpl = arc_files(R.read('/nativeNX/loc/arc/quest/q%07d.arc' % tpl_id))

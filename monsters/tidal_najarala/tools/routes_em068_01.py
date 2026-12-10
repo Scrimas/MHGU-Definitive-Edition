@@ -11,18 +11,22 @@ What GU's engine reads (C):
   area_eat   chance of the hunger move by stamina, rows with Status bit 2 (0xb7e90, 0xb8250, one caller). No row for the map = chance 0: she would never go to eat.
   points     stage\\_point_pos\\map14: her move types are 4 / 3 (dive): she surfaces at the next area's flags-0x20 point (0xb3e4c -> 0xb4774, whatever area she left), and travels to the exit point of the
              current area: flags bit 1, `other` = the next area, variant 0, her Group in the mask (0xb3640 -> 0xb38a0). No such point: nothing is written, she travels toward the last exit she knew.
-             4U's hop table links areas 2 -> 3, for which GU's stage has no such point, so she does not take that step (gu_links; a DEVIATION, notes/plan.md "Routes"): her 4U share for it goes the way round.
+             4U's hop table links areas 2 -> 3, for which GU's stage has no such point; until 2026-12-06 she did not take that step (a DEVIATION, notes/plan.md "Routes"). Since core 4.1.0 a step
+             without GU's points is a link when her data file's AR4U entries give it 4U's own exit / entry points in both states (tools/leave4u.py, module/area4u.c, routes_native.covered):
+             2 -> 3 walks her 4U route 0 of area 2 (own point 6) and surfaces at own point 0 of area 3 (C, emd words 18 / 19).
 """
 import copy, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import paths, emc, emdata4u, xfs   # noqa: E402
+import paths, emc, emdata4u, xfs, routes4u   # noqa: E402
+import leave4u, routes_native       # noqa: E402
 sys.path.insert(0, paths.GU_PY)
 import arcpack                      # noqa: E402
 
 EM4U, STAGE_4U, MAP_GU = 'em093', 4, 14
+GU_EM = 'em068_00'                  # GU Najarala, whose move types she runs
 DONOR_INDEX = 57                    # GU Najarala's area_act_tbl entry, which she runs on (allocations.toml donor_index)
 SLEEP, EAT = [6], [7]               # 4U uEm023 slot 66 0x76c000 on stage 4: the weakened move 0x93e0ac to area 6, the hunger move 0x942358 to area 7 (C)
 N_AREAS = 11
@@ -200,14 +204,16 @@ def hops(links, a):
 
 
 def plan(cmd, rom):
-    """her area plan on the Frozen Seaway: areas, neighbours (hop 1 in her 4U table), links (those GU's stage has an exit for), hops over the links, routing, timers"""
+    """her area plan on the Frozen Seaway: areas, neighbours (hop 1 in her 4U table), links (those GU's stage has an exit for, or her AR4U entries give 4U's points), hops over the links, routing, timers"""
     e = emd_stage(EM4U, STAGE_4U)
     where, route = routing(cmd, STAGE_4U)
     areas = sorted(a for a in e['dist'] if a)
     assert areas, 'no 4U stage-4 data for em093'
     adj = {a: [b for b, v in enumerate(e['dist'][a]) if v == 1 and b != a] for a in areas}
     exits = gu_exits(rom, areas)
-    links = {a: [b for b in adj[a] if b in exits[a]] for a in areas}
+    ar4u = leave4u.records(0, 0, EM4U, STAGE_4U, [])
+    links = {a: [b for b in adj[a] if b in exits[a] or routes_native.covered(ar4u, a, b, routes_native.move_types(rom, MAP_GU, GU_EM, a, b))]
+             for a in areas}
     assert all(links.values()) and all(set(hops(links, a)) == set(areas) for a in areas), ('her areas are not connected on GU\'s stage', links)
     return dict(areas=areas, adj=adj, links=links, hops={a: hops(links, a) for a in areas}, dist=e['dist'], route=route, timers=e['timers'], where=where, stay=sorted(e['stay']), sleep=SLEEP, eat=EAT)
 
@@ -283,7 +289,7 @@ def area_eat_file(data, rom, P, notes):
 
 
 def area_select_file(data, rom, P, notes):
-    """map-14 rows from her 4U routing (Monoblos' rule), over the links GU's stage has: Status 2 per neighbour she came from, Status 4 = first step toward her sleep area, Status 0 = 4U's 'from nowhere' or default"""
+    """map-14 rows from her 4U routing (tools/routes4u.py select_4u: Status 4 = 4U's 0xff case, Status 2 = its case for the area she came from, Status 0 = its ELSE case; Next = 4U's destination, GU walks the areas on the way without stopping)"""
     root, mine_list = _merge(data, _donor(rom, 'area_select', None), MAP_GU)
     arr = root['RouteFindDataResource']['mpArray']
     mine = {o['mAreaNo']: o for o in mine_list}
@@ -292,36 +298,9 @@ def area_select_file(data, rom, P, notes):
     tpl = mine_list[0]
     adj, links, route, sleep = P['adj'], P['links'], P['route'], P['sleep']
 
-    def conv(a, dests):
-        acc = {}
-        for w, z in dests:
-            p = _path(links, a, z) if z != a else None
-            if p and len(p) > 1: acc[p[1]] = acc.get(p[1], 0) + w
-        return acc
-
-    def entry(status, back, acc):
-        e = copy.deepcopy(e0)
-        ns = sorted(acc, key=lambda x: (-acc[x], x))[:4]
-        tot = sum(acc[x] for x in ns) or 1
-        share = [int(100 * acc[x] / tot) for x in ns]
-        if share: share[0] += 100 - sum(share)
-        e.update(Status=status, RouteNo=0, Param=0, BackArea=back)
-        for i in range(4):
-            e['Next%dArea' % (i + 1)] = ns[i] if i < len(ns) else 255
-            e['Next%dRand' % (i + 1)] = share[i] if i < len(ns) else 255
-        return e
-
     log, out = {}, []
     for a in P['areas']:
-        r, ns, out_of, rows = route.get(a, {}), adj[a], links[a], []
-        for b in ns:
-            acc = conv(a, r[b] if b in r else (r.get(None) or [(1.0, x) for x in out_of if x != b] or [(1.0, out_of[0])]))
-            rows.append(entry(2, b, acc or {x: 1.0 for x in out_of if x != b} or {out_of[0]: 1.0}))
-        p = _path(links, a, sleep[0]) if a != sleep[0] else None
-        if p and len(p) > 1:
-            rows.append(entry(4, 255, {p[1]: 1.0}))
-        acc = conv(a, r.get(255) or r.get(None) or [])
-        rows.append(entry(0, 255, acc or {x: 1.0 for x in out_of}))
+        rows = routes4u.select_4u(route.get(a, {}), e0, P['areas'], a)   # Next = 4U's destination (tools/routes4u.py)
         o = copy.deepcopy(mine.get(a) or tpl)
         o['mAreaNo'] = a
         o['mAreaSelDataArray']['mpArray'] = rows

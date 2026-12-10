@@ -90,9 +90,9 @@ QUESTS = [
     dict(k=0, num=801, rank='high', tpl=1002, tpl_stage=22, esl_tpl=1036, base=(1002, 0x7),
          sub=('break', EM_ID, 1)),
     # m00818 (caravan ★8 HR, night Dunes, capture, deliver 4U item 791): capture q1036 (stage 5), base its Diablos;
-    # its night box's Hot Drinks become Cool Drinks: GU's Dunes is the hot day map (DEVIATION with the stage)
-    dict(k=1, num=818, rank='high', tpl=1036, base=(1036, 0x7), sub=('deliver',),
-         supp_swap={'Hot Drink': 'Cool Drink'}),
+    # it runs on the night Dunes (allocations.toml quest_maps, maps/dunes_night): its 4U box keeps its Hot Drinks
+    # (until 2026-12-08 they became Cool Drinks on GU's hot day Dunes)
+    dict(k=1, num=818, rank='high', tpl=1036, base=(1036, 0x7), sub=('deliver',)),
     # m01018 (caravan ★10 G, Dunes, hunt): q1012 re-staged 2 -> 5, q1036's small monsters; base its boss (51 / 97 /
     # 85: GU has no single village G Diablos hunt; q1030's Diablos is one of three in the Arena)
     dict(k=2, num=1018, rank='g', tpl=1012, tpl_stage=2, esl_tpl=1036, base=(1012, 0x202), sub=('break', EM_ID, 1)),
@@ -285,6 +285,7 @@ def build(R, exe, gu_item, names, out, spec, hp_table=None):
             struct.pack_into('<H', supp, 8 + 4 * s, ib)
         supp = bytes(supp)
         print('%s: supply %s -> %s in %d slot(s)' % (m4, a, b, len(hits)))
+    supp = quest4u.night_drinks(R, qid, supp)   # 1058 / 10785 on the night Dunes: Hot Drinks (quest4u.night_drinks)
 
     # boss record: Monoblos = the stand-in with the computed rows
     b = boss_record(base_qd, spec['base'][1])

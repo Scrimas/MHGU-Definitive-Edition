@@ -337,12 +337,18 @@ static const struct frenzy_quest s_quests[] = {
     { 10798, 0x02, 2, 0 },                                                   /* m10613: Rathalos (+0xF 2) */
     { 11396, 0x20, FRENZY_ARC_ONLY, 0 },   /* m10905: Tigrex, em032_15's Heaven's Mount routes (frenzy package 0.1.2) */
     { 11397, 0x42, 1, 3 }, { 11397, 0x17, 1, 5 },   /* m10917 intruders: (Berserk) Tetsucabra slot 2, Rajang slot 4 */
+    { 11397, 0x142, 1, 3 },   /* ... Berserk Tetsucabra itself on GU's Tetsucabra slot (its guest_in: the stand-in swap) */
     { 11398, 0x3f, 1, 0 },                                                   /* m11012: Brachydios */
-    /* the three guests added to another package's quest (allocations.toml guest_add, asserted by their quest
+    /* Emerald Congalala's quests (monsters/emerald_congalala/tools/build_em021_01_quest.py frenzy, asserted there):
+     * his own (m10919 state 1) on his 4U model's frenzy groups 50 / 51 */
+    { 11261, 0x41, 1, 3 }, { 11261, 0x17, 1, 4 },                            /* m10811 intruders Kecha Wacha, Rajang */
+    { 11262, 0x115, 1, 0 }, { 11262, 0x45, 1, 0 }, { 11262, 0x4c, 1, 0 },    /* m10919 (+ Seltas Queen, Seltas) */
+    /* the four guests added to another package's quest (allocations.toml guest_add, asserted by their quest
      * builders): 4U's intruder state +0xF 1, each on its arc's frenzy layer */
     { 11430, 0x102, 1, 5 },   /* Black Gravios' m10923: Azure Rathalos, GU boss slot 4 (guest_add) */
     { 11493, 0x101, 1, 4 },   /* Tigerstripe's m10821: Pink Rathian, GU boss slot 3 (guest_add) */
     { 11370, 0x143, 1, 5 },   /* Shrouded Nerscylla's m10902: Tigerstripe Zamtrios, GU boss slot 4 (guest_add) */
+    { 11142, 0x142, 1, 5 },   /* Purple Gypceros' m10812: Berserk Tetsucabra, GU boss slot 4 (guest_add) */
     /* the frenzy package's quests (shared/frenzy/tools/build_frenzy_quest.py QUESTS): GU slot k holds 4U's k-th boss
      * spawn, intruders from slot 2 */
     { 431, 0x03, 1, 1 }, { 431, 0x03, 2, 2 },                                /* 4U 513 */
@@ -654,6 +660,9 @@ static const struct start_row s_start[] = {
     /* the ports: their 4U class's rows (4U picks: BG 1/38 / 1/41, SZ 1/35 / 1/39, TZ 1/69 / 1/77, TN 1/20 / 1/23,
      * DS 1/38 / 1/41, DSQ 1/43 / 1/46, SN 1/31 / 1/40, MB 1/22 / 1/34; no em test on these paths but the Queen's) */
     START_ROW(0x105, em038), START_ROW(0x139, em048), START_ROW(0x143, em022), START_ROW(0x144, em023),
+    /* Berserk Tetsucabra: 4U em 91 runs the Tetsucabra's start paths (0x755d94 1/69, 0x755e84 1/70, 0x74bca4 1/77 test
+     * only em 22, C); its MEF has 1019 / 1026 but no 1016 (build log: start_post logs it and posts nothing, as 4U) */
+    START_ROW(0x142, em022),
     START_ROW(0x14c, em025), START_ROW(0x145, em095), START_ROW(0x146, em027), START_ROW(0x107, em101),
     /* Black Diablos, Blue Yian Kut-Ku: 4U runs them on Diablos' / Kut-Ku's class (uEm099, uEm007) with the same group
      * 16 (em100_cmd's = em099_cmd's, em008.arc ships em007_cmd: C) and their motion banks are GU's (C); no em test in
@@ -663,6 +672,10 @@ static const struct start_row s_start[] = {
      * it, C) and Rathian's / Rathalos' motion banks 0..3 (GU's, C); the frenzy start actions take no em test (S, as
      * Rathian's 10/217 case 0x6e96d0: no em read on that path, C) */
     START_ROW(0x101, em001), START_ROW(0x102, em001),
+    /* Emerald Congalala: 4U runs him on Congalala's class uEm017 with em017_cmd (em018.arc ships it, C) and GU's
+     * Congalala motion banks; no em test on the frenzy start paths (S, the site map's shared-code list: 0x930c00 /
+     * 0x949a30 take 17 and 18 in one arm) */
+    START_ROW(0x115, em017),
 };
 
 /* the Apex action per species: 4U kind 21 = the EMC group 21 of the species' table, whose class condition (the one of
@@ -748,6 +761,7 @@ static const struct aura_row s_aura[] = {
     { 0x108, 3, { 40, 20, 30, 40 } },   /* Blue Yian Kut-Ku: em007_0 in em008.arc (1015 on joint 4) */
     { 0x101, 3, { 40, 20, 30, 40 } },   /* Pink Rathian: em001_0 in em003.arc (her arc's PEL u, add_aura) */
     { 0x102, 3, { 40, 20, 30, 40 } },   /* Azure Rathalos: em001_0 in em004.arc */
+    { 0x115, 3, { 40, 20, 30, 80 } },   /* Emerald Congalala: em017_0 in em018.arc (its copy of em017.arc's files) */
 };
 
 struct frz {
@@ -1188,6 +1202,21 @@ int frenzy_speed_act_c(uint32_t *regs)
     f->acts[cat == 2 || cat == 4 ? 0 : cat == 7 ? 1 : 2]++;     /* frenzy_frame's summary */
     if (!ACTIVE(f) || !(f->sp->flags & FRZ_SPEED)) return 0;
     s = &FIELD(float, REC(self), REC_SPEED);
+    {   /* 4U action-start callbacks that undo the speed pick while frenzied ((s8)W+0x53a, 0x93731c): 0x94c7cc sets the
+         * factor W+0x7908 = 1.0, then 0x9472a4 = rage speed x 1.0 capped by the block's +0x24 (cap_other). uEm022 0x75a9b4
+         * 7/13 (0x75ad64) for em 21 / 91. Only Berserk Tetsucabra here (C); GU's 0x42 / 0x43 / 0x143 keep the pick. */
+        static const struct { uint16_t id; uint8_t cat, num; } s_reset[] = { { 0x142, 7, 13 } };
+        uint8_t num = FIELD(uint8_t, self, EN_ACT_NUM);
+        for (uint32_t i = 0; f->on && i < sizeof s_reset / sizeof s_reset[0]; i++) {
+            if (s_reset[i].id != f->id || s_reset[i].cat != cat || s_reset[i].num != num) continue;
+            v = *s > f->sp->cap_other ? f->sp->cap_other : *s;
+            if (f->speed_n < 30 && ++f->speed_n)
+                logf("frenzy: %x action %u/%u: 4U speed reset 0x94c7cc: speed %u -> %u (/1000), no pick", f->id, cat, num,
+                     (uint32_t)(*s * 1000.0f), (uint32_t)(v * 1000.0f));
+            *s = v;
+            return 0;
+        }
+    }
     if (f->sp->flags & FRZ_SPEEDPICK) {
         if (cat == 2 || cat == 4) factor = speed_pick(f->sp->other, f->sp->n_other);
         else if (cat == 7) factor = speed_pick(f->sp->atk, f->sp->n_atk);
@@ -1670,6 +1699,7 @@ static const struct look_row s_look[] = {
     { 0x0e, 0, 3 }, { 0x0f, 0, 3 }, { 0x10, 0, 3 },   /* the dromes */
     { 0x17, 0, 14 },                            /* Rajang */
     { 0x42, 0, 1 }, { 0x43, 0, 1 }, { 0x143, 0, 1 },  /* Tetsucabra, Zamtrios, Tigerstripe */
+    { 0x142, 0, 1 },                            /* Berserk Tetsucabra (4U em091: em021's rows; its 4U model's groups) */
     { 0x44, 0, 10 }, { 0x144, 0, 10 },          /* Najarala, Tidal */
     { 0x12, 0, 11 },                            /* Yian Garuga: 4U's 12 (G, above) */
     { 0x05, 0, 9 }, { 0x105, 0, 9 },            /* Gravios, Black Gravios: the broken-part mesh 9 */

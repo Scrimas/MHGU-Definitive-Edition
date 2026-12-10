@@ -69,8 +69,10 @@ P0 = 'enemy\\em009\\em009_00\\'  # GU variant 0
 P = 'enemy\\em009\\em009_01\\'   # ours
 # manifest fields with our own file: IDs are given in this order (append only: IDs never move once shipped)
 OWN_ORDER = [0, 3, 33, 32, 46, 47, 48, 49, 50, 17, 20]
-OWN_LATE = [43, 37]              # own manifest fields added after his shot files, IDs after theirs (append only): 43 =
-                                 # his area_select (below), 37 = his AI table (tools/ai_em009_01.py, 2026-12-01)
+OWN_LATE = [43, 37, 40, 41, 42]  # own manifest fields added after his shot files, IDs after theirs (append only): 43 =
+                                 # his area_select (below), 37 = his AI table (tools/ai_em009_01.py, 2026-12-01),
+                                 # 40 / 41 / 42 his area_link / area_eat / map_info (2026-12-06, below; each only
+                                 # when it differs from GU's)
 # His next areas on GU's Primal Forest (map 13 = 4U stage 3; 10451): GU em009_00's stay
 # areas, eating / sleeping areas and stay timers there are 4U em010's, and so are its area_link next hops for every move
 # GU makes (asserted, routes4u.gu_against_4u; only area 3, which 4U lists as a dead end off 8 and no 4U route, eating or
@@ -81,7 +83,14 @@ OWN_LATE = [43, 37]              # own manifest fields added after his shot file
 SELECT_PATH, SELECT_TYPE = 'enemy\\area_select\\em009_01', 0x15E98D21
 ROUTE_MAP, ROUTE_4U, ROUTE_STAGE = 13, 'em010', 3       # GU map, 4U data class (em010 = em009 there, C), 4U stage
 ROUTE_EAT, ROUTE_SLEEP = 5, 9                           # 4U uEm009 slot 66 0x703080 on stage 3
-ROUTE_KNOWN = ['hunger 3 -> 5: GU [], 4U [8]', 'sleep 3 -> 9: GU [], 4U [8]']   # GU's map 13 has no area 3
+ROUTE_KNOWN = ['hunger 3 -> 5: GU [], 4U [8]', 'sleep 3 -> 9: GU [], 4U [8]']   # GU Gypceros' map-13 records route nothing from area 3
+# 2026-12-06 (the area-move audit's group 2, the user's rule: every area change as in 4U): GU em009_00's map-13
+# area_link lacks 4U em010's one-hops 3>8, 8>3, 5>9, 6>5, 7>5 (C; gu_against_4u above compares next hops only), so his
+# area files carry map 13 from 4U em010's stage-3 data (tools/routes_native.py: hops, stay timers, routing, sleep 9 /
+# eat 5), GU's other maps untouched; area_select keeps its shipped ID and path.
+AREA_PATHS = {40: 'enemy\\area_link\\em009_01', 41: 'enemy\\area_eat\\em009_01', 42: 'enemy\\map_info\\em009_01',
+              43: SELECT_PATH}
+AREA_KINDS = {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select'}
 DT_DIR = os.path.join(ROOT, 'dump/converted/em010')            # build.py step dt
 # His look (2026-11-29: the method of Black Diablos and
 # Blue Yian Kut-Ku). In 4U Purple Gypceros IS Gypceros' model with another albedo map (C: recolour_em009_01.py), so he is
@@ -229,18 +238,21 @@ def main():
     other = routes4u.gu_against_4u(gfile(40), gfile(42), ROUTE_MAP, ROUTE_4U, ROUTE_STAGE, ROUTE_EAT, ROUTE_SLEEP)
     assert other == ROUTE_KNOWN, ('GU em009_00 map %d differs from 4U %s beyond area_select' % (ROUTE_MAP, ROUTE_4U),
                                   other)
-    sel, where, diff = routes4u.select_file(gfile(43), ROUTE_MAP, ROUTE_4U, ROUTE_STAGE, gfile(40))
-    ents.append((SELECT_PATH, SELECT_TYPE, sel))
-    own[43] = (SELECT_PATH, SELECT_TYPE)
-    import ai_em009_01                   # his AI table: GU's with 4U's g0 s1 stage-2 / stage-3 cases (no target)
+    import ai_em009_01, routes_native
+    files = {kind: gfile(k) for k, kind in AREA_KINDS.items()}
+    area, _ = routes_native.area_files(rom, 10, S[(ai_em009_01.PATH_4U, ai_em009_01.EMC_TYPE)], files,
+                                       [(ROUTE_STAGE, [ROUTE_SLEEP], [ROUTE_EAT])], 'em009_00', notes)
+    for k, kind in AREA_KINDS.items():
+        if k != 43 and area[kind] == files[kind]: continue
+        typ = ghash[fileid_entry(img, gman[k])][1]
+        ents.append((AREA_PATHS[k], typ, area[kind]))
+        own[k] = (AREA_PATHS[k], typ)
+    # his AI table: GU's with 4U's g0 s1 stage-2 / stage-3 cases (no target)
     assert ghash[fileid_entry(img, gman[37])] == ('enemy\\cmd_tbl\\em009_00_cmdtbl', ai_em009_01.EMC_TYPE)
     ents.append((ai_em009_01.PATH, ai_em009_01.EMC_TYPE, ai_em009_01.cmdtbl(
         gfile(37), S[(ai_em009_01.PATH_4U, ai_em009_01.EMC_TYPE)], img[emc.LEN_TABLE:emc.LEN_TABLE + emc.LEN_COUNT],
         notes)))
     own[37] = (ai_em009_01.PATH, ai_em009_01.EMC_TYPE)
-    notes.append('area_select: map %d from 4U %s stage %d routing %s (GU area_link / map_info there = 4U\'s but %s); '
-                 'where GU\'s pick differed: %s' % (ROUTE_MAP, ROUTE_4U, ROUTE_STAGE, where, ROUTE_KNOWN, '; '.join(
-                     'area %d came from %d: GU %s, 4U %s' % d for d in diff)))
 
     # ---- the shared GU em009_00 files: everything but what ours replace and em009_00's model (MOD, MRL, textures)
     replaced = {ghash[fileid_entry(img, gman[k])] for k in own if gman[k] != -1}
@@ -280,7 +292,7 @@ def main():
         src_of[k] = 'GU em009_00 model, albedo in his 4U colours' if k == 0 else \
                     'GU em009_00 parts states' if k == 3 else \
                     'GU em009_00u with his 4U colours, cloud EFLs and charged crest record' if k == 17 else \
-                    'GU em009_00 area_select, map 13 from 4U em010\'s stage-3 routing' if k == 43 else \
+                    'GU em009_00 %s, map 13 from 4U em010\'s stage-3 data' % AREA_KINDS[k] if k in AREA_KINDS else \
                     'GU em009_00_cmdtbl + 4U em009_cmd g0 s1\'s stage-2 / 3 cases' if k == 37 else \
                     'converted (4U em010)'
     for k in [k for k in OWN_ORDER if k in own]:

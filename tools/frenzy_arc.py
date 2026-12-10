@@ -82,9 +82,10 @@ HEAVENS_MOUNT = {
 # 28 / 29 / 97 (0x690928 -> ctor 0x7bcc34 = uEm028, C)
 AREA_ONLY = {'em071_00': 97}
 HEAVENS_MOUNT['em071_00'] = ([8], [1])   # uEm028 0x7bc4ac: stage 5 sleeps in 8, eats in 1 (stages 1 / 3 / 5 / 13 only, C)
-# Heaven's Mount pass-through areas (routes_hm.pass_through): Gore's 4U flights 1 -> 8 and 5 -> 8 have no alias exit;
-# the alias' area 3 has 1 / 5 <-> 3 <-> 8 (DEVIATION, the maintainer's choice 2026-11-29)
-PASS_THROUGH = {'em071_00': [3]}
+# Heaven's Mount pass-through areas (routes_hm.pass_through): none since 2026-12-06. Gore's 4U flights 1 -> 8 and
+# 5 -> 8 have no alias exit; until then they went over area 3 (the maintainer's choice 2026-11-29); now they are GU's
+# non-direct moves, his sub move type 0 = take off where he stands (routes_hm.check_moves; user rule: no detours)
+PASS_THROUGH = {}
 # overlays sampling the body atlas where GU's keeps 4U's layout (R2 Q5): Kut-Ku, Rajang, Seltas Queen, Khezu, Deviljho
 GU_ATLAS = ('em008_00', 'em023_00', 'em069_00', 'em003_00', 'em043_00')
 LV1 = ('Normal_to_VirusLv1', 'VirusLv1_to_Normal')
@@ -482,7 +483,7 @@ def heavens_mount(rom, gid, e4, ents, ents4, notes):
     kinds = {'enemy\\%s\\%s' % (k, gid): k for k in routes_hm.FILES}
     files = {kinds[p]: d for p, t, d in ents if p in kinds}
     assert len(files) == len(kinds) == sum(1 for p, t, d in ents if p in kinds), '%s: area files' % gid
-    new = routes_hm.area_files(rom, e4, cmd[0], files, *HEAVENS_MOUNT[gid], notes, PASS_THROUGH.get(gid, ()))
+    new = routes_hm.area_files(rom, e4, cmd[0], files, *HEAVENS_MOUNT[gid], notes, PASS_THROUGH.get(gid, ()), gid)
     return {p: new[k] for p, k in kinds.items()}
 
 

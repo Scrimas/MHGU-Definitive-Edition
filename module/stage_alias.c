@@ -60,6 +60,10 @@ int stage_kobj_bcast_c(uint32_t *regs)
  * (0xb317c(enemy, area, next) = 0x698eb4(record, area, next) != 1: no direct exit -> the area_act_tbl "sub" move type,
  * C 0x8f348; area / next = enemy+0x1054 / +0x73f8, C 0x8f19c). For a map that gives them (package.toml [stage]
  * ceiling_areas / links) both come from the map; GU's record stays untouched, and a map without them keeps the host's.
+ * ceiling_areas = [] says "no ceiling area" (port.h has_ceiling with a zero mask: the alias's block holds 0, so no
+ * area move of the alias walks out for the host's sake): Heaven's Mount, whose host the Ruined Pinnacle has
+ * mCeilingArea 3 / 4 / 5 (resident area_link record of map 24, C) while 4U lists no no-take-off ledge for stage 5 in
+ * any monster's emd word 16 (C, maps/heavens_mount/tools/routes_heavens_mount.py check_stage). Absent = the host's.
  * stage_ceiling @0x8f3a4 (`ldrh r2, [r2, #6]`, r2 = the record): r2 -> a 4-u16 block holding the alias's mask at +6.
  * stage_direct @0xb317c (entry): the answer from the alias's exits.
  * mCeilingArea only changes the area move's type (C): r1 = the type just read from the area_act_tbl row (0x8f380),
@@ -83,15 +87,15 @@ int stage_ceiling_c(uint32_t *regs)
     static uint32_t s_quest, s_run, s_n;
     const struct port_stage *s = port_running_alias();
     uint32_t area = regs[R3], type = regs[R1], in, held;
-    if (!s || !s->ceiling) return 0;
-    s_rec[3] = s->ceiling;
+    if (!s || !s->has_ceiling) return 0;
+    s_rec[3] = s->ceiling;                       /* 0: no ceiling area on this alias */
     regs[R2] = (uint32_t)(uintptr_t)s_rec;
     if (port_quest_id() != s_quest || port_quest_run() != s_run) {
         s_quest = port_quest_id();
         s_run = port_quest_run();
         s_n = 0;
     }
-    if (!regs[R4] || ++s_n > 40) return 0;
+    if (!s->ceiling || !regs[R4] || ++s_n > 40) return 0;   /* every move is logged at stage_walk_c anyway */
     in = area < 16 && (s->ceiling >> area & 1);
     held = in && (FIELD(uint8_t, regs[R4], EN_MOVE_HOLD) & 16);
     logf("port: %s area move of em %x from area %u floor %u: type %u%s", s->name, FIELD(uint16_t, regs[R4], EN_ID),
@@ -324,6 +328,7 @@ int stage_noclimb_posture_c(uint32_t *regs)
 static struct walk_move {
     uint32_t en;
     uint16_t type, id;            /* the type it had, its em ID */
+    uint16_t run;                 /* the type it walks with: 2, or 1 / 5 on the way to its 4U point */
     uint8_t from, to;
     float best, stall;            /* the least distance to the exit's edge so far (-1 = not read yet), frames since */
     uint32_t seen;                /* s_walk_calls when the watch last saw it */
@@ -334,6 +339,54 @@ static uint32_t s_walk_n, s_walk_quest, s_walk_run, s_walk_log, s_walk_calls;
 static int walk_flies(uint32_t t)
 {
     return t <= 1 || t == 5 || t == 6 || t == 8 || t == 138 || t == 139;
+}
+
+/* No exit, no walk (2026-12-06, the user's choice after the 4U reading): a hop whose walk would have no exit takes off
+ * where the monster stands (1 -> 0, 5 -> 6, the other flying types as they are), as GU's own time-out and
+ * stage_walk_watch's fallback do, at once instead of after WALK_STALL frames. 4U has no own way for such a hop: the
+ * area-move scripts of Rathian, Tigrex, Rajang, Khezu and Gypceros on stage 2 run the same actions for every area
+ * (Rathian's g1 s65 = GU em001_00's byte for byte but the stage numbers), and their op `06 n 00` was read as the in-area
+ * patrol (emd word 19, GU's area_patrol), not an area move (wrong: see below). On the Sunken Hollow that is 18
+ * hops (Rathian / Pink Rathian 4 <-> 8, Tigrex / Apex Tigrex 1 <-> 8 and 4 <-> 8, Rajang 7 <-> 8, Khezu / Red Khezu
+ * 3 -> 9, Gypceros / Purple Gypceros 1 -> 3: no exit and no entry point for their group, C).
+ * 4U walks first (2026-12-07, the area-move audit: op `06 n 00` is 4U's route exit, its step 0 where 4U leaves,
+ * module/area4u.c; the reading above took it for the in-area patrol): where the move's AR4U entry has a 4U point
+ * to walk to (area4u_walks; on the Sunken Hollow Tigrex / Apex Tigrex 1 <-> 8 and 4 <-> 8, Rathian / Pink Rathian
+ * 4 <-> 8, Khezu / Red Khezu 3 -> 9 and Gypceros / Purple Gypceros 1 -> 3 on their route's step 0 (4U em036 / 037
+ * route 5, em009 / 010 route 0, C), Rajang 7 <-> 8 weakened; Rajang's normal 7 <-> 8 has no 4U walk: it leaves where
+ * it stands in 4U too), the walking type stays (1 / 5): GU's route follower walks to that point (0xb3640
+ * gives it, area4u_exit) and the monster takes off there (kind 7 / 15, 0x95abc), as the user chose for these hops,
+ * now after 4U's walk; stage_walk_watch follows that walk too (its type, not 2), so a point it cannot reach ends in
+ * the take-off where it stands as before (WALK_STALL, S).
+ * walk_exit = the type-2 exit search of 0xb3640 (C): the stage point object (GOT 0x1838c70 -> 0x18977a0, read at
+ * 0xb37d4), the current area's list 0x4ff9c0 (+0x46c + 4 * area, areas 0..12), count +0x68, record i 0x3ce060; a
+ * record matches with bit (enemy+0x7630, the move's point group) of +0x30, +0x22 (u16) = the next area, flags +0x28
+ * bit 2 and variant +0x2e = 0 (the setup 0x8f42c passes 0). */
+#define PT_STAGE_OBJ  0x18977a0u  /* global: the stage point object */
+#define PT_AREA_LIST  0x46c       /* + 4 * area: that area's point list (0x4ff9c0) */
+#define PT_COUNT      0x68        /* u32 records in a list */
+#define PT_OTHER      0x22        /* u16 the area an exit leads to */
+#define PT_FLAGS      0x28        /* u8 bit 2 = exit */
+#define PT_VARIANT    0x2e        /* u8 the exit's variant */
+#define PT_MASK       0x30        /* u32 point groups */
+#define EN_PT_GROUP   0x7630      /* u32 the monster's point group (0xb381c) */
+#define PT_RECORD_FN  0x3ce060u   /* (list, i) -> record or 0 */
+typedef uint8_t *(*pt_record_t)(void *list, uint32_t i);
+
+static int walk_exit(uint32_t en, uint32_t from, uint32_t to)
+{
+    uint32_t obj = *(volatile uint32_t *)MAIN(PT_STAGE_OBJ), list, n, i, g = FIELD(uint32_t, en, EN_PT_GROUP);
+    if (!obj || from > 12 || g > 31) return 1;            /* not readable: walk as before (the watch's fallback) */
+    list = FIELD(uint32_t, obj, PT_AREA_LIST + 4 * from);
+    if (!list) return 0;
+    n = FIELD(uint32_t, list, PT_COUNT);
+    for (i = 0; i < n; i++) {
+        uint8_t *r = ((pt_record_t)MAIN(PT_RECORD_FN))((void *)list, i);
+        if (r && (FIELD(uint32_t, r, PT_MASK) >> g & 1) && FIELD(uint16_t, r, PT_OTHER) == to &&
+            (FIELD(uint8_t, r, PT_FLAGS) & 2) && FIELD(uint8_t, r, PT_VARIANT) == 0)
+            return 1;
+    }
+    return 0;
 }
 
 static void walk_run(void)      /* a new quest run forgets the moves and starts the log cap anew */
@@ -353,6 +406,20 @@ static int walk_log(void)       /* 1 = log this line (WALK_LOGS per quest run) *
     return ++s_walk_log <= WALK_LOGS;
 }
 
+static void walk_follow(uint32_t k, uint32_t en, uint32_t t, uint32_t run, uint32_t from, uint32_t to)
+{
+    s_walk[k].en = en;
+    s_walk[k].type = (uint16_t)t;
+    s_walk[k].run = (uint16_t)run;
+    s_walk[k].id = FIELD(uint16_t, en, EN_ID);
+    s_walk[k].from = (uint8_t)from;
+    s_walk[k].to = (uint8_t)to;
+    s_walk[k].best = -1.0f;
+    s_walk[k].stall = 0.0f;
+    s_walk[k].seen = s_walk_calls;
+    s_walk_n++;
+}
+
 static void walk_drop(uint32_t i)
 {
     if (s_walk[i].en) {
@@ -361,11 +428,70 @@ static void walk_drop(uint32_t i)
     }
 }
 
+/* The move log (for tests, every alias): stage_walk @0x8f40c is reached once per area move start (the setup's path
+ * for a next area other than the current one, 0x8f338.., after the direct-exit test, the ceiling step at 0x8f3a4 and
+ * vt slot 227), so each move is logged there, MOVE_LOGS lines per quest run: the quest, the em ID, the area it leaves
+ * (+0x1054), the next area (+0x73f8, the hop 0xb31a0 picked), its destination (+0x73f6, read by the setup at 0x8f144:
+ * area_select's pick or map_info's sleep / eating area) and the reason (+0x73f5: 2 / 7 = a normal move of the stay
+ * timer, 1 = weakened, to the sleep area, 3 / 4 = hunger, to the eating area; written next to the destination at
+ * 0xb7594 / 0xb75b8 / 0xb830c / 0xb8550, C by xref; the values: tools/routes4u.py "GU's side"), with the move type
+ * after the ceiling step
+ * and slot 227 (r0; a walk_areas map may still turn it into 2 below, logged by its own line). */
+#define EN_MOVE_REASON 0x73f5     /* u8 why the area move runs (above) */
+#define EN_MOVE_DEST   0x73f6     /* u8 the area move's destination */
+#define MOVE_LOGS      40         /* move lines per quest run */
+
+static void move_log(const struct port_stage *s, uint32_t en, uint32_t t)
+{
+    static uint32_t s_quest, s_run, s_n;
+    if (port_quest_id() != s_quest || port_quest_run() != s_run) {
+        s_quest = port_quest_id();
+        s_run = port_quest_run();
+        s_n = 0;
+    }
+    if (++s_n > MOVE_LOGS) return;
+    logf("port: %s area move (quest %u) of em %x: area %u -> %u, destination %u, type %u, reason %u%s", s->name,
+         s_quest, FIELD(uint16_t, en, EN_ID), FIELD(uint8_t, en, EN_AREA), FIELD(uint8_t, en, EN_NEXT_AREA),
+         FIELD(uint8_t, en, EN_MOVE_DEST), t, FIELD(uint8_t, en, EN_MOVE_REASON),
+         s_n == MOVE_LOGS ? " (the last move line of this quest run)" : "");
+}
+
+/* 4U walks without a clock (2026-12-07, the user's choice): GU gives a weakened monster's walk before a take-off
+ * 210 frames (0x8d7f4, counted by 0x9549c for types 0 / 1 / 5 / 6 / 8 while bit 6 of enemy+0xba44 is clear, 0x9571c,
+ * and 0x817a4 holds), then it takes off where it stands. 4U has no frame limit on that walk: a route step gets at most
+ * 10 passes (W+0xb4d, 0x954078..0x954094), then the next step, and the monster leaves at step 0 (0x954198..0x9541e4,
+ * C). Where the move walks to a 4U point of its own (area4u_walks, the walking types 1 / 5), the core sets bit 6, the
+ * switch GU's own setup clears for every move (0x8f394) and sets for its ceiling areas (0x8f3c0), so GU's clock does
+ * not run, and stage_walk_watch follows the walk instead: only a walk that stops getting closer (WALK_STALL, our
+ * stand-in for 4U's passes, S) takes off where it stands, as GU's clock would. Every map, not only the aliases. */
+#define EN_MOVE_FLAGS  0xba44     /* u32 bit 6: no 210-frame clock for this move (0x9571c) */
+#define MOVE_NO_CLOCK  0x40u
+
+static const char *walk_where(const struct port_stage *s)
+{
+    return s ? s->name : "map";
+}
+
+static void walk_4u(const struct port_stage *s, uint32_t en, uint32_t t, uint32_t k, uint32_t from, uint32_t to,
+                    const char *why)
+{
+    FIELD(uint32_t, en, EN_MOVE_FLAGS) |= MOVE_NO_CLOCK;
+    if (k < WALK_TRACK) walk_follow(k, en, t, t, from, to);
+    if (walk_log())
+        logf("port: %s area move of em %x from area %u to %u: type %u, walks to its 4U point%s (no 210-frame clock)%s",
+             walk_where(s), FIELD(uint16_t, en, EN_ID), from, to, t, why,
+             k < WALK_TRACK ? "" : ", not followed: slots full");
+}
+
 int stage_walk_c(uint32_t *regs)
 {
     const struct port_stage *s = port_running_alias();
-    uint32_t en = regs[R4], t = regs[R0], from, to, i, k = WALK_TRACK;
-    if (!s || !s->walk || !en) return 0;
+    uint32_t en = regs[R4], t, from, to, i, k = WALK_TRACK, walks;
+    if (!en) return 0;
+    t = regs[R0] = area4u_pick(en, regs[R0]);   /* 4U's exit / entry points and its way (module/area4u.c), every map */
+    if (s) move_log(s, en, t);
+    walks = (t == 1 || t == 5) && area4u_walks(en);
+    if (!walks && !(s && s->walk)) return 0;
     walk_run();
     for (i = 0; i < WALK_TRACK; i++) {
         if (s_walk[i].en == en || (s_walk[i].en && s_walk_calls - s_walk[i].seen > WALK_GONE))
@@ -374,22 +500,32 @@ int stage_walk_c(uint32_t *regs)
     }
     from = FIELD(uint8_t, en, EN_AREA);
     to = FIELD(uint8_t, en, EN_NEXT_AREA);
-    if (!walk_flies(t) || !((from < 16 && (s->walk >> from & 1)) || (to < 16 && (s->walk >> to & 1)))) return 0;
+    if (!(s && s->walk) || !walk_flies(t) ||
+        !((from < 16 && (s->walk >> from & 1)) || (to < 16 && (s->walk >> to & 1)))) {
+        if (walks) walk_4u(s, en, t, k, from, to, "");
+        return 0;
+    }
+    if (!walk_exit(en, from, to) && walks) {
+        /* no exit for its group, but 4U walks to a point of its own first: it walks there and takes off there */
+        walk_4u(s, en, t, k, from, to, ", takes off there (no exit for its group)");
+        return 0;
+    }
+    if (!walk_exit(en, from, to)) {              /* no exit for its group: it takes off where it stands */
+        uint32_t back = t == 1 ? 0 : t == 5 ? 6 : t;
+        regs[R0] = back;
+        if (walk_log())
+            logf("port: %s area move of em %x from area %u to %u: type %u, no exit for group %u: takes off where it "
+                 "stands (type %u)", s->name, FIELD(uint16_t, en, EN_ID), from, to, t,
+                 FIELD(uint32_t, en, EN_PT_GROUP), back);
+        return 0;
+    }
     if (k == WALK_TRACK) {                       /* none free: the move keeps its type */
         if (walk_log())
             logf("port: %s area move of em %x from area %u to %u: type %u kept, %u moves followed already", s->name,
                  FIELD(uint16_t, en, EN_ID), from, to, t, WALK_TRACK);
         return 0;
     }
-    s_walk[k].en = en;
-    s_walk[k].type = (uint16_t)t;
-    s_walk[k].id = FIELD(uint16_t, en, EN_ID);
-    s_walk[k].from = (uint8_t)from;
-    s_walk[k].to = (uint8_t)to;
-    s_walk[k].best = -1.0f;
-    s_walk[k].stall = 0.0f;
-    s_walk[k].seen = s_walk_calls;
-    s_walk_n++;
+    walk_follow(k, en, t, MOVE_WALK, from, to);
     regs[R0] = MOVE_WALK;
     if (walk_log())
         logf("port: %s area move of em %x from area %u to %u: type %u would fly, a rock ceiling (walk_areas): walks "
@@ -411,7 +547,7 @@ int stage_walk_watch_c(uint32_t *regs)
     if (i == WALK_TRACK) return 0;
     s_walk[i].seen = s_walk_calls;
     if (s_walk[i].id != FIELD(uint16_t, en, EN_ID) || !FIELD(uint8_t, en, EN_MOVE_RUN) ||
-        FIELD(uint16_t, en, EN_MOVE_TYPE) != MOVE_WALK || FIELD(uint8_t, en, EN_MOVE_PHASE) ||
+        FIELD(uint16_t, en, EN_MOVE_TYPE) != s_walk[i].run || FIELD(uint8_t, en, EN_MOVE_PHASE) ||
         FIELD(uint8_t, en, EN_AREA) != s_walk[i].from || !(rec = FIELD(const uint8_t *, en, EN_RECORD))) {
         walk_drop(i);                            /* past the edge, ended, or another monster at that address */
         return 0;

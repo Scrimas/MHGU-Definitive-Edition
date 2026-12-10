@@ -1,0 +1,32 @@
+# Emerald Congalala package: what the installer shows and installs, and the version written into its data file.
+name = "emerald_congalala"
+kind = "monster"
+title = "Emerald Congalala"
+class = "Fanged Beast"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
+version = "0.1.2"       # bump on every published change of this monster's files (data, assets or code); 0.1.2
+                        # (2026-12-06, after the user's test on 4.0.2; not played): his nose's colour animation
+                        # keeps 4U Emerald's rest colour 0.476 0.577 0.577, not Congalala's 0.597 0.5 0.449 (the
+                        # user saw a pale nose; tools/build_em021_01_arc.py nose_anim, C from both 4U MRLs); 0.1.1
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of its area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                        # (2026-12-06, phase 3 after the user's test; not played): 4U's green board / menu / Notes /
+                        # smithy icon (icon_4u 19, it was 18 = Congalala's), 11262 shows the Seltas icon too; his own
+                        # Ancestral Steppe area data from 4U em018 stage 1, each 4U hop as it is (the one-way 2 / 3 /
+                        # 8 -> 9 by GU's move type 5, which needs no exit point; user rule: no invented detours); on
+                        # the Sunken Hollow he reads Congalala's map routes ([port_routes], 4U em018 = em017 there);
+                        # 0.0.1: its IDs
+                        # only (issue #75); 0.1.0 (2026-12-05, not played): the first build on core 4.0.1: GU
+                        # Congalala's class as variant 1 with his 4U model (crest, GU's fur detail), tuning, AI and
+                        # the 4U actions GU dropped (module/em021_01_moves.c), his own shell family em021_01 (4U's
+                        # gases 2 / 4 / 5 / 6, the green blast gas, the death gas, dung mode 2, the gas blobs) with his
+                        # own effects, aura and sounds (tools/shots_em021_01.py, effects_em021_01.py), gear, items,
+                        # Notes, and his five 4U quests (740, 10554, 10555, 11261, 11262)
+requires_core = "4.2.0"    # 4.2.0 (its hooks are in the core of #78 + #75; main's 4.1.1 lacks them): oldest core module (exefs) that runs this version
+requires = ["sunken_hollow", "frenzy"]   # m00702 / m10409 / m10418 are on the Sunken Hollow (maps/sunken_hollow);
+                           # frenzy: the frenzied GU partners of 11261 / 11262 (module/frenzy.c rows)
+code = "em021_01"          # C prefix of its module code (hooks gated on GU variant 1)
+gu_class = "uEm021_00"     # GU's Congalala class runs it as variant 1 (module/build.py: registry DTI = donor's)
+
+[size]                     # quest-result size record (module/main.c size_data): 4U table 0xf32008 + 16 x em {f32 base
+                           # cm, mini, silver, gold}; em018 (Congalala em017: 982.8, 0.9, 1.15, 1.23)
+emerald_congalala = [982.8, 0.97, 1.17, 1.23]

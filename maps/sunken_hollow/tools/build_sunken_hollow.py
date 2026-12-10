@@ -926,6 +926,21 @@ def pp_records(d):
     return [d[12 + 32 * i:44 + 32 * i] for i in range(struct.unpack_from('<I', d, 8)[0])]
 
 
+# GU m12's drome points (Capcom, C): the Volcanic Hollow, this map's geometry, gives the drome group (area_act_tbl group
+# 3: Gendrome, move type 2) jump ways of its own, 4 -> 3, 3 -> 9 and 9 -> 3: exit records flags 0x4002 and entry records
+# flags 0x8001 with mask bit 3 (0x4000 / 0x8000: GU's own vocabulary), as Capcom's Primal Forest does 6 -> 5 (m13a06
+# 0x4002 / 0x8001, mask 0x1000008). They carry Gendrome's 4U one-hop 3 <-> 9 and 4 -> 3, which no exit carries (user
+# 2026-12-06: "Punkte wie Capcom"). 4U's 3 -> 4: m12 has its entry (area 4, 0x8001 from 3) but no drome exit in area 3
+# (m12's walking exit 3 -> 4, flags 0xa, masks group 3 out), so that exit is Capcom's 3 -> 9 jump pair, at the spot
+# where m12's drome entries from 4 and from 9 both land, with other area 4: GU's search needs a drome exit record for
+# 3 -> 4, and the core (module/area4u.c, AR4U) puts 4U's own exit and entry of Gendrome's 3 -> 4 in place of the
+# record's point (4U em013 stage 2: 3 -> 4 and 3 -> 9 both leave by route 17, C, tools/leave4u.py em013 2). Their masks hold no other group of the
+# map's monsters (groups 5 / 20 / 21 / 23 / 24 / 26 besides 3, C), and every record stands on 4U's ground (asserted).
+DROME_GROUP = 3
+DROME_M12 = {3: (4, 9), 4: (3,), 9: (3,)}     # area: the other areas of GU m12's drome records taken
+DROME_EXIT_COPY = (3, 9, 4)                   # in area 3, its drome exit to 9 also as the exit to 4 (see above)
+
+
 def point_pos_m12(a, graph, ours):
     """point_pos of area a: per 4U neighbour GU m12's records when valid on 4U's ground, else ours (comment above)"""
     E = m12_mapcom()
@@ -956,9 +971,19 @@ def point_pos_m12(a, graph, ours):
     recs += keep
     if not any(flags(r) == 0x34 for r in keep):
         recs += [r for r in mine if flags(r) == 0x34]
+    drome = [r for r in gu if r[26] in DROME_M12.get(a, ()) and flags(r) & 0xc000 and
+             struct.unpack_from('<I', r, 28)[0] >> DROME_GROUP & 1]
+    assert all(valid(r) for r in drome) and {r[26] for r in drome} == set(DROME_M12.get(a, ())), (
+        a, 'GU m12 drome points missing or off the 4U ground')
+    if a == DROME_EXIT_COPY[0]:
+        cp = [r[:26] + bytes([DROME_EXIT_COPY[2]]) + r[27:] for r in drome if flags(r) & 2 and r[26] == DROME_EXIT_COPY[1]]
+        assert len(cp) == 2, cp
+        drome += cp
+    recs += drome
     return (hm.PP_HEAD + struct.pack('<I', len(recs)) + b''.join(recs),
-            'point_pos: %d records; per next area %s; GU m12 special points %d of %d' % (
-                len(recs), ', '.join(what), len(keep), len(special)))
+            'point_pos: %d records; per next area %s; GU m12 special points %d of %d; GU m12 drome records %d %s' % (
+                len(recs), ', '.join(what), len(keep), len(special), len(drome),
+                sorted((r[26], hex(flags(r)), struct.unpack_from('<H', r, 18)[0]) for r in drome)))
 
 
 # Own way points for the transitions GU m12 has no valid points for (user 2026-11-02: "generate our own way points for
@@ -1066,7 +1091,7 @@ def navigation(graph, rep):
         # passage (9 -> 8: the 4U exit lies 6700 past the floor's end, the hunters arrive from 8 above; 8 -> 3 / 5 on
         # floors reached only by climbing) -> the reached floor nearest it, i.e. the floor's end / the climb's foot
         jobs = []
-        for b in graph[a]:
+        for b in graph[a] + list(DROME_M12.get(a, ())):   # drome records: chained like GU's (own graph only)
             if b in built:
                 p = passage(a, b)
                 got = (None, None)
@@ -1155,14 +1180,25 @@ def mask(areas):
 # 4U keeps per monster and stage (C, tools/routes4u.py doc): the areas it enters and their hop distances (emd word
 # 14), the areas it stays in (word 15) and their stay timers (word 17, frames), its routing (EMC `2a CASE 2 > 07 CASE
 # area`: per area and the area it came from, weighted destinations); sleep / eating areas are code constants of its
-# class (package.toml [behaviour]). The alias moves monsters only through the hunters' exits (SIS, the transitions
-# with exit / entry points and way points): a 4U link that is no SIS exit (Khezu / Gendrome 3 <-> 9, Gypceros 1 -> 3,
-# Tigrex 1 / 4 -> 8, Rajang 7 -> 8: 4U's monster-only ways, not modelled) is walked over the SIS path that crosses the
-# fewest areas outside the monster's 4U set; those areas join its graph as transit (DEVIATION, reported per monster).
+# class (package.toml [behaviour]). Its graph here = its 4U one-hop links as they are, one way where 4U's are (emd word
+# 14 value 1; C), so its hop counts are 4U's own (asserted). 4U moves a monster between areas without an exit (Khezu
+# 3 -> 9, Gypceros 1 -> 3, Tigrex 1 / 4 -> 8, Rajang 7 -> 8: no SIS exit; 4U changes the area by where the areas lie,
+# 0x927748 / 0x953be8, and puts it on its own word-18 point, 0x930310, S), and so does GU for most of them: by its
+# GU move types (area_act_tbl, gu_move) a walker of type 1 / 5 leaves by any flags-4 point of its group and enters by
+# a flags-0x10 one, whatever the areas; type 0 / 6 takes off where it stands (exit search 0xb3640, entry search
+# 0xb3e4c, C). Types 2 / 3 / 4 / 9 need an exit point for the next area and an entry point (check_points). Until
+# 2026-12-06 (map 0.4.4) every graph was made two-way and a link without an exit was walked over other areas
+# ('transit'), which the user ruled out (no invented detours: a 4U move GU cannot make is reported and decided
+# together); OPEN_LINKS keeps that shipped plan for the monster whose 4U links GU's points cannot carry until then.
 S4_STAGE = 2                                         # 4U stage id of m02 (the emd / EMC stage cases; C, every Sunken
                                                      # Hollow monster's tables hold case 2)
 M4U = tomllib.load(open(os.path.join(PKG, 'package.toml'), 'rb')).get('monsters_4u', {})
 TRANSIT_COST = 10                                    # path cost of an area outside the monster's 4U set
+# A monster whose 4U links GU's points cannot carry keeps its 0.4.4 plan here until the user decides (reported as its
+# deviation). Empty: Gendrome (GU move type 2 2 2 2, needs an exit / entry point per link) was in it until its 4U
+# 3 <-> 4 / 3 <-> 9 got Capcom's drome points (DROME_M12, user 2026-12-06).
+OPEN_LINKS = set()
+NEEDS_EXIT = (2, 3, 4, 9)                            # GU move types that leave by an exit point for the next area
 
 
 def sis_path(sis, a, b, home):
@@ -1182,10 +1218,12 @@ def sis_path(sis, a, b, home):
     return None
 
 
-def monster_plan(em, sis, cls=None):
-    """the monster's area plan on the alias: {'home': 4U areas, 'nodes': home + transit, 'adj': SIS links it uses,
-    'route': 4U routing, 'timers', 'stay', 'deviation': [4U links walked over transit], 'where'}; cls = another 4U
-    data class than its [monsters_4u] one (a [port_routes] port's)"""
+def monster_plan(em, sis, cls=None, strict=False):
+    """the monster's area plan on the alias: {'home': 4U areas, 'nodes': its areas, 'adj': {area: areas it moves to},
+    'back': {area: areas it arrives from}, 'dead_end': its 4U areas without a link out (Gypceros 4: 4U's routing
+    never sends it there, asserted; no record leads out of it, as in 4U), 'route': 4U routing, 'timers', 'stay', 'deviation': [4U links walked over
+    other areas: OPEN_LINKS only], 'where'}; cls = another 4U data class than its [monsters_4u] one (a [port_routes]
+    port's); strict: an OPEN_LINKS monster's 4U links as they are (its report)"""
     import routes4u
     e = routes4u.emd_stage(cls or M4U[em], S4_STAGE)
     where, route = routes4u.routing(cls or M4U[em], S4_STAGE)
@@ -1195,13 +1233,72 @@ def monster_plan(em, sis, cls=None):
     for a in sorted(home):
         for b, v in enumerate(e['dist'][a]):
             if v != 1 or b not in home or b == a: continue
+            if em not in OPEN_LINKS or strict:
+                links.add((a, b))
+                continue
             p = sis_path(sis, a, b, home)
             if len(p) > 2: dev.append('%d-%d via %s' % (a, b, p[1:-1]))
-            links |= {tuple(sorted(xy)) for xy in zip(p, p[1:])}
+            links |= {xy for x, y in zip(p, p[1:]) for xy in ((x, y), (y, x))}
     nodes = sorted({x for xy in links for x in xy} | home)
-    adj = {n: sorted({y for x, y in links if x == n} | {x for x, y in links if y == n}) for n in nodes}
-    return dict(home=sorted(home), nodes=nodes, adj=adj, route=route, timers=e['timers'], stay=e['stay'],
-                no_takeoff=e['no_takeoff'], deviation=sorted(set(dev)), where=where)
+    adj = {n: sorted({y for x, y in links if x == n}) for n in nodes}
+    back = {n: sorted({x for x, y in links if y == n}) for n in nodes}
+    if em not in OPEN_LINKS or strict:
+        for a in sorted(home):
+            h = {b: v for b, v in hops(adj, a).items() if b != a}
+            want = {b: v for b, v in enumerate(e['dist'][a]) if b in home and b != a and v > 0}
+            assert h == want, (em, cls, 'hop counts over its 4U links differ from 4U\'s', a, h, want)
+    dead = [a for a in nodes if not adj[a]]
+    assert not set(dead) & {z for r in route.values() for cs in r.values() for w, z in cs}, (
+        em, cls, 'its 4U routing sends it to an area it has no link out of', dead)
+    return dict(home=sorted(home), nodes=nodes, adj=adj, back=back, route=route, timers=e['timers'], stay=e['stay'],
+                no_takeoff=e['no_takeoff'], deviation=sorted(set(dev)), where=where, dead_end=dead)
+
+
+_MOVE = None
+
+
+def gu_move(em):
+    """(GU area-move types of its 4 slots, point group) of a GU monster arc name: its area_act_tbl entry (resident.arc,
+    137 x 44 B, registry.md) at its registry index (the (id, index) pair table 0x1597ea4, id = variant << 8 | em
+    number), bytes +32..+35 / +36 (C: the exit / entry searches 0xb3640 / 0xb3e4c read enemy+0xba4e and
+    1 << enemy+0x7630)"""
+    global _MOVE
+    if _MOVE is None:
+        from romfs import RomFS
+        img = open(paths.GU_MAIN, 'rb').read()
+        pairs = dict(struct.unpack_from('<II', img, 0x1597ea4 + 8 * i) for i in range(137))
+        _, res = arcpack.read(RomFS(paths.GU_ROMFS).read('/nativeNX/loc/arc/resident.arc'))
+        aat = [d for p, t, d in res if p == 'enemy\\area_act_tbl\\enemy']
+        assert len(aat) == 1 and len(aat[0]) == 12 + 137 * 44, 'area_act_tbl layout changed'
+        _MOVE = (pairs, aat[0])
+    pairs, aat = _MOVE
+    e = aat[12 + 44 * pairs[int(em[6:8]) << 8 | int(em[2:5])]:][:44]
+    return list(e[32:36]), e[36]
+
+
+def check_points(em, plan, pp):
+    """[what is missing]: the point_pos records (pp: {area: file}) its GU move types need for its links (exit search
+    0xb3640 / entry search 0xb3e4c, C): types 1 / 5 a flags-4 (leave) and a flags-0x10 (enter) point of its group in
+    each of its areas; types 2 / 3 / 4 / 9 per link a -> b an exit point of area a (flags 2, other area b), and in b an
+    entry point (type 2: flags 1, other area a; types 3 / 4 / 9: flags 0x20)"""
+    types, g = gu_move(em)
+    recs = {a: [(struct.unpack_from('<H', d, 24 + 32 * k)[0], d[38 + 32 * k], struct.unpack_from('<I', d, 40 + 32 * k)[0])
+                 for k in range(struct.unpack_from('<I', d, 8)[0])] for a, d in pp.items()}
+    mine = {a: [(f, o) for f, o, m in rs if m >> g & 1] for a, rs in recs.items()}
+    miss = []
+    if set(types) & {1, 5}:
+        for a in plan['home']:
+            if not any(f & 4 for f, o in mine.get(a, ())): miss.append('%d: no leave point' % a)
+            if not any(f & 0x10 for f, o in mine.get(a, ())): miss.append('%d: no enter point' % a)
+    if set(types) & set(NEEDS_EXIT):
+        for a in sorted(plan['adj']):
+            for b in plan['adj'][a]:
+                if not any(f & 2 and o == b for f, o in mine.get(a, ())): miss.append('%d -> %d: no exit' % (a, b))
+                if 2 in types and not any(f & 1 and o == a for f, o in mine.get(b, ())):
+                    miss.append('%d -> %d: no entry (type 2)' % (a, b))
+                if set(types) & {3, 4, 9} and not any(f & 0x20 for f, o in mine.get(b, ())):
+                    miss.append('%d -> %d: no entry (type 3 / 4 / 9)' % (a, b))
+    return types, g, miss
 
 
 def hops(adj, src):
@@ -1225,90 +1322,59 @@ def hops(adj, src):
 # 432000.0 = the monster never leaves, C). GU fills a triple for every used area of the map (C, its files).
 # Rebuilt from 4U: word 0 = the monster's areas (4U set + transit), words 1 / 2 = [behaviour] eat / sleep, word 3 = 0
 # (no 4U prey table found, S), triples = 4U's stay timers (emd word 17, frames) / 60 (S: GU's own maps hold the same
-# value sets, e.g. Khezu 60 / 40 / 240); areas without a 4U timer (transit, and the areas outside its graph, which
-# its routes never enter: a monster GU put there anyway leaves by select_rows' way back instead of waiting the
-# default 432000) take its shortest 4U triple (G).
+# value sets, e.g. Khezu 60 / 40 / 240); the areas outside its graph, which its routes never enter and no quest starts
+# it in, keep 0 = GU's default 432000 (it would stay, as in a 4U dead end; until 0.4.6 they took its shortest 4U
+# triple, G). An area of its graph without a 4U timer (Khezu 1 / 6) is one it only passes: 4U's routing sends it to
+# none of them (no case, no destination), and both games go on through the areas on the way of a move (select_rows),
+# so it keeps 0 too (0.4.7; until then the shortest 4U triple, G, because GU then stopped in every area).
 def map_info_file(data, plan, beh, sis):
     n = (len(data) - MAP_INFO_HEAD) // MAP_INFO_BLOCK
     assert len(data) == MAP_INFO_HEAD + n * MAP_INFO_BLOCK and n > STAGE, len(data)
     trip = {a: tuple(round(x / 60) for x in t) for a, t in plan['timers'].items()}
     assert trip and all(all(t) for t in trip.values()), plan['timers']
-    short = min(trip.values(), key=sum)
+    passing = sorted(set(plan['nodes']) - set(trip))
+    assert not set(passing) & {z for r in plan['route'].values() for cs in r.values() for _, z in cs}, (
+        passing, '4U sends it to an area without a stay timer')
     b = bytearray(MAP_INFO_BLOCK)
     struct.pack_into('<4H', b, 0, mask(plan['nodes']), mask(beh['eat']), mask(beh['sleep']), 0)
-    for a in sorted(set(plan['nodes']) | set(sis)):
-        struct.pack_into('<3H', b, 8 + 6 * a, *trip.get(a, short))
+    for a, t in sorted(trip.items()):
+        struct.pack_into('<3H', b, 8 + 6 * a, *t)
     o = MAP_INFO_HEAD + MAP_INFO_BLOCK * STAGE
     return data[:o] + bytes(b) + data[o + MAP_INFO_BLOCK:], \
         'block %d: areas %s, eat %s, sleep %s, prey none, 4U stay (s) %s, others %s' % (
-            STAGE, plan['nodes'], beh['eat'], beh['sleep'], trip, short)
+            STAGE, plan['nodes'], beh['eat'], beh['sleep'], trip,
+            'passed only (no 4U timer): %s -> 0; outside its graph 0 (GU default)' % passing)
 
 
 def select_rows(plan, e0, beh, sis):
     """area_select entries in GU's three kinds from the monster's 4U routing, by GU's lookup 0xb7b1c (C, tools/
     routes4u.py doc "GU's side"): Status 4 = it came from no area (the spawn): 4U's `22` case 0xff, where 4U has one;
-    Status 2 = arrived from BackArea: 4U's case for that area, else its default; Status 0 = the rest: 4U's default
-    (ELSE), else its 0xff case. A 4U destination becomes the first area of the path to it (GU's Next is a neighbour, as
-    in GU's own files; 4U's op 0x03 walks the same way, 0x947658); weights = 4U's `4a` cases, at most 4 next areas.
-    Where a 4U destination lies two or more areas away here (a 4U move over several areas, or a 4U link walked over
-    other areas: plan 'deviation'), each area on the way continues toward it when entered from the area before it,
-    unless 4U has a case there for that origin or moves there directly from it (then 4U chooses anew there); and
-    the destination, entered from the last area on the way, takes 4U's case for the area the move began in (GU's
-    BackArea is that last area), unless 4U has a case for that last area there, the last area moves there itself, or
-    it is also on the way of another move (origin_case). 4U's own routing counts the area a move began in, not the ones
-    it passed (S: Gypceros' stage-2 area 1 has a case "from 3", and 4U's 3 -> 1 passes area 2, emd word 14 2 hops;
-    with "from 2" there he would turn back to 3, and 3 -> 1 -> 7 -> 6 -> 5 -> 8 -> 3 would never close). 4U passes
-    such areas (S: Khezu's area 1 and Gypceros' area 2 on the way are no stay areas, so a 4U monster stopping there
-    would stay); here the monster stops in each area it enters (G). Areas outside the monster's
-    graph (a spawn GU might place there) lead back to it. RouteNo 0 only (GU repeats
-    some Status-2 rows with RouteNo 1, read when [rec+0x1428]+0x1a6 is 1: not traced, G). Before 2026-11-30 (map
-    0.4.4) Status 4 held the first step toward the sleep area, read as "weakened" (G, wrong: GU's weakened and hunger
-    moves read map_info and area_link, not area_select), so after its spawn a monster here walked toward its sleep area
-    instead of 4U's first move; and a move over several areas went on only through transit areas, so in one of its
-    own areas it took that area's default (Red Khezu's 3 -> 9 over 8 turned back to 3); until the review the same
-    day, its destination took its default for the last area passed (Gypceros: 3 -> 2 -> 1 -> 2 -> 3 for ever, 4U
-    3 -> 1 -> 7)."""
+    Status 2 = arrived from BackArea: 4U's case for that area; Status 0 = the rest: 4U's default (ELSE). Next = 4U's
+    destination itself, weights = 4U's `4a` cases (at most 4 destinations, asserted): GU's move setup steps toward it
+    over area_link one area at a time, a random one of the nearest at each step as 4U's 0x68eb34 does, and goes on
+    through the areas on the way (it writes the destination to +0x73f9, 0x8f14c, and its transfer keeps the move while
+    +0x73f9 is not the area entered, 0xb5e74; 4U keeps W+0x202 the same way, 0x918c60; C). The area it came from is
+    the last one passed in both games (4U's op 0x22 reads W+0x200, 0x92bcc4, which the area change writes at every
+    entry, 0x918aa8; GU's transfer writes +0x73f7, 0xb5e04; C). A 4U area without a case for an origin and without a
+    default sets no destination there (no row: GU's lookup finds none, no move, as in 4U); only areas the monster
+    passes have none (Khezu's 1 / 6). Areas outside the monster's graph get no record (since 0.4.6; no quest starts a
+    monster there). RouteNo 0 only (GU repeats some Status-2 rows with RouteNo 1, read when [rec+0x1428]+0x1a6 is 1:
+    not traced, G). Until 0.4.7 (2026-12-06) Next was the first area of one fixed path toward the destination, so GU
+    stopped in every area on the way and the way never varied; Status 2 rows on the way continued it (G)."""
     import copy
     adj, nodes, home, route = plan['adj'], set(plan['nodes']), set(plan['home']), plan['route']
-    final = {a: {z for cs in r.values() for _, z in cs} for a, r in route.items()}   # 4U's destinations from each area
-    trans = {}
 
-    def path(a, z):
-        return sis_path(adj, a, z, home)
-
-    def conv(a, dests):
+    def dests(a, cases):
         acc = {}
-        for w, z in dests:
-            if z == a or z not in nodes: continue
-            p = path(a, z)
-            if not p or len(p) < 2: continue
-            acc[p[1]] = acc.get(p[1], 0) + w
+        for w, z in cases:
+            assert z in nodes and z != a, (a, z, 'a 4U destination outside its areas, or its own')
+            acc[z] = acc.get(z, 0) + w
+        assert len(acc) <= 4, (a, acc, 'more than 4 destinations')
         return acc
-
-    for a in sorted(home):                             # the areas on the way of each 4U case's destinations, once each
-        for dests in route.get(a, {}).values():
-            for w, z in dests:
-                p = path(a, z) if z != a and z in nodes else None
-                for i in range(1, len(p) - 1 if p else 0):
-                    nx = trans.setdefault((p[i], p[i - 1]), {})
-                    nx[p[i + 1]] = nx.get(p[i + 1], 0) + w
-    arrive = {}                                        # (4U destination, the area before it here) -> 4U origins of
-    for o in sorted(home):                             # the moves that end there over other areas
-        for z in sorted(final.get(o, ())):
-            p = path(o, z) if z != o and z in nodes else None
-            if p and len(p) > 2: arrive.setdefault((z, p[-2]), set()).add(o)
-
-    def origin_case(a, b):
-        """4U's case at a for the origin of a far move that enters a from b (one origin, or all with the same case),
-        else None"""
-        if a not in home or (a, b) not in arrive or a in final.get(b, ()) or (a, b) in trans: return None
-        r = route.get(a, {})
-        cases = {tuple(r[o]) if o in r else None for o in arrive[(a, b)]}
-        return list(cases.pop()) if len(cases) == 1 and None not in cases else None
 
     def entry(status, back, acc):
         e = copy.deepcopy(e0)
-        ns = sorted(acc, key=lambda x: (-acc[x], x))[:4]
+        ns = sorted(acc, key=lambda x: (-acc[x], x))
         tot = sum(acc[x] for x in ns)
         share = [int(100 * acc[x] / tot) for x in ns]
         share[0] += 100 - sum(share)
@@ -1318,42 +1384,26 @@ def select_rows(plan, e0, beh, sis):
             e['Next%dRand' % (i + 1)] = share[i] if i < len(ns) else 255
         return e
 
-    def even(xs):
-        return {x: 1.0 for x in xs}
-
     out = {}
-    for a in sorted(home) + sorted(nodes - home):
-        r, ns, rows = route.get(a, {}), adj[a], []
-        for b in ns:
-            if a in home and b in r:
-                acc = conv(a, r[b])
-            elif (a, b) in trans and a not in final.get(b, ()):
-                acc = trans[(a, b)]                    # on the way of a 4U destination two or more areas away
-            elif origin_case(a, b):
-                acc = conv(a, origin_case(a, b))       # at the end of such a move: 4U's case for where it began
-            elif a in home:
-                acc = conv(a, r.get(None) or [(1.0, x) for x in ns if x != b] or [(1.0, b)])
-            else:
-                acc = {}
-            rows.append(entry(2, b, acc or even([x for x in ns if x != b] or [b])))
-        acc = conv(a, r[255]) if a in home and 255 in r else {}
-        if acc: rows.append(entry(4, 255, acc))
-        acc = conv(a, r.get(None) or r.get(255) or []) if a in home else {}
-        rows.append(entry(0, 255, acc or even(ns)))
+    for a in sorted(nodes):
+        r, rows = route.get(a, {}), []
+        if not adj[a] or not r: continue               # a 4U dead end, or an area it only passes: no record
+        for b in plan['back'][a]:                      # Status 2: per area it arrives from, where 4U has a case
+            if b in r: rows.append(entry(2, b, dests(a, r[b])))
+        if 255 in r: rows.append(entry(4, 255, dests(a, r[255])))
+        if None in r: rows.append(entry(0, 255, dests(a, r[None])))
+        assert rows, (a, 'no 4U destination')
         out[a] = rows
-    for a in sorted(sis):                              # outside the monster's graph: back to its nearest area
-        if a in nodes: continue
-        p = min((sis_path(sis, a, z, home) for z in sorted(home)), key=lambda p: (len(p), p))
-        out[a] = [entry(2, b, {p[1]: 1.0}) for b in sis[a]] + [entry(0, 255, {p[1]: 1.0})]
+    # an area outside the monster's graph, or a 4U dead end (plan 'dead_end'), gets no record: 4U has no way out of
+    # it, and no quest of the map starts a monster there (checked 2026-12-06 over the map's 16 quests' boss sets and
+    # guest_add rows; the user's rule: nothing invented). Until 0.4.6 such an area led back to the nearest own area (G).
     return out
 
 
 def area_link_rows(plan, sis):
-    """{area: {area: hops}}: the monster's graph for its own areas; an area outside it reaches it over the SIS"""
-    d = {a: hops(plan['adj'], a) for a in plan['nodes']}
-    for a in sis:
-        if a not in d: d[a] = {z: v for z, v in hops(sis, a).items() if z in plan['nodes'] or z == a}
-    return d
+    """{area: {area: hops}}: the monster's graph for its own areas; an area outside it (or a 4U dead end) has no row,
+    so its file row says "no way" (4U has none; until 0.4.6 it reached the graph over the SIS, G)"""
+    return {a: hops(plan['adj'], a) for a in plan['nodes'] if plan['adj'][a]}
 
 
 PATROL = tomllib.load(open(os.path.join(PKG, 'package.toml'), 'rb')).get('patrol', {})
@@ -1475,14 +1525,18 @@ def check_port_routes(graph):
     sleep / eating areas (the toml's comment, by address: [behaviour] is per GU arc); no file is written for it"""
     for em, spec in sorted(PORT_ROUTES.items()):
         gu = spec['routes']
-        assert gu in ROUTES and gu in M4U, (em, spec, 'no [routes] / [monsters_4u] entry')
-        assert monster_plan(gu, graph, spec['monster_4u']) == monster_plan(gu, graph), (
-            em, spec, 'its 4U stage-2 data differs from', M4U[gu])
+        assert gu in ROUTES and gu in M4U and set(spec) <= {'routes', 'monster_4u', 'own'}, (
+            em, spec, 'no [routes] / [monsters_4u] entry')
+        same = monster_plan(gu, graph, spec['monster_4u']) == monster_plan(gu, graph)
+        assert same != bool(spec.get('own')), (em, spec, 'its 4U stage-2 data differs from %s: own = true' % M4U[gu]
+                                               if not same else 'own = true, but its 4U data are %s\'s' % M4U[gu])
 
 
-def routes(graph, rep):
+def routes(graph, rep, pp):
     """[(path, type, data)]: package.toml [routes], each GU monster's area files rebuilt (route_file) at
-    alloc.route_path (module/build.py hashes the same path); [port_routes] checked (check_port_routes)"""
+    alloc.route_path (module/build.py hashes the same path); [port_routes] checked (check_port_routes); the points
+    its GU move types need for its links in the built point_pos (pp: {area: file}) asserted (check_points; the
+    OPEN_LINKS monster's gaps reported)"""
     from romfs import RomFS
     check_port_routes(graph)
     assert all('area_patrol' in ROUTES.get(em, ()) and em in M4U for em in PATROL), ('[patrol] without route', PATROL)
@@ -1499,9 +1553,14 @@ def routes(graph, rep):
         assert em in M4U, (em, 'no [monsters_4u] entry')
         plan, beh = monster_plan(em, graph), behaviour(em)
         assert all(a in plan['home'] for a in beh['sleep'] + beh['eat']), (em, beh, plan['home'])
+        types, group, miss = check_points(em, plan, pp)
+        assert em in OPEN_LINKS or not miss, (em, 'GU move types', types, 'group', group, 'points missing', miss)
+        if em in OPEN_LINKS: miss = check_points(em, monster_plan(em, graph, strict=True), pp)[2]   # its 4U links
         rep.setdefault('monsters_4u', {})[em] = dict(home=plan['home'], transit=sorted(set(plan['nodes']) -
                                                      set(plan['home'])), deviation=plan['deviation'],
-                                                     no_takeoff=plan['no_takeoff'], routing=plan['where'])
+                                                     no_takeoff=plan['no_takeoff'], routing=plan['where'],
+                                                     links=plan['adj'], dead_end=plan['dead_end'],
+                                                     gu_move=(types, group), open=miss)
         ents = {(p, t): d for p, t, d in arcpack.read(R.read('/nativeNX/arc/enemy/%s.arc' % em))[1]}
         for kind in kinds:
             d = ents[('enemy\\%s\\%s' % (kind, em), ROUTE_TYPES[kind])]
@@ -1509,6 +1568,20 @@ def routes(graph, rep):
             nd, what = route_file(kind, d, plan, beh, graph, em)
             out.append((alloc.route_path(em, kind, FOLDER), ROUTE_TYPES[kind], nd))
             rep.setdefault('routes', []).append((em, kind, what))
+    for em, spec in sorted(PORT_ROUTES.items()):       # own = true: copies of its own at alloc.route_path(em, ...),
+        if not spec.get('own'): continue               # built from its [routes] monster's GU files (its donor's
+        gu = spec['routes']                            # records, the ports' area-file rule) with its own 4U data
+        plan, beh = monster_plan(gu, graph, spec['monster_4u']), behaviour(gu)
+        types, group, miss = check_points(gu, plan, pp)
+        assert not miss, (em, 'GU move types', types, 'points missing', miss)
+        rep.setdefault('monsters_4u', {})[em] = dict(home=plan['home'], links=plan['adj'], dead_end=plan['dead_end'],
+                                                     routing=plan['where'], gu_move=(types, group), own_of=gu)
+        ents = {(p, t): d for p, t, d in arcpack.read(R.read('/nativeNX/arc/enemy/%s.arc' % gu))[1]}
+        for kind in ROUTES[gu]:
+            nd, what = route_file(kind, ents[('enemy\\%s\\%s' % (kind, gu), ROUTE_TYPES[kind])], plan, beh, graph, gu)
+            out.append((alloc.route_path(em, kind, FOLDER), ROUTE_TYPES[kind], nd))
+            rep.setdefault('routes', []).append((em, kind, '(own, 4U %s, %s\'s GU file) %s' % (spec['monster_4u'], gu,
+                                                                                               what)))
     return out
 
 
@@ -1611,7 +1684,7 @@ def build_map_com(rep):
     out = [(p, t, s4.rocket_spots(d, spots) if (p, t) == wmap else d) for p, t, d in out]
     rows.append((wmap[0], 'supply rocket landing points -> %s (4U m02 points where 4U has one, else rocket_spot: %s)'
                  % (spots, [a for a, p4 in enumerate(wholemap_points_4u()) if not any(p4)])))
-    out += routes(graph, rep)
+    out += routes(graph, rep, {int(p[-2:]): d for p, t, d in out if t == T_PP and re.search(r'%sa\d\d$' % G, p)})
     rep['map_com'] = rows + rel
     rep['map_com_dropped'] = dropped
     rep['area_graph'] = graph

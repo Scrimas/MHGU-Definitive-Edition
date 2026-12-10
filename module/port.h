@@ -48,6 +48,8 @@ struct port_stage {
     /* The GU monsters' area moves on the alias (maps/sunken_hollow/notes/sunken-hollow.md section 18): GU reads them
      * from the host map's records, which describe the GU stage. Absent (0) = the host's, as before. */
     uint16_t ceiling;                     /* [stage] ceiling_areas: the alias's mCeilingArea mask (stage_ceiling_c) */
+    uint8_t has_ceiling;                  /* [stage] ceiling_areas given, an empty list too: the alias's mask replaces
+                                             the host's (empty = no ceiling area: Heaven's Mount); absent = the host's */
     uint8_t has_links;                    /* [stage] links given: its own direct exits (stage_direct_c) */
     uint16_t links[PORT_STAGE_AREAS];     /* [stage] links: bit b of links[a] = a direct exit a -> b */
     uint32_t n_routes;                    /* [routes]: GU monsters' area files on the alias (port.c route_c) */
@@ -191,6 +193,15 @@ void *port_resource(uint32_t hash, uint32_t type);
  * a quest on one of its ai_stage_maps' aliases runs and `stage` is the host's number, else `stage` (a port's
  * class-code hooks ask it) */
 uint32_t port_ai_stage(const void *self, uint32_t stage);
+/* module/area4u.c: at an area move's setup (stage_walk_c), the move's 4U exit / entry entry is picked and the move
+ * type returned follows 4U's way (walk first or dig in place) */
+uint32_t area4u_pick(uint32_t en, uint32_t type);
+/* 1 = that move walks to a 4U point of its own before it leaves (area4u.c) */
+int area4u_walks(uint32_t en);
+int area4u_fly_in(uint32_t en);
+int area4u_walk_exit(uint32_t en);
+uint32_t area4u_where(uint32_t en);
+float spots4u_atan2_deg(float y, float x);
 /* 1 = the map's stage arc nativeNX/arc/stage/m<folder>d/m<folder>d.arc is present */
 int port_stage_installed(const struct port_stage *s);
 /* the stand-in ID monster m's quests[k] name (standin_alt where its mask has bit k, else standin_id; 0 = none) */

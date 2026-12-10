@@ -1,0 +1,56 @@
+# Berserk Tetsucabra package: what the installer shows and installs, and the version written into its data file.
+name = "berserk_tetsucabra"
+kind = "monster"
+title = "Berserk Tetsucabra"
+class = "Amphibian"        # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
+version = "0.3.6"       # bump on every published change of this monster's files (data, assets or code); 0.3.5
+                        # (2026-12-07, after the user's test 11:19; not played): its rock blast in the mouth (1/85)
+                        # runs 4U's whole step 0 (0x74a70c): the rock bits cleared (W+0x1c9 &= ~5 = GU rec+0x1bb),
+                        # the post-action think (0x9399c0 = GU 0x82d8c), and its own blast effect em091_006 at its
+                        # position, angles and size (0xc08628 group 67 element 6, mask 1 / 2 by the tusk count;
+                        # code records 9117 / 9118); before, the old carry script went on and put a new rock in its
+                        # mouth at once. Every frame of 1/85 sets 4U's two action flags (0x922cd8 / 0x93c6c8). The
+                        # lava lump's look ends with its burst (uShell013 kill vt+0x40 at once, 0xc669d4); 0.3.4
+                        # (2026-12-07, after the user's test with broken tusks; not played): the lava lump (uShell013
+                        # 27 / 28) rolls straight ahead as in 4U (6.25 / 3.75 a frame, x 1.01 / 1.008 each frame,
+                        # tables 0x10bb61c / 0x10bb7fc), on the ground, and bursts at its end or at a wall
+                        # (em091_020 / 021 + uShell003 197 / 198, 0xc66394); before, it spun in place and vanished.
+                        # The set-down boulder's burst (mask 4, 4U drops its handle at 0xc7fd68) plays out. The held
+                        # rock state (GU 0xf5be3c = 4U 0x759b84) runs again for actions 136 / 138 / 139, as in 4U and
+                        # GU (4U tables 0x75acec / 0x75ad28); 0.3.3
+                        # (2026-12-06, after the user's next test; not played): the rolling boulder's burst
+                        # (em091_020 / 021) is posted at its point with the world tail (core efx_world), not on
+                        # the monster's model (it showed at its body); a log line checks the boulders' place
+                        # against its mouth; 0.3.2
+                        # (2026-12-06, after the user's test on 4.0.2; not played): the hot-rock blast (uShell013
+                        # 27 / 28) first snaps to the ground as 4U does (0xc63e70: from y + 500 down to y - 500),
+                        # then rises 341 / 175: it and its lava effect floated in the air once a tusk was broken
+                        # (berserk_boulder.c); the 0.3.1 try on the lava effect's ground switch is out again; 0.3.1
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of its area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                         # (2026-12-06, area moves): his Volcanic Hollow (map 12) records from 4U's stage-15 data (4U's
+                         # one-hops 2 > 1 and 8 > 9 were missing, stay timers, routing; sleep 9 / eat 8;
+                         # tools/routes_native.py, the user's rule: every area change as in 4U);
+                        # (2026-12-06, phase 3 after the user's test; not played): the two area-move start commands
+                        # his 4U AI has and the arc lacked (tools/build_berserk_arc.py, asserted from now on), so he
+                        # changes area to sleep, eat and flee; the red-orange face glow at the two rock-smash impacts
+                        # as in 4U (berserk_rock.c); his tusks look broken at 4U's second and third tusk damage, one
+                        # damage later than before (berserk_look_n1 / _n2, look only, his move choice unchanged);
+                        # 0.0.1: its IDs
+                        # only (issue #75). Unpublished test builds before it: 0.1.0 the first build; 0.1.1 its 4U AI
+                        # conditions 14 / 15 (module/berserk.c); 0.2.0 on core 3.0.0: 11141 on the Sunken Hollow map,
+                        # its 4U motion-effect conditions (core b0gate), tusk hits 50 / 51 / 52, its hot rock and action
+                        # 1/85 with the red-hot glow (berserk_rock.c), thrown rocks, hit blasts and charged boulders
+                        # (berserk_blast.c, berserk_boulder.c, berserk_shell.c); after the user's tests 1 + 2: GU's body
+                        # material, only its 4U rock in its mouth (berserk_rockfx), 11141's intruder at 4U's timing.
+                        # 0.3.0: on core 4.0.1 (its IDs of issue #75, its rock through the core shell swap
+                        # module/shellswap.c), its body albedo at GU's 1024 with GU Tetsucabra's detail on its 4U colours,
+                        # its Tetsucabra Z helm XFS from Tetsucabra X and 4U's alpha test on its gear
+requires_core = "4.2.0"    # 4.2.0 (its hooks are in the core of #78 + #75; main's 4.1.1 lacks them): oldest core module (exefs) that runs this version
+requires = ["sunken_hollow"]   # m10803 is on the Sunken Hollow (maps/sunken_hollow)
+code = "em066_01"          # C prefix of its module code (hooks gated on GU variant 1)
+gu_class = "uEm066_00"     # GU's Tetsucabra class runs it as variant 1 (module/build.py: registry DTI = donor's)
+
+[size]                     # quest-result size record (module/main.c size_data): 4U table 0xf32008 + 16 x em {f32 base
+                           # cm, mini, silver, gold}; em091 (Tetsucabra em021: 1265.8, 0.9, 1.15, 1.23)
+berserk_tetsucabra = [1265.8, 0.97, 1.17, 1.23]

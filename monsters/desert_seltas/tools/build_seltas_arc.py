@@ -110,6 +110,9 @@ ENTRIES = {
         base_states=(0, 8),
         # file IDs are given in this order (append only: IDs never move once shipped)
         own_order=[0, 3, 4, 5, 6, 7, 8, 37, 17, 18, 19, 20, 21, 22, 12, 13, 33, 32, 30, 46, 47, 48, 49, 50, 40, 42, 43, 41],
+        # his 4U dig on every area move (2026-12-08, area_kinds()): his own area-move record (section AATO, core
+        # module/area_kinds.c), move types 3 (walk, dig, surface) for all four, kind 4 = his g1 s34 (4U's dig script)
+        area_kinds=dict(types=(3, 3, 3, 3), kind4=34),
         dt='em094'),
     'desert_seltas_queen': dict(
         title='Desert Seltas Queen', em4u='em095', parent='em026', em=95, gu='em069_00', ours='em069_01', num='069',
@@ -119,6 +122,10 @@ ENTRIES = {
         sound=dict(name='em095', p4_wave='sound\\se\\em\\em095\\wave\\', p4_bank='sound\\se\\em\\em095\\snd_em095', p4_call='sound\\call\\em\\em095'),
         base_states=(0, 8),
         own_order=[0, 3, 4, 7, 8, 37, 17, 18, 21, 22, 12, 13, 33, 26, 28, 30, 46, 47, 48, 49, 50, 40, 42, 43, 41],
+        # her Ancestral Steppe (GU map 11, 4U stage 1) records from her 4U data (tools/routes_native.py, 2026-12-06:
+        # every area change as in 4U; GU's Seltas Queen and GU Diablos have no map-11 records): sleep 9 / eat 8 = uEm026
+        # slot 66 0x79953c on stage 1 (0x7995ac mov 9, 0x799620 mov 8, C)
+        native=[(1, [9], [8])],
         dt='em095'),
 }
 
@@ -324,6 +331,71 @@ def reduced_4u(d4, em, img):
     return [[emc.em_only(s, em, lens) for s in g] for g in emc.parse(d4)[1]]
 
 
+# ---- His area moves by digging (2026-12-08; notes/plan.md "Area moves by digging"; the side-session recipe
+# desert-seltas-dig-recipe.md). 4U (C): on every hop he walks on the surface (his in-area route, g2 s0 per route step:
+# on the ground 2/0, then 2/9 3/0 weakened or 2/10 3/0), then g1 s34 digs in (6/0, 6/2), the area changes, and g20 s0
+# (event bit 16 of 0x918a30) surfaces him at his own point 0 of the new area: 6/2 + 6/1 when condition 10 holds (his
+# Queen is not there, S), then 3/30 (posture 1) or 6/3 (still burrowed: he waits for her). GU's Seltas record (donor
+# index 61) has move types [1, 1, 1, 1] (fly) and no dig kinds; GU's type 3 has 4U's shape: walk (kind 1) -> dig
+# (kind 4) -> transfer to the entry point -> surface (kind 5) (0x8fb90 / 0x96208, C). His own record (section AATO,
+# core module/area_kinds.c): types 3, kind 4 = s34 (his table's s34 is GU's variant-1 body = 4U's em-94 body, C),
+# kind 1 / kind 5 = the two scripts below, appended to group 1. The entry point is his own point 0 (tools/leave4u.py
+# ENTRY_OWN_POINT_0). Every op and action comes from 4U's table or GU's s83; nothing written by hand.
+AAT_TAG, AAT_ENTRY = 'AATO', struct.Struct('<H4B26B')      # module/area_kinds.c: em ID, types (0xff keep), kinds (0 keep)
+AAT_KEEP_TYPE = 0xff
+AAT_DONOR_KIND1 = 83       # GU record 61's kind 1 (area_act_tbl file byte 1, S for the file's kind order = the object's)
+
+
+def area_kinds(u4, g1, em, lens, ops):
+    """(kind 1, kind 5) scripts of em in GU's language from 4U's table u4 and our group 1 g1 (asserted shapes):
+    kind 1 = GU's s83 with its `9c` IF body (the area-move branch: GU's flying 3/0 3/1 3/36) replaced by 4U g2 s0's
+    em body (the per-route-step script: posture 0 walks on the ground, posture 4 6/2), its ELSE body (GU's other uses
+    of kind 1) kept; kind 5 = 4U g20 s0's em body for every stage but 13 (Heaven's Mount, 6/5 there) without its
+    `88`, its `01 00 05 08 00` (own point 0 as target: GU's op 01 takes other point kinds, G; GU's transfer already
+    puts him there, AR4U entry) and the 6/2 before 6/1 (the burrowed travel to that target, which GU's transfer made)"""
+    tok = lambda s: emc.tokens(s, lens)
+    walk = tok(u4[2][0])                 # one body for both species (no op-0x46 switch, C)
+    assert walk[-1] == b'\xff' and not any(t[0] == 0x46 for t in walk), '4U g2 s0 changed'
+    s83 = tok(g1[AAT_DONOR_KIND1])
+    nine = [i for i, t in enumerate(s83) if t[0] == 0x9c]
+    assert len(nine) == 3 and nine[0] == 0 and [s83[i][1] for i in nine] == [0x00, 0x02, 0xff], 'GU s83 changed'
+    k1 = s83[:1] + walk[:-1] + s83[nine[1]:]
+    # 4U g20 s0: his body (op 0x46 case em), then the stage switch 0x2a's ELSE (every stage but 13)
+    arr = tok(emc.em_only(emc.em_only(u4[20][0], em, lens), -1, lens, 0x2a))
+    drop = [i for i, t in enumerate(arr) if t[0] in (0x88, 0x01)]
+    assert [arr[i][0] for i in drop] == [0x88, 0x01] and arr[drop[1]][1:] == bytes([0, 5, 8, 0]), '4U g20 s0 changed'
+    trav = [i for i, t in enumerate(arr) if t == bytes([0, 6, 2])]
+    assert len(trav) == 1 and arr[trav[0] + 1] == bytes([0, 6, 1]) and arr[trav[0] - 1][:2] == bytes([0x6f, 0x01]), \
+        '4U g20 s0 changed'
+    k5 = [t for i, t in enumerate(arr) if i not in drop + trav]
+    acts = lambda ts: {(t[1], t[2]) for t in ts if t[0] == 0 and len(t) == 3}
+    assert acts(k5) == {(6, 1), (3, 30), (6, 3)}, ('kind 5 actions', sorted(acts(k5)))
+    k1, k5 = b''.join(k1), b''.join(k5)
+    for s in (k1, k5):
+        assert not ops(s) & EMC_4U_ONLY, ('4U op left in an area kind script', sorted(ops(s) & EMC_4U_ONLY))
+        tok(s)
+    return k1, k5
+
+
+def area_kinds_section(e, img):
+    """section AATO of his own area-move record (module/area_kinds.c), checked against GU's donor record"""
+    import routes_hm
+    ak = e.c['area_kinds']
+    routes_hm.gu_move('em001_00')
+    aat = routes_hm._MOVE[1]
+    rec = aat[12 + 44 * e.alloc['donor_index']:][:44]
+    # the recipe's reading of GU record 61 (C): types [1, 1, 1, 1], kind 1 = s83, kinds 4 / 5 / 6 none
+    assert list(rec[32:36]) == [1, 1, 1, 1] and rec[1] == AAT_DONOR_KIND1 and not (rec[4] or rec[5] or rec[6]), \
+        'GU donor record changed'
+    kinds = [0] * 26
+    kinds[1], kinds[4], kinds[5] = e.area_scripts[1], ak['kind4'], e.area_scripts[5]
+    assert all(k < 256 for k in kinds)
+    sec = portdata.Section(AAT_TAG)
+    sec.u32(1)
+    sec.raw(AAT_ENTRY.pack(e.alloc['em_id'], *ak['types'], *kinds))
+    return sec
+
+
 def cmdtbl(e, d4, gu, img, notes):
     """the 4U table for em in GU's language (see EMC_4U_ONLY's comment) -> EMC bytes"""
     lens = img[EMC_LEN_TABLE:EMC_LEN_TABLE + EMC_LEN_COUNT]
@@ -355,6 +427,13 @@ def cmdtbl(e, d4, gu, img, notes):
             dropped.append((gi, k))
         out.append(scripts)
     assert [len(x) for x in out] == [max(len(x), len(y)) for x, y in zip(g, u4[:21])], 'our table must carry every GU entry number'
+    if e.c.get('area_kinds'):            # his area-move kind scripts 1 / 5, appended after every GU / 4U entry of group 1
+        k1, k5 = area_kinds(u4, out[1], e.c['em'], lens, ops)
+        e.area_scripts = {1: len(out[1]), 5: len(out[1]) + 1}
+        out[1] += [k1, k5]
+        notes.append('area-move kind scripts (AATO): kind 1 = g1 s%d (4U g2 s0 on the move, GU\'s s%d otherwise), kind 5 '
+                     '= g1 s%d (4U g20 s0\'s surfacing), kind 4 = g1 s%d' % (e.area_scripts[1], AAT_DONOR_KIND1,
+                                                                            e.area_scripts[5], e.c['area_kinds']['kind4']))
     notes.append('AI table: 4U %s for em %d; GU\'s variant-1 body in %s; GU extra entries appended (%s); GU\'s op-0x92 scripts whose variant-1 body equals '
                  'the 4U one %s, differs %s; 4U scripts past GU\'s count appended %s' % (
                      e.c['cmd'].split('\\')[-1], e.c['em'], sorted(gu_taken), ['g%d s%d..s%d' % (gi, len(u4[gi]), len(g[gi]) - 1) for gi in range(21)
@@ -817,11 +896,19 @@ def build(name):
         ents.append((path, gtype(k), data))
         own[k] = (path, gtype(k))
     import routes_seltas as routes       # their 4U area behaviour on GU's maps
-    P = routes.plans(name, reduced_4u(d4cmd, c['em'], img), rom, notes)
+    scripts = reduced_4u(d4cmd, c['em'], img)
+    P = routes.plans(name, scripts, rom, notes)
+    area = {}
     for k, kind in {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select'}.items():
         build_file = {'area_link': routes.area_link_file, 'area_eat': routes.area_eat_file, 'map_info': routes.map_info_file,
                       'area_select': routes.area_select_file}[kind]
-        ents.append(('enemy\\%s\\%s' % (kind, c['ours']), gtype(k), build_file(gfile(k), rom, P, notes)))
+        area[kind] = build_file(gfile(k), rom, P, notes)
+    if c.get('native'):                  # maps neither GU's species nor GU Diablos has records of (tools/routes_native.py)
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import routes_native
+        area, _ = routes_native.area_files(rom, c['em'], None, area, c['native'], c['gu'], notes, scripts=scripts)
+    for k, kind in {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select'}.items():
+        ents.append(('enemy\\%s\\%s' % (kind, c['ours']), gtype(k), area[kind]))
         own[k] = ('enemy\\%s\\%s' % (kind, c['ours']), gtype(k))
 
     # ---- the shared GU files: everything but what ours replace and GU's model (MOD, MRL, textures)
@@ -923,6 +1010,8 @@ def build(name):
     for fid, p, t in new_files:
         sec.u32(phash(p), t)
     print('wrote', portdata.write_section(name, sec))
+    if c.get('area_kinds'):              # his own area-move record (module/area_kinds.c)
+        print('wrote', portdata.write_section(name, area_kinds_section(e, img)))
     print('%s arc: %d entries, %.1f MB -> %s' % (name, len(ents), len(arc) / 1e6, e.out_arc))
     print('own file IDs 0x%x..0x%x (%d)' % (e.fid_base, e.fid_base + len(new_files) - 1, len(new_files)))
     for n in notes: print(' ', n)

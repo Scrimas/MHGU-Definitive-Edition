@@ -31,7 +31,7 @@ Sources (C unless marked):
                m01014: 4U 0x101 {68, 8} -> GU type 1 {Bnahabra 0x101a, 8} (C: q404 "Slay 15 Bnahabra"). m10914: 4U 0x4004 "suppress its frenzy" has no GU state (no frenzy): GU's subquest of its own double Nerscylla hunt instead, type 9 {count 2} "Mount and topple
                monster twice" with GU's text (q927), a DEVIATION.
   Rewards      her own materials (items_em070_01.py, appended IDs), the other 4U items by English name in GU itemData_eng (a 4U item GU lacks is left out, logged). Reward slots 3 / 4 = GU's empty row rem_000000.
-  Supply box   village: the 4U quest's (quest4u.supp_4u), one Map at the start (map_only_start, the user 2026-11-05 and again 2026-11-06: "darf es nur eine Map sein"; C: GU's village boxes hold one), its night box's Hot Drinks become Cool Drinks: GU's Dunes is the hot day map (a DEVIATION with the stage, Monoblos' m00818).
+  Supply box   village: the 4U quest's (quest4u.supp_4u), one Map at the start (map_only_start, the user 2026-11-05 and again 2026-11-06: "darf es nur eine Map sein"; C: GU's village boxes hold one), its night box keeps 4U's Hot Drinks: her quests run on the night Dunes (allocations.toml quest_maps, maps/dunes_night; hub boxes: GU's Cool Drinks -> Hot, quest4u.night_drinks, 2026-12-08; until then Hot -> Cool on GU's hot day Dunes).
                Hub: the template's box and +0x58 delivery groups (4 Maps for 4 players, 4 x supplies, nothing else at the start: C).
   Spawn        the template's boss setEmMain record with 4U's area and floats, 4U 18 -> GU 5 (Monoblos' m00818: GU's Dunes = 4U's, S). +8 = GU's round = 4U's spawn byte +0xC: the second of m10914 comes after the first (GU's q927 the same).
   Frenzy       m10914's spawn byte +0xF 1: the frenzy state GU has no equivalent of (Tigerstripe's rule, the user 2026-10-20): left out, a DEVIATION, logged per quest.
@@ -257,11 +257,13 @@ def build(R, exe, gu_item, names, out, spec, hp_table=None):
             qd[0x58:0x60] = supp_later   # the delivery groups (quest4u.supp_4u)
         supp = map_only_start(supp, names['Map'][0], m4)
         ia, ib, supp = names['Hot Drink'][0], names['Cool Drink'][0], bytearray(supp)
-        hits = [s for s in range(40) if struct.unpack_from('<H', supp, 8 + 4 * s)[0] == ia]
+        hits = [s for s in range(40) if struct.unpack_from('<H', supp, 8 + 4 * s)[0] == ia] \
+            if not quest4u.night_quest(qid) else []   # the night Dunes keep 4U's Hot Drinks (2026-12-08)
         for s in hits:
             struct.pack_into('<H', supp, 8 + 4 * s, ib)
         supp = bytes(supp)
         print('%s: supply Hot Drink -> Cool Drink in %d slot(s)' % (m4, len(hits)))
+    supp = quest4u.night_drinks(R, qid, supp)   # 1062 / 11370 / 11371 on the night Dunes (quest4u.night_drinks)
 
     # boss records: hers = the stand-in, the computed rows
     b = boss_record(base_qd, spec['base'][1])

@@ -42,7 +42,8 @@ from efl4u2gu import T
 
 #        entry: (4U arc and its em number, 4U class running it, GU arc of the port); C: the class's slot 44 is the
 #        dispatcher its notes name (0x807e5c Black Gravios, 0x7957c4 the Seltas Queen, 0x8a1e6c Dalamadur's tail ...)
-PORTS = {'black_gravios': ('em041', 41, 'uEm038', 'em005_01'),
+PORTS = {'berserk_tetsucabra': ('em091', 91, 'uEm022', 'em066_01'),
+         'black_gravios': ('em041', 41, 'uEm038', 'em005_01'),
          'dalamadur': ('em024', 24, 'uEm024', 'em090_00'),
          'shah_dalamadur': ('em110', 110, 'uEm024', 'em090_01'),
          'desert_seltas': ('em094', 94, 'uEm025', 'em076_01'),

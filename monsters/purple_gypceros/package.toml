@@ -3,7 +3,15 @@ name = "purple_gypceros"
 kind = "monster"
 title = "Purple Gypceros"
 class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.0"       # bump on every published change of this monster's files (data, assets or code); 0.1.0: the port
+version = "0.1.1"       # bump on every published change of this monster's files (data, assets or code); 0.1.1
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it);
+                         # (2026-12-06, area moves): his Primal Forest (map 13) area_link / map_info from 4U em010's
+                         # stage-3 data too (4U's one-hops 3 > 8, 8 > 3, 5 > 9, 6 > 5, 7 > 5 were missing;
+                         # tools/routes_native.py, the user's rule: every area change as in 4U), file IDs after the
+                         # shipped ones; his Primal Forest area_select names 4U's destination itself (GU walks the
+                         # areas on the way), and area 3 (4U: a dead end off 8, no routing case, no stay timer) has
+                         # no record instead of equal shares of its neighbours; 0.1.0: the port
                         # (GU Gypceros' model in his 4U colours, his 4U AI, quests, gear, Notes 137; core 3.3.0;
                         # his 4U walk answers: condition 0 on his alias and on GU's Primal Forest; his charged
                         # crest: 4U's held light after 1/37 and his em010_201 every 12 frames; his

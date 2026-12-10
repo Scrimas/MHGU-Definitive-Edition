@@ -397,4 +397,9 @@ static int run_move(uint32_t *regs, uint32_t ret)
 }
 
 int em067_01_end_c(uint32_t *regs) { return run_move(regs, 0xf790dcu); }     /* 0xca118: categories without a case */
-int em067_01_end7_c(uint32_t *regs) { return run_move(regs, 0xf790f4u); }    /* 0xca10c: category-7 numbers */
+int berserk_move_c(uint32_t *regs);   /* monsters/berserk_tetsucabra/module/berserk_rock.c: its 1/85 (a site has one hook) */
+int em067_01_end7_c(uint32_t *regs)                                            /* 0xca10c: category-7 numbers */
+{
+    if (berserk_move_c(regs)) return 1;
+    return run_move(regs, 0xf790f4u);
+}

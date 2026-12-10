@@ -276,8 +276,8 @@ _load_template = mrl_build.load_template
 _ANIMATED = {}
 
 
-def _load_template_w(romfs, key):
-    if key not in _ANIMATED: return _load_template(romfs, key)
+def _load_template_w(romfs, key, anim_given=False):
+    if key not in _ANIMATED: return _load_template(romfs, key, anim_given)
     w, block, anim = _ANIMATED[key]
     return list(w), block
 

@@ -528,7 +528,7 @@
   "area_link map 5: kinds 1, 2 = her 4U hops over the links {4: [5, 10], 5: [4], 7: [10], 10: [4, 7]}; kind 4 = her way to area 5: {4: [4, 5], 5: [5], 7: [7, 10, 4, 5], 10: [10, 4, 5]}",
   "area_eat map 5: GU Nerscylla's eating row (of 2)",
   "map_info block 5: areas [4, 5, 7, 10], eat [4], sleep [5], stay timers her 4U (s) {4: (120, 120, 240), 5: (120, 120, 300), 7: (120, 120, 360), 10: (30, 30, 60)}",
-  "area_select map 5 from her 4U routing (g0 s12), sleep [5]: {4: [(2, 5, [(5, 83), (10, 17)]), (2, 10, [(5, 83), (10, 17)]), (4, 255, [(5, 100)]), (0, 255, [(5, 83), (10, 17)])], 5: [(2, 4, [(4, 100)]), (0, 255, [(4, 100)])], 7: [(2, 10, [(10, 100)]), (4, 255, [(10, 100)]), (0, 255, [(10, 100)])], 10: [(2, 4, [(7, 100)]), (2, 7, [(4, 100)]), (4, 255, [(4, 100)]), (0, 255, [(7, 80), (4, 20)])]}",
+  "area_select map 5 from her 4U routing (g0 s12), sleep [5]: {4: [(0, 255, [(5, 82), (10, 18)])], 5: [(0, 255, [(4, 100)])], 7: [(4, 255, [(10, 100)]), (0, 255, [(10, 100)])], 10: [(2, 7, [(4, 100)]), (2, 4, [(7, 100)]), (0, 255, [(4, 20), (7, 80)])]}",
   "shared from em070_00: 576 files kept, 33 dropped (replaced or its model)",
   "effects: GU Diablos' records () in her PEL u (GU em007_00) + 1401 (1400 placed once), 0 files added: []",
   "effects: 48 files moved before her PEL u"

@@ -50,8 +50,8 @@ Sources (C unless marked):
   Subquest     4U 0x204 {em, part} -> GU type 8 {spawn ID, code}: part 2 horn = code 1, part 3 back = code 2 (C: GU
                q11406 "Break Diablos's horns" code 1, q11464 "Wound Diablos's back" code 2).
   Supply box   a GU G4 hub box on the Dunes of the same objective type (supp_tpl) with its delivery groups (+0x58): 4 Maps,
-               Cool Drinks (GU's Dunes is the hot day map; 4U's night Dunes 18 -> GU 5, a DEVIATION with the stage,
-               Shrouded Nerscylla's rule): q11445's (G4 hunt). The hunt-all takes q11363's (G3 hunt-all on the Dunes,
+               Cool Drinks on GU's hot day Dunes (11379), Hot Drinks on the night Dunes (11378 / 11380, allocations.toml
+               quest_maps: quest4u.night_drinks, 2026-12-08): q11445's (G4 hunt). The hunt-all takes q11363's (G3 hunt-all on the Dunes,
                supp_star): GU has no G4 hunt-all there, and GU's G3 and G4 Dunes boxes share their base items and
                delivery groups (C: q11327 against q11445), only the quest's own extras differ.
   Sub money    where the template's subquest is another kind (sub_money): GU's own Diablos G4 wound subquest of the same
@@ -241,6 +241,7 @@ def build(R, ems, gu_item, zmap, out, spec, hp_table=None):
     assert (sq[0x12], sq[0x13], sq[0x1F], sq[0x14]) == (spec.get('supp_star', qd[0x12]), qd[0x13], qd[0x1F], stage), (
         'supp_tpl of another rank / objective type / map', st_id)
     qd[0x58:0x60] = sq[0x58:0x60]
+    supp = quest4u.night_drinks(R, qid, supp)   # 11378 / 11380 on the night Dunes: Hot Drinks (quest4u.night_drinks)
 
     # --- boss records: the role's record (restore, rows, byte 7), the species' bytes 9 / 10, 4U's size %
     recs, info = [bytes(13)] * 5, []

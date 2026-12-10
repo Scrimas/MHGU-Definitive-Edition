@@ -87,6 +87,13 @@ SPECIES = {
     # Pink Rathian (Rathian variant 1), Azure Rathalos (Rathalos variant 1) on uEm001 0x6e9118: its 10/217 case
     # (0x6e96d0) takes no em test, Rathian's / Rathalos' script (C, 2026-12-01)
     0x101: (3, 0xfd1de8), 0x102: (4, 0xfd1de8),
+    # Berserk Tetsucabra (Tetsucabra variant 1) on uEm022 0x757068: its mode byte W+0x1c9 is read for ems 22 / 92 only,
+    # so em 91 takes the plain form, Tetsucabra's script (C, 2026-12-05: disp4u.py 0x757068 0x1c0 0x1cb=217 -> 0xfd9d64
+    # for 21 / 22 / 91 / 92)
+    0x142: (91, 0xfd9d64),
+    # Emerald Congalala (Congalala variant 1) on uEm017 0x72b664: 10/217 and 10/227 resolve to the same scripts for 17 and
+    # 18 (C, disp4u.py 0x72b664; the side-session site map)
+    0x115: (18, 0xfd773c),
 }
 
 

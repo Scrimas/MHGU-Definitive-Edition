@@ -341,6 +341,42 @@ the Dunes (4U 17 -> GU 5: sleep 3, eat 10) and the Ancestral Steppe (4U 1 -> GU 
 sleep 9 for him), the Queen on the Dunes (sleep 5, eat 4). 4U's night Dunes (18) has one more 3 - 7 link than the day
 one (the day map is used; the extra hop matters in 11374).
 
+### Area moves by digging (2026-12-08, 0.1.26; not played)
+C = read in code / data, S = strong inference, G = guess. Source: the side-session recipe desert-seltas-dig-recipe.md.
+- 4U (C): on every hop he first walks on the surface (his in-area route, head 252; each step runs g2 s0: on the ground
+  2/0, then 2/9 3/0 weakened or 2/10 3/0; burrowed 6/2), then g1 s34 digs in (3/0 or 3/40, s63, 6/0, 6/2), `05 ff`
+  changes the area, and g20 s0 (event bit 16 of 0x918a30) targets his own point 0 of the new area, 6/2 under ground
+  there, 6/1 out when condition 10 holds (S: his Queen is not there), then 3/30 (posture 1) or 6/3 (still burrowed).
+- GU's Seltas record (donor index 61): move types [1, 1, 1, 1] (fly), kind 1 = s83 (its `9c` area-move branch flies
+  3/0 3/1 3/36), no dig kinds (C, area_act_tbl). GU's type 3 has 4U's shape: walk (kind 1) -> at the exit dig (kind 4)
+  -> transfer to the entry point -> surface (kind 5) (0x8fb90, 0x96208, C).
+- The record object (C, GU code): 0x34 bytes (factory 0x69c2d8 allocates 52; that vtable's slot 4 = the property list
+  0x69c4e0: +4 string, +8..+0xb types, +0xc group, +0xd, +0xe u16, +0x10 f32, +0x14..+0x2d kinds 0..25); type read
+  at 0x8f380 (obj[+8 + i]), kind at 0x69c1cc (obj[+0x14 + kind]); enemy init 0x70c88 calls 0x69c258 with byte
+  enemy+0xb5f6 (EN_ID + 6), stores r0 at enemy+0x7628 (0x70c94).
+- Built: core hook aat_record @0x70C8C (module/area_kinds.c, generic): a port whose data file has section AATO for its
+  em ID gets a copy of its donor's record object with that entry's types and kinds. His entry: types [3, 3, 3, 3],
+  kind 1 = g1 s102, kind 4 = g1 s34 (unchanged: GU's variant-1 body = 4U's em-94 body, C), kind 5 = g1 s103.
+  build_seltas_arc.py area_kinds() makes s102 / s103 from the tables (no byte written by hand, shapes asserted):
+  s102 = GU's s83 with its `9c` IF body replaced by 4U g2 s0 (its ELSE body, GU's other uses of kind 1, kept); s103 =
+  4U g20 s0's em-94 body for stages other than 13: `6f 0a` CASE 1 -> 6/1; posture 1 -> 3/30, posture 4 -> 6/3.
+  Left out of s103: op 0x88 (GU's own kind scripts have none, G for its role), `01 00 05 08 00` (GU's op 01 uses
+  other point kinds, G) and the 6/2 before 6/1 (the travel to that target: GU's transfer puts him there instead).
+- tools/leave4u.py ENTRY_OWN_POINT_0: every AR4U entry of his enters at own point 0 of the next area (88 hop-states on
+  maps 31 / 5 / 11 / 32, all with a 4U walk exit = his route's step 0 or, on the Steppe's area 4, his own point).
+- Deviations (S): 4U travels burrowed to the kind-9 target, changes the area at that x / z, then travels to own point
+  0; ours transfers straight to own point 0 (same visible dig and surface places, time under ground differs). With
+  his Queen in the new area 4U leaves him buried where the change put him, ours at own point 0 (then 6/3 in both).
+  The Steppe's area 4 normal: 4U's 3/7 at own point 2 before the route is not in GU's walk. GU's 210-frame walk
+  time-out (type 3 digs where he stands) is not 4U's.
+- Unproven: the order of the area_act_tbl file's kind bytes (= the object's, S; the hook logs donor and own kinds
+  1 / 4 / 5 / 6 once); GU's meaning of 4U's ops 0x76 / 0x1d in s102 (same length in GU's table, the build's 4U-op
+  check passes; G that they mean the same); whether GU's 6/2 twin under kind 1 moves him well; motion 0x45a (6/0)
+  and 6/1 in his em076_01 bank; a move passing an area (no AR4U entry: GU's type 3 then needs the map's exit /
+  surface points of his point group, checked on maps 5 / 11 only, not on the aliases 31 / 32).
+- How found: GU code read in dump/gu_main/main.asm (0x70c5c, 0x69c258, 0x69c2d8, 0x69c4e0 property list,
+  0x8f338..0x8f384, 0xb4ec8, 0x69c1c8); his built table printed by script number in a scratch run of cmdtbl().
+
 ## Quests (tools/build_seltas_quest.py docstring for every source)
 | GU | 4U | where | what |
 |---|---|---|---|

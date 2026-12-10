@@ -126,6 +126,12 @@ SHELL_FILE_ID = 0x108db          # the def (module: Stygian's shell request) = F
 AREA_FIELDS = {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select', 44: 'area_patrol'}
 AREA_DONOR = ('/nativeNX/arc/enemy/em063_00.arc', 'em063_00', 12)
 MAP_INFO_HEAD, MAP_INFO_BLOCK = 12, 86
+# His Volcanic Hollow (GU map 12, his 4U quests' stage 15) records from 4U em049's stage-15 data (tools/routes_native.py,
+# 2026-12-06: every area change as in 4U; until then GU Brachydios' map-12 records): areas 1 / 2 / 6 / 7 / 8, sleep 2 /
+# eat 7 (uEm048 slot 66 0x8589c8 on stage 15: 0x858a78 mov 2, 0x858b30 mov 7, C). 4U's 7 -> 1 has no exit / entry
+# point of his group on GU's map (the hunters' drop); it is kept since core 4.1.0, which walks him to 4U's own exit
+# point and puts him at 4U's own entry point (AR4U in his data file, tools/leave4u.py, module/area4u.c)
+NATIVE_MAPS = [(15, [2], [7])]                 # [(4U stage, sleep, eat)]
 # Heaven's Mount (his quests m10607 m10930 m11010, each spawning him in area 6) runs on GU map 24 = the alias of the
 # Ruined Pinnacle with 4U m05's geometry and area numbers (maps/heavens_mount). Zinogre's own map-24 records are the
 # Ruined Pinnacle's: he roamed every hunter exit (into area 6 from the south, where his straight walk to the next exit
@@ -167,9 +173,12 @@ def heavens_mount_plan(scripts):
     areas = sorted(e['stay'])
     adj = {a: [b for b, v in enumerate(e['dist'][a]) if v == 1 and b != a] for a in areas}
     exits = alias_graph()
-    links = {a: [b for b in adj[a] if b in exits[a]] for a in areas}
-    assert all(set(routes.hops(links, a)) == set(areas) for a in areas), ('his areas are not connected on the alias',
-                                                                          links)
+    links = {a: list(adj[a]) for a in areas}   # his 4U hops as they are (2026-12-06, user rule: no detours; until then
+    assert all(set(routes.hops(links, a)) == set(areas) for a in areas), ('his areas are not connected', links)
+    far = sorted((a, b) for a in areas for b in adj[a] if b not in exits[a])   # 7 -> 5 walked over 6): a hop without
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))                            # an alias exit is GU's non-direct move,
+    import routes_hm                                                           # his donor Zinogre's sub move types
+    assert not far or set(routes_hm.gu_move('em057_00')[0][2:]) <= set(routes_hm.MOVE_FREE), far   # 6 / 5 (C)
     where, route = routes.routing(scripts, HM_STAGE)
     return [dict(stage=HM_STAGE, map=AREA_ALIAS[0], areas=areas, adj=adj, links=links,
                  hops={a: routes.hops(links, a) for a in areas}, dist=e['dist'], route=route, timers=e['timers'],
@@ -825,7 +834,11 @@ def area_files(rom, gfile, gtype, scripts, notes):
         out[k] = ('enemy\\%s\\em057_01' % kind, gtype[k], data)
         notes.append('area data %s: GU em057_00 + %s map %d (%d record%s)' % (kind, AREA_DONOR[1], m, added,
                                                                           '' if added == 1 else 's'))
-    return out
+    import routes_native                 # map 12 from his 4U stage-15 data (NATIVE_MAPS)
+    kinds = {k: kind for k, kind in AREA_FIELDS.items()}
+    area, _ = routes_native.area_files(rom, 49, None, {kinds[k]: v[2] for k, v in out.items()}, NATIVE_MAPS,
+                                       'em057_00', notes, scripts=scripts)
+    return {k: (p, t, area[kinds[k]]) for k, (p, t, d) in out.items()}
 
 
 def main():

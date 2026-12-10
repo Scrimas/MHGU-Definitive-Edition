@@ -15,8 +15,8 @@ struct b0port {
     uint32_t (*extra)(const void *self);        /* bits 4U sets outside the actions (its ground bits), or 0 */
 };
 
-extern const struct b0port em005_01_b0port, em068_01_b0port, em068_03_b0port, em069_01_b0port, em070_01_b0port,
-    em089_b0port, em090_00_b0port, em090_01_b0port;
+extern const struct b0port em005_01_b0port, em066_01_b0port, em068_01_b0port, em068_03_b0port, em069_01_b0port,
+    em070_01_b0port, em089_b0port, em090_00_b0port, em090_01_b0port;
 
 /* a port whose 4U code is tied to its own ungated records: told of each PEL u post of its unit (it gates nothing) */
 struct b0post {

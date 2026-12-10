@@ -4,7 +4,17 @@ kind = "monster"
 title = "Stygian Zinogre"
 class = "Fanged Beast"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 1.0.11 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "1.0.11"      # bump on every published change of this monster's files (data, assets or code); 1.0.10:
+version = "1.0.12"      # bump on every published change of this monster's files (data, assets or code); 1.0.12
+                        # (2026-12-06, area moves): its data file carries 4U's own exit / entry points of his area
+                        # moves (AR4U, tools/leave4u.py; core 4.1.0's module/area4u.c, older cores ignore it); his
+                        # Volcanic Hollow 7 -> 1 is a link again (4U's own points carry it, GU's map has none);
+                         # (2026-12-06, area moves): his Volcanic Hollow (map 12) records from 4U em057's own stage-15
+                         # data, no longer Brachydios' (4U's one-hops, stay timers, routing; sleep 2 / eat 7;
+                         # tools/routes_native.py, the user's rule: every area change as in 4U), 7 > 1 with 4U's own
+                         # exit / entry points (above);
+                        # (2026-12-06): his Heaven's Mount area files take 4U's 7 -> 5 as it is (GU's non-direct
+                        # move, Zinogre's sub types 6 / 5), no longer walked over area 6 (user rule: no invented
+                        # detours); 1.0.10:
                         # every boss of his 11 quests starts at 4U's angle (the spawn record's u16 at +0x20; all
                         # were 0), and 10776 shows Azure Rathalos' board icon, as 4U's m10607 (one release installs
                         # every package); 1.0.9:
@@ -22,7 +32,7 @@ version = "1.0.11"      # bump on every published change of this monster's files
                         # 4U's fully random reward lists (flags 0x8003) as GU condition 2 (tools/quest4u.py rem_4u;
                         # was 1: their first item always drawn): 11429's rows A and B; 1.0.5:
                         # its Chinese text (lang/zh_TW.toml, zh_CN.toml; core 2.1.0)
-requires_core = "1.7.3"    # oldest core module (exefs) that runs this version: its sound-variable / aura hooks (issue #8)
+requires_core = "4.2.0"    # 4.2.0 (the area-move core, #77; main's 4.1.0 lacks it): oldest core module (exefs) that runs this version: its Volcanic Hollow 7 -> 1 needs 4U's own exit / entry points (module/area4u.c); before 1.7.3 for its sound-variable / aura hooks (issue #8)
 requires = ["heavens_mount", "frenzy"]  # packages it needs besides the core (maps/<name>; later shared utilities)
 code = "em057_01"          # C prefix of its module code (hooks gated on GU variant 1)
 gu_class = "uEm057_00"     # GU's Zinogre class runs it as variant 1 (module/build.py: registry DTI = donor's)

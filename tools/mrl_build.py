@@ -68,13 +68,15 @@ def name_hash(name):
     return zlib.crc32(name.encode('ascii')) ^ 0xFFFFFFFF
 
 
-def load_template(romfs, key):
+def load_template(romfs, key, anim_given=False):
+    """a template's words and parameter block; a template with an animation block only when the caller gives the
+    material its animation (build's extra 'anim': Emerald Congalala's nose takes GU Congalala's own, 2026-12-05)"""
     arc_path, mrl_path, idx = TEMPLATES[key]
     d = romfs.read(arc_path)
     b = [arc_read(d, e) for e in arc_entries(d) if e[1] == 0x2749C8A8 and e[0] == mrl_path][0]
     moff = struct.unpack_from('<I', b, 24)[0]
     w = list(struct.unpack_from('<15I', b, moff + 60 * idx))
-    assert w[12] == 0, 'template has an animation block'
+    assert w[12] == 0 or anim_given, 'template has an animation block'
     return w, b[w[13]:w[13] + w[2]]
 
 
@@ -159,7 +161,7 @@ def build(romfs, materials, textures):
     for mat in materials:
         name, key, slots = mat[:3]
         extra = mat[5] if len(mat) > 5 else {}
-        w, block = load_template(romfs, key)
+        w, block = load_template(romfs, key, 'anim' in extra)
         for st in (mat[3] if len(mat) > 3 else ()):
             set_state(w, st)
         block = bytearray(block)
