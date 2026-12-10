@@ -309,6 +309,13 @@ static struct hunter *local(void)
     return h;
 }
 
+#ifdef TEST_FRENZY
+/* test: an effect's first n applications, so one playtest log shows each stone at work */
+#define TLOG(n, ...) do { static uint8_t s_c; if (s_c < (n)) { s_c++; logf(__VA_ARGS__); } } while (0)
+#else
+#define TLOG(n, ...) do { } while (0)
+#endif
+
 static int slot_of(const struct hunter *h, uint32_t type)
 {
     for (int k = 0; k < 2; k++) if (h->type[k] == type && h->st[k] == ACTIVE) return k;
@@ -335,7 +342,11 @@ static void local_frame(struct hunter *h, float dt)
         if (FIELD(int16_t, pl, PL_HP_RED) > cap) FIELD(int16_t, pl, PL_HP_RED) = cap;
     }
     /* Siphon: no red health, a hit takes all it removes */
-    if (slot_of(h, WYSTONE_SIPHON) >= 0) FIELD(int16_t, pl, PL_HP_RED) = *hp;
+    if (slot_of(h, WYSTONE_SIPHON) >= 0) {
+        if (FIELD(int16_t, pl, PL_HP_RED) > *hp)
+            TLOG(4, "wystone: Siphon malus: red health %d cleared", FIELD(int16_t, pl, PL_HP_RED) - *hp);
+        FIELD(int16_t, pl, PL_HP_RED) = *hp;
+    }
     /* Rally: once per activation, under 30 % health back to 60 %; max stamina -25 while active */
     if ((k = slot_of(h, WYSTONE_RALLY)) >= 0) {
         if (!h->rallied[k] && *hp > 0 && *hp < (int16_t)((float)max * RALLY_BELOW)) {
@@ -359,6 +370,7 @@ static void local_frame(struct hunter *h, float dt)
         h->drain += dt * OVERDRIVE_HP;
         if ((n = (int32_t)h->drain) > 0) {
             h->drain -= (float)n;
+            TLOG(4, "wystone: Overdrive malus: health %d -%d", *hp, n);
             hpHurt(pl, -n);
         }
     }
@@ -577,6 +589,7 @@ void wystone_dealt(float dmg)
     h->siphon += dmg * SIPHON_HEAL;
     if ((n = (int32_t)h->siphon) > 0) {
         h->siphon -= (float)n;
+        TLOG(6, "wystone: Siphon: hit %d heals %d", (int)dmg, n);
         hpAdd(h->pl, n, 0);
     }
 }
@@ -637,6 +650,7 @@ HI_ENTRY(wystone_sharp)
 {
     int32_t cost = (int32_t)hi[0];
     if (cost >= 0 || !wystone_active((void *)regs[R5], WYSTONE_FORCE)) return 0;
+    TLOG(4, "wystone: Force malus: sharpness %d -> %d", cost, cost * FORCE_SHARP);
     ((uint32_t *)hi)[0] = (uint32_t)(cost * FORCE_SHARP);
     return 0;
 }
@@ -668,8 +682,10 @@ static int hit_bonus(uint32_t type)
  * (C); s_hit.monster is this hit's only while it is a hunter's (wystone_hit_other) */
 int wystone_part_c(uint32_t *regs)
 {
-    if ((void *)regs[R5] == s_hit.monster && hit_bonus(WYSTONE_BREAKER))
-        ((float *)(void *)(regs - 16))[0] *= BREAKER_PART;
+    float *s0 = (float *)(void *)(regs - 16);
+    if ((void *)regs[R5] != s_hit.monster || !hit_bonus(WYSTONE_BREAKER)) return 0;
+    TLOG(4, "wystone: Breaker: part %u damage %d -> %d", regs[R1], (int)s0[0], (int)(s0[0] * BREAKER_PART));
+    s0[0] *= BREAKER_PART;
     return 0;
 }
 
@@ -684,6 +700,7 @@ int wystone_ko_c(uint32_t *regs)
 {
     uint32_t from = regs[LR] - MAIN_BASE;
     if ((from == 0x177d20 || from == 0x174750) && (void *)regs[R0] == s_hit.target && hit_bonus(WYSTONE_IMPACT)) {
+        TLOG(4, "wystone: Impact: stun %u -> %u", regs[R3], scaled(regs[R3], IMPACT_RATE));
         regs[R3] = scaled(regs[R3], IMPACT_RATE);
         if (regs[R3] > 0xff) regs[R3] = 0xff;           /* a u8 argument (S) */
     }
@@ -693,7 +710,9 @@ int wystone_ko_c(uint32_t *regs)
 int wystone_exhaust_c(uint32_t *regs)
 {
     uint32_t from = regs[LR] - MAIN_BASE;
-    if ((from == 0x177da0 || from == 0x174770) && hit_bonus(WYSTONE_IMPACT)) regs[R3] = scaled(regs[R3], IMPACT_RATE);
+    if ((from != 0x177da0 && from != 0x174770) || !hit_bonus(WYSTONE_IMPACT)) return 0;
+    TLOG(4, "wystone: Impact: exhaust %u -> %u", regs[R3], scaled(regs[R3], IMPACT_RATE));
+    regs[R3] = scaled(regs[R3], IMPACT_RATE);
     return 0;
 }
 
@@ -703,15 +722,18 @@ int wystone_exhaust_c(uint32_t *regs)
 int wystone_mount_c(uint32_t *regs)
 {
     uint32_t from = regs[LR] - MAIN_BASE;
-    if ((from == 0x178000 || from == 0x174888) && (void *)regs[R0] == s_hit.target && hit_bonus(WYSTONE_RIDER))
-        regs[R2] = scaled(regs[R2], RIDER_RATE);
+    if ((from != 0x178000 && from != 0x174888) || (void *)regs[R0] != s_hit.target || !hit_bonus(WYSTONE_RIDER))
+        return 0;
+    TLOG(4, "wystone: Rider: mount %u -> %u", regs[R2], scaled(regs[R2], RIDER_RATE));
+    regs[R2] = scaled(regs[R2], RIDER_RATE);
     return 0;
 }
 
 int wystone_ride_c(uint32_t *regs)
 {
-    if ((int32_t)regs[R1] > 0 && wystone_active((void *)regs[R0], WYSTONE_RIDER))
-        regs[R1] = scaled(regs[R1], RIDER_RATE);
+    if ((int32_t)regs[R1] <= 0 || !wystone_active((void *)regs[R0], WYSTONE_RIDER)) return 0;
+    TLOG(4, "wystone: Rider: ride gauge %d -> %d", (int32_t)regs[R1], (int32_t)scaled(regs[R1], RIDER_RATE));
+    regs[R1] = scaled(regs[R1], RIDER_RATE);
     return 0;
 }
 
@@ -722,8 +744,10 @@ int wystone_dodge_c(uint32_t *regs)
 {
     float *s0 = (float *)(void *)(regs - 16);
     void *pl = (void *)regs[R4];
+    float was = s0[0];
     if (wystone_active(pl, WYSTONE_EVADE)) s0[0] *= EVADE_IFRAMES;
     if (wystone_active(pl, WYSTONE_BULWARK)) s0[0] *= BULWARK_IFRAMES;
+    if (s0[0] != was) TLOG(6, "wystone: dodge kind %u i-frames %d -> %d", regs[R5], (int)was, (int)s0[0]);
     return 0;
 }
 
@@ -731,7 +755,9 @@ int wystone_dodge_c(uint32_t *regs)
  * player): MID_EXIT 0x2cfabc, the skill's branch (C) */
 int wystone_roll_c(uint32_t *regs)
 {
-    return wystone_active((void *)regs[R4], WYSTONE_EVADE);
+    if (!wystone_active((void *)regs[R4], WYSTONE_EVADE)) return 0;
+    TLOG(4, "wystone: Evade: roll pushes on");
+    return 1;
 }
 
 /* Bulwark: the hunter's damage action 0x2f22e8(player, angle, r2 / r3 = front / back motion, ..) one level lower:
@@ -747,6 +773,8 @@ int wystone_react_c(uint32_t *regs)
 {
     void *pl = (void *)regs[R0];
     if (pl != local_hunter() || !wystone_active(pl, WYSTONE_BULWARK)) return 0;
+    TLOG(6, "wystone: Bulwark: reaction %x / %x -> %x / %x", regs[R2], regs[R3], reaction_down(regs[R2]),
+         reaction_down(regs[R3]));
     regs[R2] = reaction_down(regs[R2]);
     regs[R3] = reaction_down(regs[R3]);
     return 0;
@@ -756,7 +784,9 @@ int wystone_react_c(uint32_t *regs)
  * one lower, at 0x2f0828 before 0x2f0670 passes it to vt+0x58c; r4 = the player (C) */
 HI_ENTRY(wystone_guard_lv)
 {
-    if (hi[2] > 0 && wystone_active((void *)regs[R4], WYSTONE_BULWARK)) ((uint32_t *)hi)[2] = hi[2] - 1;
+    if (hi[2] == 0 || !wystone_active((void *)regs[R4], WYSTONE_BULWARK)) return 0;
+    TLOG(4, "wystone: Bulwark: guard level %u -> %u", hi[2], hi[2] - 1);
+    ((uint32_t *)hi)[2] = hi[2] - 1;
     return 0;
 }
 
@@ -764,7 +794,9 @@ HI_ENTRY(wystone_guard_lv)
  * that has-skill(9) at 0x2bd1f4 doubles (cmp r2, r6, lsl r0: C); here r0 = that answer, r4 = the player */
 int wystone_stun_c(uint32_t *regs)
 {
-    if ((void *)regs[R4] == local_hunter() && wystone_active((void *)regs[R4], WYSTONE_RIDER)) regs[R0] = 1;
+    if ((void *)regs[R4] != local_hunter() || !wystone_active((void *)regs[R4], WYSTONE_RIDER)) return 0;
+    TLOG(2, "wystone: Rider malus: stun escape as Double Stun (was %u)", regs[R0]);
+    regs[R0] = 1;
     return 0;
 }
 
@@ -809,8 +841,9 @@ int wystone_ailment_c(uint32_t *regs)
 /* Focus: the Hunter Arts gauge fills x1.5 (0x2a2720(player, points) adds to all three slots, local only, C) */
 int wystone_arts_c(uint32_t *regs)
 {
-    if (wystone_active((void *)regs[R0], WYSTONE_FOCUS))
-        regs[R1] = (uint32_t)(int32_t)((float)(int32_t)regs[R1] * FOCUS_ARTS);
+    if (!wystone_active((void *)regs[R0], WYSTONE_FOCUS)) return 0;
+    TLOG(4, "wystone: Focus: arts gauge %d -> %d", (int32_t)regs[R1], (int32_t)scaled(regs[R1], FOCUS_ARTS));
+    regs[R1] = scaled(regs[R1], FOCUS_ARTS);
     return 0;
 }
 
@@ -822,16 +855,24 @@ int wystone_stamina_c(uint32_t *regs)
     float *s0 = (float *)(void *)(regs - 16);
     uint32_t from = regs[LR] - MAIN_BASE;
     void *pl = (void *)regs[R0];
-    if (from == 0x29de64 && s0[0] > 0 && wystone_active(pl, WYSTONE_FOCUS)) s0[0] *= FOCUS_REGEN;
-    else if ((from == 0x2a6228 || from == 0x2a5e24) && s0[0] < 0 && wystone_active(pl, WYSTONE_IMPACT))
+    if (from == 0x29de64 && s0[0] > 0 && wystone_active(pl, WYSTONE_FOCUS)) {
+        TLOG(2, "wystone: Focus malus: stamina recovery %d%% -> %d%%", (int)(s0[0] * 100),
+             (int)(s0[0] * FOCUS_REGEN * 100));
+        s0[0] *= FOCUS_REGEN;
+    } else if ((from == 0x2a6228 || from == 0x2a5e24) && s0[0] < 0 && wystone_active(pl, WYSTONE_IMPACT)) {
+        TLOG(4, "wystone: Impact malus: stamina cost %d%% from %x", (int)(s0[0] * 100), from);
         s0[0] *= IMPACT_COST;
+    }
     return 0;
 }
 
 /* Bulwark: the guard's stamina cost 0x2a5ebc(player, r1, s0 = cost) before its Guard skills, local only (C) */
 int wystone_guard_c(uint32_t *regs)
 {
-    if (wystone_active((void *)regs[R0], WYSTONE_BULWARK)) ((float *)(void *)(regs - 16))[0] *= BULWARK_GUARD;
+    float *s0 = (float *)(void *)(regs - 16);
+    if (!wystone_active((void *)regs[R0], WYSTONE_BULWARK)) return 0;
+    TLOG(4, "wystone: Bulwark: guard stamina %d%% -> %d%%", (int)(s0[0] * 100), (int)(s0[0] * BULWARK_GUARD * 100));
+    s0[0] *= BULWARK_GUARD;
     return 0;
 }
 
