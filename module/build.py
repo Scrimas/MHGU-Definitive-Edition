@@ -434,7 +434,10 @@ HOOKS = [
     ('frenzy_tigrex_look', 0xE2557C),  # GU Tigrex's variant-0 parts states after their rageOn: 4U's rage look while
                                        # frenzied or Apex (frenzy.c)
     # 4U's Wystones (wystone.c)
-    ('wystone_brace', 0x1793F8),   # hunter damage-taken calc 0x178b00 at its float -> int: Brace x0.75
+    ('wystone_brace', 0x1793F8),   # hunter damage-taken calc 0x178b00 at its float -> int: Brace x0.75, Element malus
+    ('wystone_sharp', 0x178418),   # blade hit helper 0x178030 before its sharpness change: Force malus (r6 x2)
+    ('wystone_blight', 0x2F37F0),  # blight apply 0x2f331c's shared exit: Element malus (blight timers x1.25)
+    ('wystone_heal', 0x2A4804),    # heal with recovery skills (player, amount): Brace malus on item heals
     ('wystone_whet_jump', 0x2D6700),  # Whetstone action 0x2d6634 step 1: a stone's use takes the frame-96 jump (MID_EXIT)
     ('wystone_whet_use', 0x2D67A8),   # its frame 260 past the 0x3a5ed0 test: the stone activates (MID_EXIT)
     ('wystone_whet_se', 0x2D68CC),    # its frame 274: no weapon sound for a stone (4U plays none there) (MID_EXIT)

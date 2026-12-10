@@ -63,8 +63,20 @@
  *    Apex without Element (4U skips its status blocks 0xbeb52c / 0xbeba2c / 0xbec6d8); a hit from another source ends
  *    it (frenzy.c's site marks, S: the other handlers add statuses after their 0x9d6f8 call, as 0x176ad0).
  *  - wystone_brace 0x1793f8 (the hunter damage-taken calc 0x178b00 = 4U 0xbe8dfc, W, at its float -> int of the
- *    damage, where both its attack-kind paths meet; r4 = the attack kind, r9 = the hunter, sp+0x44 = its r0, the
- *    attacker S): 4U 0xbe9550 x0.75 (0xbe96dc) when the attacker is frenzied or Apex and the kind is not 29.
+ *    damage, where both its attack-kind paths meet; r4 = the attack kind, r9 = the hunter, sp+0x54 = its r0, the
+ *    attacker S, stored at 0x178c3c and reloaded into r10 at 0x1793f4; sp+0x44 holds the attack's motion value,
+ *    0x178b54, which the hook read until the rework: Brace never applied, C): 4U 0xbe9550 x0.75 (0xbe96dc) when the
+ *    attacker is frenzied or Apex and the kind is not 29. The rework's Element malus there too: the attack's element
+ *    index at sp+0x18 (0x179280..0x1792cc from attack +0x40's first element bit: 0..4 fire, water, thunder, ice,
+ *    dragon, S; 5 = none, C), s0 already past the hunter's resistance.
+ *  - the rework's maluses, each on the hunter's own machine only (the functions return unless 0x27bcd0(player), C):
+ *    wystone_sharp 0x178418 (the blade hit helper 0x178030 before its only per-hit call of the sharpness change
+ *    0x2ad288(player, r1 = sxth r6, flag): r6 = the cost, < 0 a loss, r5 the hunter; HI_ENTRY's hi[0] is r6, popped
+ *    back: Force x2); wystone_blight 0x2f37f0 (the shared exit of the blight apply 0x2f331c, its one caller the hit
+ *    reaction 0x2f0f20, r9 the player: requests s16 player+0x3238 + 2 i, state 2 bits per element at +0x2850, timers
+ *    f32 +0x28ec / +0x28f4 / +0x28f8 / +0x28fc / +0x2900 set to 900, 3600, 5400 or 7200, C / S: Element x1.25 on a
+ *    timer just set); wystone_heal 0x2a4804 (the heal with recovery skills (player, amount), an item's when its
+ *    return address is in the item-effect function 0x2fafc4..0x2fd2c4, C: Brace x0.5).
  *  - frenzy.c's Apex bounce hooks ask wystone_any_active (the rework; 4U: Drive / Proto); the overcome term: frenzy_hit
  *    asks wystone_hit_take / wystone_overcome_bonus.
  * LDN (S): each machine computes the hits of its own hunter (the handlers run on the attacker's machine) and the
@@ -116,6 +128,11 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define STACK(regs) ((uint8_t *)&(regs)[8])   /* the hooked function's sp: the trampoline pushed 8 words */
 
 #define BRACE_RATE 0.75f        /* 4U 0xbe96dc */
+/* the rework's maluses (header, WYSTONES.md; the maintainer tunes them) */
+#define FORCE_SHARP    2        /* sharpness loss per blade hit */
+#define ELEMENT_TAKEN  1.25f    /* damage of the monster's elemental attacks */
+#define ELEMENT_BLIGHT 1.25f    /* blight length */
+#define BRACE_HEAL     0.5f     /* healing items */
 #define KIND_NO_BRACE 29        /* 4U 0xbe9480: this attack kind skips the multiplier */
 #define FORCE_RATE 1.2f         /* 4U s25 / s27 (0xbea590) */
 #define ELEMENT_RATE 1.2f       /* 4U 0xbeb1f8 */
@@ -480,13 +497,57 @@ int wystone_status_c(uint32_t *regs)
 HI_ENTRY(wystone_brace)
 {
     float *fp = (float *)(void *)(regs - 16);           /* the trampoline's d0..d7: s0 = the damage */
-    void *attacker = *(void **)(STACK(regs) + 0x44);
-    if (regs[R4] == KIND_NO_BRACE || !wystone_active((void *)hi[3], WYSTONE_BRACE) || !frenzy_active(attacker))
-        return 0;
+    void *hunter = (void *)hi[3], *attacker = *(void **)(STACK(regs) + 0x54);
+    if (regs[R4] == KIND_NO_BRACE) return 0;
+    if (FIELD(uint32_t, STACK(regs), 0x18) < 5 && wystone_active(hunter, WYSTONE_ELEMENT)) {
+#ifdef TEST_FRENZY
+        logf("wystone: Element malus: elemental damage taken %d -> %d", (int32_t)fp[0],
+             (int32_t)(fp[0] * ELEMENT_TAKEN));
+#endif
+        fp[0] *= ELEMENT_TAKEN;
+    }
+    if (!wystone_active(hunter, WYSTONE_BRACE) || !frenzy_active(attacker)) return 0;
 #ifdef TEST_FRENZY
     logf("wystone: Brace: damage taken %d -> %d", (int32_t)fp[0], (int32_t)(fp[0] * BRACE_RATE));
 #endif
     fp[0] *= BRACE_RATE;
+    return 0;
+}
+
+HI_ENTRY(wystone_sharp)
+{
+    int32_t cost = (int32_t)hi[0];
+    if (cost >= 0 || !wystone_active((void *)regs[R5], WYSTONE_FORCE)) return 0;
+    ((uint32_t *)hi)[0] = (uint32_t)(cost * FORCE_SHARP);
+    return 0;
+}
+
+HI_ENTRY(wystone_blight)
+{
+    static const uint16_t s_timer[5] = { 0x28ec, 0x28f4, 0x28f8, 0x28fc, 0x2900 };
+    uint8_t *pl = (uint8_t *)hi[3];
+    (void)regs;
+    if (!wystone_active(pl, WYSTONE_ELEMENT)) return 0;
+    for (int i = 0; i < 5; i++) {
+        float *t = &FIELD(float, pl, s_timer[i]);
+        if (FIELD(int16_t, pl, 0x3238 + 2 * i) < 1 || !(FIELD(uint32_t, pl, 0x2850) >> 2 * i & 3) ||
+            (*t != 900.0f && *t != 3600.0f && *t != 5400.0f && *t != 7200.0f))
+            continue;                                   /* no blight set by this hit */
+        logf("wystone: Element malus: blight %d lasts %d -> %d f", i, (int)*t, (int)(*t * ELEMENT_BLIGHT));
+        *t *= ELEMENT_BLIGHT;
+    }
+    return 0;
+}
+
+int wystone_heal_c(uint32_t *regs)
+{
+    uint32_t from = regs[LR] - MAIN_BASE;
+    int32_t v = (int32_t)regs[R1];
+    if (from < 0x2fafc4 || from >= 0x2fd2c4 || !wystone_active((void *)regs[R0], WYSTONE_BRACE)) return 0;
+#ifdef TEST_FRENZY
+    logf("wystone: Brace malus: item heal %d -> %d", v, (int32_t)((float)v * BRACE_HEAL));
+#endif
+    regs[R1] = (uint32_t)(int32_t)((float)v * BRACE_HEAL);
     return 0;
 }
 
