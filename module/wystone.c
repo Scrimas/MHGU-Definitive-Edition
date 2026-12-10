@@ -768,6 +768,26 @@ int wystone_stun_c(uint32_t *regs)
     return 0;
 }
 
+#ifdef TEST_GUNNER_WATCH
+/* test: Force's gunner malus has no site yet (coatings x2): each distinct caller of the pouch remove
+ * 0x19b7fc(mgr, item, count, ..) once (the recoil getters 0x10767c / 0x10f28c are ldrb + bx lr: no hook fits) */
+static int seen_from(uint32_t from)
+{
+    static uint32_t s_from[48];
+    static unsigned s_n;
+    for (unsigned i = 0; i < s_n; i++) if (s_from[i] == from) return 1;
+    if (s_n < sizeof s_from / sizeof s_from[0]) s_from[s_n++] = from;
+    return 0;
+}
+
+int wywatch_remove_c(uint32_t *regs)
+{
+    uint32_t from = regs[LR] - MAIN_BASE;
+    if (!seen_from(from)) logf("wywatch: pouch remove item %u count %d from %x", regs[R1], (int32_t)regs[R2], from);
+    return 0;
+}
+#endif
+
 /* Status malus: the hunter's ailment apply 0x2f38f8(player) at its entry, local only (its one caller, the hit
  * reaction, C): the hit's requests for poison (s16 +0x321e / +0x3220 / +0x3222: ticks), paralysis (+0x3224) and
  * sleep (+0x3228) x1.5 before they apply (S for which ailment each is: their negate skills); build-ups are left */
