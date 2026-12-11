@@ -14,7 +14,8 @@ registry_index = [137, 164]             # GU uses 0..136; the relocated registry
                                         # module/build.py REG_COUNT counts the entries, its cmp_imm needs 8 bits)
 em_number = [89, 255]                   # GU large monsters are ems 1..88 (registry pairs 0x1597ea4); a new variant
                                         # of a GU em is fine too when that (variant << 8 | em) ID is free
-file_ids = [0x10700, 0x1ffff]           # past the game's file-ID table (IDs up to 0x106d0, file_id hook 0x152960)
+file_ids = [0x10700, 0x13fff]           # past the game's file-ID table (IDs up to 0x106d0, file_id hook 0x152960);
+                                        # 0x14000 and up are left to other mods (#84: Magnet Spike's IDs clashed)
 save_index = [105, 111]                 # unused registry slots dummy1..7 (IDs 0x1064..0x106a): save hunt / size arrays;
                                         # all taken: a new monster takes save = "lease" instead (module/save.c)
 name_entry = [105, 249]                 # monsterName GMD entries 'dummy1'..'dummy7': 105..111, then the same names in the

@@ -56,7 +56,7 @@ released, so a mod that uses one of them has to move instead.
 |---|---|
 | Large monster em number | 89 and up, plus variants of GU ems (`variant << 8 \| em`, e.g. Purple Gypceros 0x109) |
 | Monster registry index | 137 and up (GU: 0..136) |
-| File IDs (file-ID table) | 0x10700 to 0x1ffff |
+| File IDs (file-ID table) | 0x10700 to 0x13fff (0x14000 and up are free for other mods) |
 | Items | 2977 to 2990 (GU's DUMMY materials), then appended from 2991 |
 | Decorations | 2889 to 2899 (GU's DUMMY decorations) |
 | Armor | ID 1287 and up (armorSeriesData) |
