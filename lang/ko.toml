@@ -1012,47 +1012,47 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "armorSeriesData.13747" = { text = "먹이를 갈망해 뒤틀리는 갈고리발톱.\r\n홍의 충동과 흑의 광기가\r\n역겨운 만찬이 된다.", en = "f2c2f57d" }
 "armorSeriesData.13748" = { text = "뜨겁고 굶주린 분노. 홍의 광채와 흑의 힘이\r\n하늘을 찢는 포효가 된다.", en = "56e34660" }
 "armorSeriesData.13749" = { text = "정복자가 걸음마다 대지를\r\n태운다. 홍의 열정과\r\n흑의 탐욕이 잿더미 제단을 쌓는다.", en = "bf422b30" }
-"armorSeriesData.13750" = { text = "재기헬름 (4G)", en = "ab3c448f" }
-"armorSeriesData.13751" = { text = "재기메일 (4G)", en = "fe5f35aa" }
-"armorSeriesData.13752" = { text = "재기암 (4G)", en = "2b9d6690" }
-"armorSeriesData.13753" = { text = "재기펄드 (4G)", en = "838e2baf" }
-"armorSeriesData.13754" = { text = "재기그리브 (4G)", en = "2f500f07" }
+"armorSeriesData.13750" = { text = "재기헬름【4U】", en = "ab3c448f" }
+"armorSeriesData.13751" = { text = "재기메일【4U】", en = "fe5f35aa" }
+"armorSeriesData.13752" = { text = "재기암【4U】", en = "2b9d6690" }
+"armorSeriesData.13753" = { text = "재기펄드【4U】", en = "838e2baf" }
+"armorSeriesData.13754" = { text = "재기그리브【4U】", en = "2f500f07" }
 "armorSeriesData.13755" = { text = "재기 소재를 쓴 머리 방어구.\r\n값은 싸지만 튼튼하고 믿음직하다.", en = "82fc7698" }
 "armorSeriesData.13756" = { text = "재기 소재를 쓴 가슴 방어구.\r\n유연한 가죽이 좋은 보호를 해 준다.", en = "f593dc18" }
 "armorSeriesData.13757" = { text = "재기 소재를 쓴 팔 장비.\r\n실용성을 중시해 설계했다.", en = "524f85f2" }
 "armorSeriesData.13758" = { text = "재기 소재를 쓴 허리 방어구.\r\n재기의 아름다운 가죽을 대담하게 살렸다.", en = "0abd1041" }
 "armorSeriesData.13759" = { text = "재기 소재를 쓴 다리 방어구.\r\n높은 기동성을 위해 만들었다.", en = "f6e56e12" }
-"armorSeriesData.13760" = { text = "재기캡 (4G)", en = "e47447ca" }
-"armorSeriesData.13761" = { text = "재기리지스트 (4G)", en = "cd9d1972" }
-"armorSeriesData.13762" = { text = "재기가드 (4G)", en = "26cb5352" }
-"armorSeriesData.13763" = { text = "재기코트 (4G)", en = "e8c8bb0f" }
-"armorSeriesData.13764" = { text = "재기레깅스 (4G)", en = "7ba888fe" }
+"armorSeriesData.13760" = { text = "재기캡【4U】", en = "e47447ca" }
+"armorSeriesData.13761" = { text = "재기리지스트【4U】", en = "cd9d1972" }
+"armorSeriesData.13762" = { text = "재기가드【4U】", en = "26cb5352" }
+"armorSeriesData.13763" = { text = "재기코트【4U】", en = "e8c8bb0f" }
+"armorSeriesData.13764" = { text = "재기레깅스【4U】", en = "7ba888fe" }
 "armorSeriesData.13765" = { text = "재기 소재를 쓴 머리 방어구.\r\n고글이 사수의 눈을 지켜 준다.", en = "bfcc90f7" }
 "armorSeriesData.13766" = { text = "재기 소재를 쓴 가슴 방어구.\r\n두꺼운 가죽이 충격을 잘 막아 준다.", en = "933c736a" }
 "armorSeriesData.13767" = { text = "재기 소재를 쓴 보호 장갑.\r\n두 손의 정밀한 동작이 편하게 설계했다.", en = "adcf5adf" }
 "armorSeriesData.13768" = { text = "재기 소재를 쓴 허리 방어구.\r\n화려한 무늬가 눈길을 끈다.", en = "ceb5a941" }
 "armorSeriesData.13769" = { text = "재기 소재를 쓴 다리 방어구.\r\n충격을 지면으로 분산하도록 설계했다.", en = "968133bc" }
-"armorSeriesData.13770" = { text = "재기S헬름 (4G)", en = "2101c7fe" }
-"armorSeriesData.13771" = { text = "재기S메일 (4G)", en = "8d19efbb" }
-"armorSeriesData.13772" = { text = "재기S암 (4G)", en = "945da056" }
-"armorSeriesData.13773" = { text = "재기S펄드 (4G)", en = "71acf127" }
-"armorSeriesData.13774" = { text = "재기S그리브 (4G)", en = "388d86b3" }
+"armorSeriesData.13770" = { text = "재기S헬름【4U】", en = "2101c7fe" }
+"armorSeriesData.13771" = { text = "재기S메일【4U】", en = "8d19efbb" }
+"armorSeriesData.13772" = { text = "재기S암【4U】", en = "945da056" }
+"armorSeriesData.13773" = { text = "재기S펄드【4U】", en = "71acf127" }
+"armorSeriesData.13774" = { text = "재기S그리브【4U】", en = "388d86b3" }
 "armorSeriesData.13775" = { text = "재기 소재를 쓴 머리 방어구.\r\n믿음직한 양질의 방어력을 제공한다.", en = "bd26fdca" }
 "armorSeriesData.13776" = { text = "재기 소재를 쓴 가슴 방어구.\r\n유연한 가죽이 좋은 보호를 해 준다.", en = "f593dc18" }
 "armorSeriesData.13777" = { text = "재기 소재를 쓴 팔 장비.\r\n실용성을 중시해 설계했다.", en = "524f85f2" }
 "armorSeriesData.13778" = { text = "재기 소재를 쓴 허리 방어구.\r\n재기의 아름다운 가죽을 대담하게 살렸다.", en = "0abd1041" }
 "armorSeriesData.13779" = { text = "재기 소재를 쓴 다리 방어구.\r\n높은 기동성을 위해 만들었다.", en = "f6e56e12" }
-"armorSeriesData.13780" = { text = "재기S캡 (4G)", en = "b88eee81" }
-"armorSeriesData.13781" = { text = "재기S리지스트 (4G)", en = "07c91cfd" }
-"armorSeriesData.13782" = { text = "재기S가드 (4G)", en = "4fb8a1d0" }
-"armorSeriesData.13783" = { text = "재기S코트 (4G)", en = "19bc4d61" }
-"armorSeriesData.13784" = { text = "재기S레깅스 (4G)", en = "f20aaf5a" }
+"armorSeriesData.13780" = { text = "재기S캡【4U】", en = "b88eee81" }
+"armorSeriesData.13781" = { text = "재기S리지스트【4U】", en = "07c91cfd" }
+"armorSeriesData.13782" = { text = "재기S가드【4U】", en = "4fb8a1d0" }
+"armorSeriesData.13783" = { text = "재기S코트【4U】", en = "19bc4d61" }
+"armorSeriesData.13784" = { text = "재기S레깅스【4U】", en = "f20aaf5a" }
 "armorSeriesData.13785" = { text = "재기 소재를 쓴 머리 방어구.\r\n고글이 사수의 눈을 지켜 준다.", en = "bfcc90f7" }
 "armorSeriesData.13786" = { text = "재기 소재를 쓴 가슴 방어구.\r\n두꺼운 가죽이 충격을 잘 막아 준다.", en = "933c736a" }
 "armorSeriesData.13787" = { text = "재기 소재를 쓴 보호 장갑.\r\n두 손의 정밀한 동작이 편하게 설계했다.", en = "adcf5adf" }
 "armorSeriesData.13788" = { text = "재기 소재를 쓴 허리 방어구.\r\n화려한 무늬가 눈길을 끈다.", en = "ceb5a941" }
 "armorSeriesData.13789" = { text = "재기 소재를 쓴 다리 방어구.\r\n충격을 지면으로 분산하도록 설계했다.", en = "968133bc" }
-"armorSeriesData.13790" = { text = "재기페이크 (4G)", en = "1cdebb15" }
+"armorSeriesData.13790" = { text = "재기페이크【4U】", en = "1cdebb15" }
 "armorSeriesData.13791" = { text = "(없음)", en = "9f3b7822" }
 "armorSeriesData.13792" = { text = "(없음)", en = "9f3b7822" }
 "armorSeriesData.13793" = { text = "(없음)", en = "9f3b7822" }
@@ -1067,21 +1067,21 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "armorSeriesData.13802" = { text = "스타나이트암", en = "2481e599" }
 "armorSeriesData.13803" = { text = "스타나이트코일", en = "d149bea8" }
 "armorSeriesData.13804" = { text = "스타나이트그리브", en = "cfa4ed10" }
-"armorSeriesData.13805" = { text = "USJ 모험에 나서는 이를 위해 특별히\r\n만든 머리 방어구. 생동감 넘치는\r\n곡선으로 친구들을 매료시켜라!", en = "ca77cf69" }
-"armorSeriesData.13806" = { text = "USJ의 마법 같은 빛으로 만든 갑옷.\r\n이걸 입고 새로운 발견으로\r\n가득한 여행을 떠나라.", en = "661ef64a" }
-"armorSeriesData.13807" = { text = "USJ의 마법 같은 빛으로 만든 팔 장비.\r\n손끝마다 수백만 개의 꿈이 숨어 있다.", en = "4534a286" }
-"armorSeriesData.13808" = { text = "USJ의 마법 같은 빛으로 만든 허리 장비.\r\n마치 하늘을 춤추듯 날아오르는 모습이다.", en = "057bdf40" }
-"armorSeriesData.13809" = { text = "USJ의 마법 같은 빛으로 만든 다리 장비.\r\n걸음마다 놀라움과 흥분을 퍼뜨린다.", en = "4134939c" }
+"armorSeriesData.13805" = { text = "USJ의 빛의 마법이 낳은 머리\r\n장비. 머리에 투구를 쓰는 순간\r\n미지의 모험의 문이 열린다.", en = "ca77cf69" }
+"armorSeriesData.13806" = { text = "USJ의 빛의 마법이 낳은 몸통\r\n장비. 갑옷을 두른 자에게 놀라운\r\n발견으로 가득 찬 여정을 약속한다.", en = "661ef64a" }
+"armorSeriesData.13807" = { text = "USJ의 빛의 마법이 낳은 팔\r\n장비. 수천만의 꿈을 끌어안은\r\n부드러운 빛이 손끝에 깃든다.", en = "4534a286" }
+"armorSeriesData.13808" = { text = "USJ의 빛의 마법이 낳은 허리\r\n장비. 섬세한 조각은 하늘을 춤\r\n추는 듯한 경쾌한 궤적을 비춘다.", en = "057bdf40" }
+"armorSeriesData.13809" = { text = "USJ의 빛의 마법이 낳은 다리\r\n장비. 한걸음마다 놀라움과 감동의\r\n꿈의 세계가 상냥하게 퍼진다.", en = "4134939c" }
 "armorSeriesData.13810" = { text = "스타나이트캡", en = "985740f3" }
 "armorSeriesData.13811" = { text = "스타나이트리지스트", en = "9721ebde" }
 "armorSeriesData.13812" = { text = "스타나이트가드", en = "d423a874" }
 "armorSeriesData.13813" = { text = "스타나이트코트", en = "e0e0d75d" }
 "armorSeriesData.13814" = { text = "스타나이트레깅스", en = "746eb320" }
-"armorSeriesData.13815" = { text = "USJ의 마법 같은 꿈으로 만든 모자.\r\n이것을 쓰면 별들이 행운을 가져다준다.", en = "4625fc70" }
-"armorSeriesData.13816" = { text = "USJ의 마법 같은 꿈으로 만든 경량 방어구.\r\n사냥할 때마다 소중한 추억이 된다.", en = "5412b4b2" }
-"armorSeriesData.13817" = { text = "USJ의 마법 같은 꿈으로 만든 팔 장비.\r\n손바닥에 별을 쥔 듯 반짝인다.", en = "956c417f" }
-"armorSeriesData.13818" = { text = "USJ의 마법 같은 꿈으로 만든 허리 장비.\r\n날개를 펼친 우아한 백조를 닮았다.", en = "4c450ef3" }
-"armorSeriesData.13819" = { text = "USJ의 마법 같은 꿈으로 만든 다리 장비.\r\n별들이 착용자를 빛의 세계로 이끈다.", en = "e4b73107" }
+"armorSeriesData.13815" = { text = "USJ의 꿈의 마법이 낳은 머리\r\n장비. 머리에 투구를 쓰는 순간\r\n수많은 별이 축복을 준다.", en = "4625fc70" }
+"armorSeriesData.13816" = { text = "USJ의 꿈의 마법이 낳은 몸통\r\n장비. 갑옷에 새기는 것은 감동과\r\n흥분에 휩싸인 소중한 추억.", en = "5412b4b2" }
+"armorSeriesData.13817" = { text = "USJ의 꿈의 마법이 낳은 팔\r\n장비. 빛나는 별들을 잡은 듯한\r\n눈부신 빛이 사람을 매료시킨다.", en = "956c417f" }
+"armorSeriesData.13818" = { text = "USJ의 꿈의 마법이 낳은 허리\r\n장비. 우아하고 아름다운 장식은\r\n백조의 환상을 보는 듯하다.", en = "4c450ef3" }
+"armorSeriesData.13819" = { text = "USJ의 꿈의 마법이 낳은 다리\r\n장비. 별의 인도로 내디딘 곳은\r\n찬연히 빛나는 빛의 세계.", en = "e4b73107" }
 "armorSeriesData.13820" = { text = "페코헬름", en = "c97358de" }
 "armorSeriesData.13821" = { text = "페코메일", en = "07efab17" }
 "armorSeriesData.13822" = { text = "페코암", en = "ac3f520f" }
@@ -1665,9 +1665,9 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "itemData.6450" = { text = "거대증표G", en = "77070681" }
 "itemData.6451" = { text = "대장로전에서 여러 차례 큰 공을 세운 이에게\r\n수여하는 증표.\r\n가공점에서 사용할 수 있다.", en = "4e7df87f" }
 "itemData.6452" = { text = "원더풀 패스", en = "ab54ce7d" }
-"itemData.6453" = { text = "USJ의 1일 이용권.\r\n독특한 검을 만드는 데\r\n사용할 수 있다.", en = "1c009f42" }
+"itemData.6453" = { text = "USJ의 1일 패스.\r\n독특한 검을 만드는 데\r\n사용할 수 있다.", en = "1c009f42" }
 "itemData.6454" = { text = "스페셜 패스", en = "e5c34d69" }
-"itemData.6455" = { text = "USJ의 1일 이용권.\r\n독특한 방어구를 만드는 데\r\n사용할 수 있다.", en = "839bd200" }
+"itemData.6455" = { text = "USJ의 1일 패스.\r\n독특한 방어구를 만드는 데\r\n사용할 수 있다.", en = "839bd200" }
 "itemData.6456" = { text = "채조의 비늘", en = "abde232f" }
 "itemData.6457" = { text = "선명한 깃털에 가려진 비늘.\r\n다리 쪽을 보면\r\n찾기 쉽다.", en = "ea0c75cd" }
 "itemData.6458" = { text = "채조의 비늘+", en = "725190a2" }
@@ -1706,27 +1706,27 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "itemData.6491" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n두드리면 전기를 내뿜는다.", en = "b12ea3f0" }
 "itemData.6492" = { text = "고압 전격석", en = "6389696f" }
 "itemData.6493" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n높은 전압의 출력에 주의.", en = "bda4f92c" }
-"otArmorData.2108" = { text = "스파르타냥 헬름", en = "702638e8" }
-"otArmorData.2109" = { text = "스파르타냥 메일", en = "9c7068a4" }
+"otArmorData.2108" = { text = "스파르타 고양이헬름", en = "702638e8" }
+"otArmorData.2109" = { text = "스파르타 고양이메일", en = "9c7068a4" }
 "otArmorData.2110" = { text = "왕을 지키는 기사가 쓰는 정통 머리 방어구.\r\n착용자에게 용기와 영예를 준다.", en = "36751cfc" }
 "otArmorData.2111" = { text = "왕을 지키는 기사가 입는 정통 몸통 방어구.\r\n악당의 공격을 막아 낸다.", en = "9fb65b50" }
-"otArmorData.2112" = { text = "올림피아냥 헬름", en = "0974505f" }
-"otArmorData.2113" = { text = "올림피아냥 메일", en = "b11fc9e3" }
+"otArmorData.2112" = { text = "올림피아 고양이헬름", en = "0974505f" }
+"otArmorData.2113" = { text = "올림피아 고양이메일", en = "b11fc9e3" }
 "otArmorData.2114" = { text = "왕을 지키는 기사가 쓰는 정통 머리 방어구.\r\n착용자에게 용기와 영예를 준다.", en = "36751cfc" }
 "otArmorData.2115" = { text = "왕을 지키는 기사가 입는 정통 몸통 방어구.\r\n악당의 공격을 막아 낸다.", en = "9fb65b50" }
-"otArmorData.2116" = { text = "모노블로S냥 헬름", en = "c3c23cdf" }
-"otArmorData.2117" = { text = "모노블로S냥 메일", en = "f3b8205b" }
+"otArmorData.2116" = { text = "모노블로S 고양이헬름", en = "c3c23cdf" }
+"otArmorData.2117" = { text = "모노블로S 고양이메일", en = "f3b8205b" }
 "otArmorData.2118" = { text = "하늘을 향한 진홍의 뿔은 태어나는 전설의\r\n상징. 털에 걸리지 않게 조심.", en = "ec7efc77" }
 "otArmorData.2119" = { text = "모노블로스 소재의 갑옷.\r\n장난꾸러기 동반자도\r\n수렵 역사에 발자국을 남기게 해 준다.", en = "776937fa" }
-"otArmorData.2120" = { text = "고그S냥 중압", en = "f5bd3c80" }
-"otArmorData.2121" = { text = "고그S냥 감옥", en = "7cb474b6" }
+"otArmorData.2120" = { text = "고그S 고양이중압", en = "f5bd3c80" }
+"otArmorData.2121" = { text = "고그S 고양이감옥", en = "7cb474b6" }
 "otArmorData.2122" = { text = "심연에서 깨어난 소녀의 슬픔.\r\n어둠 속에는 싸늘한 미소뿐.", en = "7b40fe00" }
 "otArmorData.2123" = { text = "어둠에 갇힌 비참한 영혼이\r\n깨워질 순간을 영원히 기다린다.", en = "8e5b6852" }
-"otWeaponData.1018" = { text = "스파르타냥 랜스", en = "f243c063" }
+"otWeaponData.1018" = { text = "스파르타 고양이랜스", en = "f243c063" }
 "otWeaponData.1019" = { text = "기사의 랜스를 본뜬\r\n동반자용 긴 창. 쥐기만 해도\r\n동반자는 자부심에 가득 찬다.", en = "d8c4d552" }
-"otWeaponData.1020" = { text = "올림피아냥 랜스", en = "47400bed" }
+"otWeaponData.1020" = { text = "올림피아 고양이랜스", en = "47400bed" }
 "otWeaponData.1021" = { text = "기사의 랜스를 본뜬\r\n동반자용 긴 창. 쥐기만 해도\r\n동반자는 자부심에 가득 찬다.", en = "d8c4d552" }
-"otWeaponData.1022" = { text = "모노블로S냥 랜스", en = "f36bf469" }
+"otWeaponData.1022" = { text = "모노블로S 고양이랜스", en = "f36bf469" }
 "otWeaponData.1023" = { text = "전설의 영웅이 토벌한\r\n모노블로스의 뿔로 만든\r\n긍지의 긴 창.", en = "64034169" }
 "otWeaponData.1024" = { text = "마묘의 사슬", en = "09c7cfe6" }
 "otWeaponData.1025" = { text = "처형인의 무기.\r\n죄수의 비명이\r\n깊은 어둠 속에서 울린다.", en = "fa286e18" }
@@ -1742,13 +1742,13 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "questMessage.129" = { text = "모래 평원", en = "fefc7488" }
 "questMessage.130" = { text = "수몰된 숲", en = "c919dff3" }
 "questMessage.131" = { text = "화산", en = "8ea2c5b5" }
-"skillData.656" = { text = "속성해방", en = "a06174c2" }
+"skillData.656" = { text = "비기", en = "a06174c2" }
 "skillData.657" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화한다.", en = "546db951" }
-"skillData.658" = { text = "잠재속성 각성", en = "d17c35cf" }
+"skillData.658" = { text = "각성", en = "d17c35cf" }
 "skillData.659" = { text = "속성이 없는 일부 무기에 잠든\r\n속성을 해방하는 스킬.", en = "fa7e5648" }
-"skillTypeData.412" = { text = "속성해방", en = "d60d2102" }
+"skillTypeData.412" = { text = "비전", en = "d60d2102" }
 "skillTypeData.413" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화하는 스킬.", en = "b0de1f55" }
-"skillTypeData.414" = { text = "잠재속성", en = "d5a59fcd" }
+"skillTypeData.414" = { text = "속성해방", en = "d5a59fcd" }
 "skillTypeData.415" = { text = "속성이 없는 일부 무기에 잠든\r\n속성을 해방하는 스킬.", en = "fa7e5648" }
 "weapon00MsgData.822" = { text = "비탄의 비석", en = "d972cb08" }
 "weapon00MsgData.823" = { text = "괴이한 고독은 명계의 어둠에 떨어져\r\n다시는 누구에게도 기억되지 않는다.", en = "f42f3be2" }
@@ -2351,11 +2351,11 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon01MsgData.1096" = { text = "레벨리오르나이프", en = "4806cdb5" }
 "weapon01MsgData.1097" = { text = "상질의 자홍색 가죽 덕에 마치 손에서\r\n태어난 듯 착 붙는 검.", en = "d58017be" }
 "weapon01MsgData.1098" = { text = "스타나이트 소드", en = "7959ac77" }
-"weapon01MsgData.1099" = { text = "빛과 꿈의 마법으로\r\n벼려 낸 검. 휘두를 때마다\r\n푸른 유성이 흩날리는 듯하다.", en = "eed2714b" }
+"weapon01MsgData.1099" = { text = "빛과 꿈의 마법을 품은 한손검.\r\n유성과 같은 푸른 궤적은 기적을\r\n믿는 마음과 마음을 잇는 열쇠.", en = "eed2714b" }
 "weapon01MsgData.1100" = { text = "스타나이트 소드", en = "7959ac77" }
-"weapon01MsgData.1101" = { text = "빛과 꿈의 마법으로\r\n벼려 낸 검. 휘두를 때마다\r\n푸른 유성이 흩날리는 듯하다.", en = "eed2714b" }
+"weapon01MsgData.1101" = { text = "빛과 꿈의 마법을 품은 한손검.\r\n유성과 같은 푸른 궤적은 기적을\r\n믿는 마음과 마음을 잇는 열쇠.", en = "eed2714b" }
 "weapon01MsgData.1102" = { text = "스타나이트 소드", en = "7959ac77" }
-"weapon01MsgData.1103" = { text = "빛과 꿈의 마법으로\r\n벼려 낸 검. 휘두를 때마다\r\n푸른 유성이 흩날리는 듯하다.", en = "eed2714b" }
+"weapon01MsgData.1103" = { text = "빛과 꿈의 마법을 품은 한손검.\r\n유성과 같은 푸른 궤적은 기적을\r\n믿는 마음과 마음을 잇는 열쇠.", en = "eed2714b" }
 "weapon01MsgData.1104" = { text = "본토마호크", en = "4a5d400a" }
 "weapon01MsgData.1105" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
 "weapon01MsgData.1106" = { text = "본토마호크+", en = "e8549881" }
@@ -5154,20 +5154,20 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon14MsgData.605" = { text = "불꽃에서 태양으로 변한 도끼.\r\n만물을 정화하고 모두를 조아리게 한다.", en = "30f78416" }
 
 [items]
-"2889.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2889.name" = { text = "각성주【1】", en = "e5d41168" }
-"2890.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2890.name" = { text = "각성주【2】", en = "7bbab1e5" }
-"2891.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2891.name" = { text = "각성주【3】", en = "ef065762" }
-"2892.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2892.name" = { text = "진각성주【3】", en = "40c59f40" }
-"2893.desc" = { text = "잠재속성 스킬을 강화하는 장식품.", en = "21dc7ffc" }
-"2893.name" = { text = "잠재주【2】", en = "1e02e21a" }
-"2894.desc" = { text = "잠재속성 스킬을 강화하는 장식품.", en = "21dc7ffc" }
-"2894.name" = { text = "잠재주【3】", en = "014d085b" }
-"2895.desc" = { text = "잠재속성 스킬을 강화하는 장식품.", en = "21dc7ffc" }
-"2895.name" = { text = "진잠재주【3】", en = "2e2d88ac" }
+"2889.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2889.name" = { text = "비전주【1】", en = "e5d41168" }
+"2890.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2890.name" = { text = "비전주【2】", en = "7bbab1e5" }
+"2891.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2891.name" = { text = "비전주【3】", en = "ef065762" }
+"2892.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2892.name" = { text = "진비전주【3】", en = "40c59f40" }
+"2893.desc" = { text = "속성해방 스킬을 강화하는 장식품.", en = "21dc7ffc" }
+"2893.name" = { text = "해방주【2】", en = "1e02e21a" }
+"2894.desc" = { text = "속성해방 스킬을 강화하는 장식품.", en = "21dc7ffc" }
+"2894.name" = { text = "각성주【3】", en = "014d085b" }
+"2895.desc" = { text = "속성해방 스킬을 강화하는 장식품.", en = "21dc7ffc" }
+"2895.name" = { text = "진각성주【3】", en = "2e2d88ac" }
 "2977.desc" = { text = "비늘 틈새에서 초중질용골기름이 끊임없이 배어 나와,\r\n비늘 전체가 기름으로 뒤덮여 있다.", en = "96c0526a" }
 "2977.name" = { text = "거극룡의 요새비늘", en = "b2a53ac4" }
 "2978.desc" = { text = "수많은 무기가 박혀 있는 갑각.\r\n그 하나하나가 목숨을 빼앗으려다\r\n실패한 자들의 흔적이다.", en = "7dc1c827" }
@@ -5198,97 +5198,97 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "2990.name" = { text = "호교의 억센칼꼬리", en = "406aa94d" }
 
 [quests]
-"1010001.client" = { text = "황금빛 달의 여인", en = "dab80c83" }
-"1010001.desc" = { text = "USJ가 선사하는 가장 짜릿하고\r\n역동적인 쇼, 「와일드 화염\r\n라이브」! 베어 가르는 칼날!\r\n눈이 멀 듯한 속도의 작열하는\r\n화염! 사상 최고의 수렵을\r\n직접 느껴 보세요!", en = "cb60a846" }
+"1010001.client" = { text = "골드루나 장비의 여성", en = "dab80c83" }
+"1010001.desc" = { text = "USJ가 보내드리는 지금 가장\r\nTHRILLING하고 DYNAMIC한\r\nSHOW가, 이 THE FLAMES\r\nOF WILDS LIVE다!\r\n덮쳐오는 칼! 초고속으로\r\n다가오는 작염! 사상 최고의\r\nHUNTING SHOW를 체감해보자!", en = "cb60a846" }
 "1010001.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010001.obj" = { text = "디노발드 1마리 수렵", en = "cb61cf41" }
 "1010001.other" = { text = "리노프로스\r\n마카오", en = "28e147d2" }
 "1010001.sub" = { text = "도스마카오 1마리 수렵", en = "10849508" }
-"1010001.title" = { text = "USJ: 거대 디노발드 격돌", en = "04d0ae3c" }
-"1010002.client" = { text = "의욕 없는 알", en = "d5a6809b" }
-"1010002.desc" = { text = "내일도 일해야 해? 귀찮아. 가기\r\n싫어…… 하아…… 응? 다른 알이랑\r\n바꿔치기하면 아무도 모르지 않을까?\r\n나 혹시 천재? 좋아, 아무 알이나\r\n하나 가져와. 난 여기서\r\n뒹굴고 있을게.", en = "cbcd59ee" }
+"1010001.title" = { text = "USJ: 거대 참룡과의 격투", en = "04d0ae3c" }
+"1010002.client" = { text = "나른해 보이는 달걀", en = "d5a6809b" }
+"1010002.desc" = { text = "내일 일, 나른해서 가고 싶지\r\n않다구~ 하아아아아~~\r\n…응？ 다른 달걀하고 바뀌면\r\n안 들키지 않냐고? 천재적인\r\n발상인데? 그럼, 뭔가\r\n적당한 달걀을 가지고 와 줘~\r\n헬렐레하며 기다리고 있겠슴~다.", en = "cbcd59ee" }
 "1010002.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
-"1010002.obj" = { text = "비룡의 알 3개 납품", en = "56884184" }
+"1010002.obj" = { text = "용의 알 3개 납품", en = "56884184" }
 "1010002.other" = { text = "리노프로스\r\n마카오", en = "28e147d2" }
 "1010002.sub" = { text = "디노발드의 꼬리 절단", en = "220f11a8" }
-"1010002.title" = { text = "산리오: 뒹굴뒹굴하자", en = "49c933f5" }
-"1010003.client" = { text = "신참 파트너 헌터", en = "0265e6d8" }
-"1010003.desc" = { text = "몬스터와 친구가 되어\r\n함께 수렵한다. 그게 바로 파트너\r\n수렵! 리오레우스와 친해지려고\r\n했는데 화만 나게 한 것 같아!\r\n그러니까 헌터님, 저 녀석들 좀\r\n어떻게 해 주세요!", en = "9e563270" }
+"1010002.title" = { text = "산리오: 한 번 헬렐레 해보자", en = "49c933f5" }
+"1010003.client" = { text = "신참 동료 헌터", en = "0265e6d8" }
+"1010003.desc" = { text = "몬스터를 동료로 삼아 사냥을\r\n한다, 그게 공동 사냥이야!\r\n그래서, 화룡을 동료로 하려고\r\n생각했었는데, 역으로 화나게\r\n해버린 모양이야!\r\n그런 이유로 헌터 씨, \r\n놈들을 어떻게 좀 해 달라고!", en = "9e563270" }
 "1010003.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010003.obj" = { text = "리오레우스 3마리 수렵", en = "f5c255ad" }
 "1010003.other" = { text = "아프토노스\r\n람포스", en = "16958eff" }
 "1010003.sub" = { text = "없음", en = "6eef6648" }
-"1010003.title" = { text = "캡콤: 불타는 혼", en = "4ffebc93" }
-"1010005.client" = { text = "황금빛 달의 여인", en = "dab80c83" }
-"1010005.desc" = { text = "USJ가 선사하는 가장 환상적이고\r\n짜릿한 쇼, 「환영의 더블\r\n론도」! 키린이 자아내는 춤은\r\n너무나 아름답고 격렬해서\r\n온몸이 저릿해질 거예요!", en = "ced1aec2" }
+"1010003.title" = { text = "캡콤: 타오르는 스피리츠", en = "4ffebc93" }
+"1010005.client" = { text = "골드루나 장비의 여성", en = "dab80c83" }
+"1010005.desc" = { text = "USJ가 보내드리는 지금 가장\r\nFANTASTIC하고 EXCITING한\r\nSHOW가, 이 DOUBLE RONDO\r\nOF ILLUSION이다!\r\n환수가 만들어내는, 아름답고\r\n격렬한 춤을 짜릿하게 즐겨보자!", en = "ced1aec2" }
 "1010005.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010005.obj" = { text = "키린 2마리 토벌", en = "ef92a8ba" }
 "1010005.other" = { text = "없음", en = "6eef6648" }
 "1010005.sub" = { text = "없음", en = "6eef6648" }
-"1010005.title" = { text = "USJ: 두 환영의 론도", en = "e5fe8a50" }
-"1010113.client" = { text = "황금빛 달의 여인", en = "dab80c83" }
-"1010113.desc" = { text = "USJ가 선사하는 가장 화려하고\r\n아름다운 쇼, 「엑설런트 드림\r\n댄스 퍼레이드」! 매혹적인 춤과\r\n화려한 환영의 행진! 무대 위의\r\n두 미녀를 절대 놓치지\r\n마세요!", en = "9ce7cf96" }
+"1010005.title" = { text = "USJ: 현혹하는 ２마리의 왈츠", en = "e5fe8a50" }
+"1010113.client" = { text = "골드루나 장비의 여성", en = "dab80c83" }
+"1010113.desc" = { text = "USJ가 보내드리는 지금 가장\r\nGORGEOUS하고 BEAUTIFUL한\r\nSHOW가, 이 EXCELLENT\r\nDREAM DANCE PARADE다!\r\n요염한 춤과 화려한 환상의\r\nPARADE! 아름다운 2마리의\r\n무대를 결코 놓치지 말라고!", en = "9ce7cf96" }
 "1010113.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010113.obj" = { text = "모든 대형 몬스터 수렵", en = "573b7355" }
 "1010113.other" = { text = "없음", en = "6eef6648" }
 "1010113.sub" = { text = "탑승에 의한 다운을 2회 성공", en = "74394d55" }
-"1010113.title" = { text = "USJ: 화려한 춤", en = "644e64fb" }
-"1010114.client" = { text = "은빛 태양의 남자", en = "23d2b173" }
-"1010114.desc" = { text = "USJ가 선사하는 가장 광란의\r\n위대한 쇼, 「몬스터의 분노\r\n라이브」! 흥분한 두 마리의\r\n총공격! 번개와 화염의 춤!\r\n지금껏 없던 전율이\r\n당신을 기다립니다!", en = "ab0de06e" }
+"1010113.title" = { text = "USJ: 현란하고 화려한 춤을", en = "644e64fb" }
+"1010114.client" = { text = "실버솔 장비의 남성", en = "23d2b173" }
+"1010114.desc" = { text = "USJ가 보내드리는 지금 가장\r\nCRAZY하고 GREAT한 SHOW가,\r\n이 RAGE OF THE\r\nMONSTERS LIVE다!\r\n영맹해진 2마리의 장절한 맹공!\r\n전광과 화염이 만들어 내는 연무!\r\n유례없는 흥분이 자넬 기다린다!", en = "ab0de06e" }
 "1010114.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010114.obj" = { text = "모든 대형 몬스터 수렵", en = "573b7355" }
 "1010114.other" = { text = "없음", en = "6eef6648" }
 "1010114.sub" = { text = "탑승에 의한 다운을 3회 성공", en = "f75a86a1" }
-"1010114.title" = { text = "USJ: 전격과 화염 해방", en = "0359fc66" }
-"1010115.client" = { text = "은빛 태양의 남자", en = "23d2b173" }
-"1010115.desc" = { text = "USJ가 선사하는 가장 짜릿하고\r\n극한의 어트랙션, 「블레이즈\r\n댄스 비트」! 압도적인 냉기와\r\n열기! 멈출 틈 없는 사상 최초의\r\n엔터테인먼트에\r\n함께하세요!", en = "3bf733f8" }
+"1010114.title" = { text = "USJ: 영뢰와 맹염", en = "0359fc66" }
+"1010115.client" = { text = "실버솔 장비의 남성", en = "23d2b173" }
+"1010115.desc" = { text = "USJ가 보내드리는 지금 가장\r\nTHRILLING하며 EXTREME한\r\nATTRACTION이,\r\nBLAZE DANCE BEAT다!\r\n압도적인 극한과 작열!\r\n사상 최초 ENTERTAINMENT의\r\n연속에 자네도 참가하라고!", en = "3bf733f8" }
 "1010115.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010115.obj" = { text = "모든 대형 몬스터 수렵", en = "573b7355" }
 "1010115.other" = { text = "없음", en = "6eef6648" }
 "1010115.sub" = { text = "탑승에 의한 다운을 3회 성공", en = "f75a86a1" }
-"1010115.title" = { text = "USJ: 얼음과 불꽃의 꿈", en = "c560d399" }
-"1010116.client" = { text = "토막 세계의 여주인공", en = "f0673678" }
-"1010116.desc" = { text = "큰 물고기가 화가 나서\r\n다른 물고기들이 모두 겁먹었어……\r\n이대로면 하나도 남김없이\r\n사라져 버릴 거야! 제발\r\n모두를 도와줘! 맛있는 토막을\r\n준비해 둘게……", en = "c7f5b4e5" }
+"1010115.title" = { text = "USJ: 극한과 작열의 DREAM", en = "c560d399" }
+"1010116.client" = { text = "키리미 세계의 히로인", en = "f0673678" }
+"1010116.desc" = { text = "커다란 물고기가 화내고 있어서,\r\n다른 물고기가 떨고 있어요….\r\n이대로는, 물고기가 모두\r\n없어지게 되버려…!\r\n부탁해요, 모두를 구해 줘요…!\r\n맛있는 키리미를 준비하고\r\n기다릴테니까….", en = "c7f5b4e5" }
 "1010116.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010116.obj" = { text = "가노토토스 1마리 수렵", en = "bc9999dc" }
 "1010116.other" = { text = "아프토노스\r\n재기", en = "fdfc4922" }
 "1010116.sub" = { text = "가노토토스의 머리와\r\n등지느러미 파괴", en = "c712d4f0" }
-"1010116.title" = { text = "산리오: 물고기를 구해라!", en = "f7c133ac" }
+"1010116.title" = { text = "산리오: 물고기들을 구해라!", en = "f7c133ac" }
 "1010117.client" = { text = "어느 교관", en = "ccbb6b1d" }
-"1010117.desc" = { text = "나다, 교관이다! 이번에는 발키리의\r\n전설을 바탕으로 한 특별 훈련을\r\n실시한다! 땅과 하늘을 누비던\r\n그녀들처럼 어떤 상황에서도\r\n수렵해라! 성공하면 특별한\r\n아이템은 네 것이다!", en = "b6a66a88" }
+"1010117.desc" = { text = "이 몸이다, 교관이다. 이번엔\r\n어떤 싸우는 소녀의 전설에 의거한\r\n특별훈련을 하도록 하지!\r\n하늘과 땅을 자유롭게 휘저으며\r\n싸우는 소녀처럼, 네놈도 다양한\r\n상황에서의 수렵에 임하는 거다!\r\n성공하면, 특별한 아이템을 주마!", en = "b6a66a88" }
 "1010117.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010117.obj" = { text = "모든 대형 몬스터 수렵", en = "573b7355" }
 "1010117.other" = { text = "없음", en = "6eef6648" }
 "1010117.sub" = { text = "없음", en = "6eef6648" }
-"1010117.title" = { text = "마크로스 델타: 새로운 발키리", en = "ec233a99" }
-"1010169.client" = { text = "지옥불의 타천사", en = "6a92688e" }
-"1010169.desc" = { text = "어이, 가축! 난 세상에서 제일\r\n쿨하고 핫한 존재여야 하는데\r\n빙해에 더 쿨한 몬스터가\r\n있다고?! 한판 붙자! ……라고\r\n하고 싶지만 추운 건 질색이야……\r\n네가 대신 수렵해 와!", en = "f64b6275" }
+"1010117.title" = { text = "마크로스Δ: 싸우는 소녀들", en = "ec233a99" }
+"1010169.client" = { text = "홍련의 타천사닷!", en = "6a92688e" }
+"1010169.desc" = { text = "이봐 가축들! 세계에서 내가\r\n가장 멋있고 인기 많을 텐데\r\n빙해에 나보다 멋진 몬스터가\r\n있다고 하잖아! 승부다!라고\r\n생각했는데, 나 사실 추운 곳은\r\n싫어해서 말이지…\r\n대신에 수렵해줘!", en = "f64b6275" }
 "1010169.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010169.obj" = { text = "벨리오로스 1마리 수렵", en = "7c0ddfee" }
 "1010169.other" = { text = "포포\r\n스쿠아길", en = "58efb5a2" }
 "1010169.sub" = { text = "탑승에 의한 다운을 2회 성공", en = "74394d55" }
-"1010169.title" = { text = "산리오: 지옥불의 포옹", en = "ee9c3ac8" }
-"1010173.client" = { text = "은빛 태양의 남자", en = "23d2b173" }
-"1010173.desc" = { text = "USJ가 선사하는 가장 멋지고\r\n특별한 쇼, 「유성의 스피드」!\r\n상상을 뛰어넘는 속도로\r\n펼쳐지는 고공 수렵 쇼를\r\n지켜보세요!", en = "dcc48be9" }
+"1010169.title" = { text = "산리오: 홍련의 불꽃에 안겨", en = "ee9c3ac8" }
+"1010173.client" = { text = "실버솔 장비의 남성", en = "23d2b173" }
+"1010173.desc" = { text = "USJ가 보내드리는 지금 가장\r\nCOOL하고 SPECIAL한 SHOW가,\r\n이 SPEED OF THE SHOOTING\r\nSTAR다!\r\n상상을 초월하는 속도로 펼쳐지는\r\n고고도의 HUNTING SHOW를\r\n신중히 보고 가시길!", en = "dcc48be9" }
 "1010173.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010173.obj" = { text = "발파루크 1마리 토벌", en = "208f3913" }
 "1010173.other" = { text = "오르타로스\r\n브나하브라", en = "335cca3e" }
 "1010173.sub" = { text = "발파루크의 등 파괴", en = "4804d594" }
-"1010173.title" = { text = "USJ: 빛나는 별의 궤적", en = "07fc21a1" }
-"1011003.client" = { text = "상투 튼 노인", en = "a94e103e" }
-"1011003.desc" = { text = "흠. 고대림에 벌레가 나타난\r\n모양이구먼. 가서 수렵해 주겠나?\r\n난이도는 B 정도라고\r\n해 두지. 이 퀘스트를 마치면\r\n헌터라 불러도 좋네. 어떤가,\r\n피가 끓어오르나?", en = "2dfa4c21" }
+"1010173.title" = { text = "USJ: 하늘을 나는 휘성의 궤적", en = "07fc21a1" }
+"1011003.client" = { text = "상투 머리의 노인", en = "a94e103e" }
+"1011003.desc" = { text = "흐음. 원생림에 벌레가 나왔다는\r\n구만. 댁, 혹시 사냥을 해주지\r\n않겠는가? 난이도는 Ｂ정도겠지.\r\n혹시라도 이 퀘스트를 달성하게\r\n되면 헌터의 자격을 주겠네.\r\n피가 끓지 않는가?", en = "2dfa4c21" }
 "1011003.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1011003.obj" = { text = "아르셀타스를 제외한\r\n모든 대형 몬스터 수렵", en = "99020888" }
 "1011003.other" = { text = "오르타로스\r\n게네포스", en = "04739bf7" }
 "1011003.sub" = { text = "아르셀타스 1마리 수렵", en = "4c1bfe38" }
 "1011003.title" = { text = "헌터×헌터: 최종 시험", en = "4d345eee" }
-"1011009.client" = { text = "황금빛 달의 여인", en = "dab80c83" }
-"1011009.desc" = { text = "USJ가 선사하는 가장 짜릿하고\r\n굉장한 쇼, 「영봉의 폭풍」!\r\n누구도 본 적 없는 수렵\r\n엔터테인먼트가 당신의 심장을\r\n꿰뚫을 거예요!", en = "e818290f" }
+"1011009.client" = { text = "골드루나 장비의 여성", en = "dab80c83" }
+"1011009.desc" = { text = "USJ가 보내드리는 지금 가장\r\nTHRILLING하고 AWESOME한 SHOW가,\r\n이 STORM ON SACRED\r\nMOUNTAIN이다!\r\n일찍이 누구도 보지 못한\r\nHUNTING ENTERTAINMENT가\r\n당신의 HEART를 꿰뚫는다!", en = "e818290f" }
 "1011009.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1011009.obj" = { text = "아마츠마가츠치 1마리 토벌", en = "7136868a" }
 "1011009.other" = { text = "없음", en = "6eef6648" }
 "1011009.sub" = { text = "아마츠마가츠치의 앞다리 파괴", en = "61132b03" }
-"1011009.title" = { text = "USJ: 영봉의 폭풍", en = "58a40d13" }
+"1011009.title" = { text = "USJ: 영봉에 휘몰아치는 폭풍", en = "58a40d13" }
 "10129.client" = { text = "상처투성이 헌터", en = "746e785e" }
 "10129.desc" = { text = "그 가죽은 꼭 쇠처럼 단단해!\r\n있는 힘껏 베었더니……\r\n결국 힘이 다 빠져 버렸어.\r\n난 좀 쉬어야겠어……\r\n그런데 자네는 어때?\r\n한번 도전해 보지 않겠나?", en = "743971db" }
 "10129.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -5408,7 +5408,7 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "10343.other" = { text = "이오스\r\n가브라스", en = "3a057672" }
 "10343.sub" = { text = "진오우거의 등 파괴", en = "ad238817" }
 "10343.title" = { text = "고난도: 암천벽력", en = "ed4f1257" }
-"10344.client" = { text = "황금 갑옷의 소녀", en = "e264e6e8" }
+"10344.client" = { text = "골드루나 장비의 여성", en = "e264e6e8" }
 "10344.desc" = { text = "USJ에서 제일 인기 있는 티켓은?\r\n당연히 화룡 공중 서커스죠!\r\n좌석 하나를 통째로 사지만\r\n끄트머리에만 앉게 될 거예요!\r\n지금이라면 1마리 값으로\r\n화룡 2마리를 볼 수 있어요!", en = "a4b6030b" }
 "10344.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
 "10344.obj" = { text = "리오레우스 2마리 수렵", en = "b3458675" }
@@ -5674,14 +5674,14 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "10565.other" = { text = "없음", en = "6eef6648" }
 "10565.sub" = { text = "없음", en = "6eef6648" }
 "10565.title" = { text = "고난도: 공포와 폭동의 사냥", en = "616c80b6" }
-"10568.client" = { text = "황금 갑옷의 소녀", en = "e264e6e8" }
+"10568.client" = { text = "골드루나 장비의 여성", en = "e264e6e8" }
 "10568.desc" = { text = "가슴이 따끈따끈해지는 선물!\r\n……덤으로 엉덩이도 뜨끈뜨끈!\r\n불 뿜는 두 녀석과 함께\r\n열기 가득한 여행을 떠나 봐.\r\n주의: 웰던이 안 되는 헌터는\r\n아주 드물답니다!", en = "36de0a13" }
 "10568.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
 "10568.obj" = { text = "리오레우스 아종 1마리와\r\n리오레이아 희소종 1마리 수렵", en = "168c01b4" }
 "10568.other" = { text = "없음", en = "6eef6648" }
 "10568.sub" = { text = "리오레이아 희소종의 머리 파괴", en = "59041da9" }
 "10568.title" = { text = "USJ: 인기 티켓", en = "87438938" }
-"10569.client" = { text = "황금 갑옷의 소녀", en = "e264e6e8" }
+"10569.client" = { text = "골드루나 장비의 여성", en = "e264e6e8" }
 "10569.desc" = { text = "USJ의 인기 어트랙션,\r\n최첨단에 위험도 만점: 3D 자보아자길!\r\n손을 뻗으면 꽁꽁 언\r\n날카로운 이빨이 닿을 것 같아요\r\n(하지만 추천하진 않아요).", en = "f0e5c5cd" }
 "10569.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
 "10569.obj" = { text = "자보아자길 1마리 수렵", en = "599750ee" }
@@ -6304,20 +6304,20 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "1090.other" = { text = "아프케로스\r\n브나하브라", en = "cc9dd247" }
 "1090.sub" = { text = "디아블로스의 등 파괴", en = "40867a37" }
 "1090.title" = { text = "사투! 각룡 디아블로스", en = "77c3c992" }
-"1110113.client" = { text = "의욕 없는 알", en = "d5a6809b" }
-"1110113.desc" = { text = "오늘도 일해야 해? 귀찮아.\r\n가기 싫어…… 하아……\r\n다른 알이랑 바꿔치기하면\r\n안 가도 되잖아? 나 천재?\r\n저기, 냥냥 주인님,\r\n아무 알이나 하나 가져와.", en = "e65b4604" }
+"1110113.client" = { text = "나른해 보이는 달걀", en = "d5a6809b" }
+"1110113.desc" = { text = "오늘도 일이라니, 나른해서 가고\r\n싶지 않다구~ 하아아아아~~\r\n다른 알과 바꿔치기하면\r\n안 가도 되지 않을까?\r\n완전 기막힌 발상인데?\r\n그런 고로 거기 냥타씨,\r\n뭔가 적당한 알을 부탁해~", en = "e65b4604" }
 "1110113.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "e8a082de" }
 "1110113.obj" = { text = "육식룡의 알 2개 납품", en = "2120c8e8" }
 "1110113.other" = { text = "대뇌광충\r\n기아노스", en = "81a187ad" }
 "1110113.sub" = { text = "없음", en = "6eef6648" }
-"1110113.title" = { text = "산리오: 뒹굴뒹굴하자냥", en = "1af7ba61" }
-"1111007.client" = { text = "은빛 태양의 남자", en = "23d2b173" }
-"1111007.desc" = { text = "USJ가 선사하는 가장 광란의\r\n놀라운 쇼, 「뿔, 뿔, 뿔」!\r\n저 무시무시한 뿔에서 한순간이라도\r\n눈을 떼면 무슨 일이 벌어질지\r\n아무도 몰라요. 눈 깜빡임 금지!", en = "ec4a392d" }
+"1110113.title" = { text = "산리오: 한 번 헬렐레 해보냥", en = "1af7ba61" }
+"1111007.client" = { text = "실버솔 장비의 남성", en = "23d2b173" }
+"1111007.desc" = { text = "USJ가 보내드리는 지금 가장\r\nCRAZY하고 AMAZING한 SHOW가,\r\n이 HORNS HORNS HORNS다!\r\n무섭게 다가오는 뿔에서 잠시라도\r\n눈을 떼면 무슨 일이 일어날지\r\n모른다! 눈 깜빡임 금지!", en = "ec4a392d" }
 "1111007.fail" = { text = "보수금 없음, 제한시간 종료,\r\n혹은 부위 파괴 대상 수렵", en = "3695fed1" }
 "1111007.obj" = { text = "디아블로스의 두 뿔 파괴", en = "1e80071d" }
 "1111007.other" = { text = "없음", en = "6eef6648" }
 "1111007.sub" = { text = "없음", en = "6eef6648" }
-"1111007.title" = { text = "USJ: 뿔의 해방", en = "92b376ae" }
+"1111007.title" = { text = "USJ: 거칠고 난폭한 광기의 뿔", en = "92b376ae" }
 "11131.client" = { text = "인기 보석점 점장", en = "6dbf6a00" }
 "11131.desc" = { text = "내 게 모양 패션 액세서리 시리즈는\r\n늘 품절이야!\r\n너무 인기라 뜻밖의 문제가 생겼어:\r\n소재가 모자라.\r\n나를 위해, 패션을 위해\r\n다이묘자자미를 사냥해 줘!", en = "f054d03d" }
 "11131.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -6528,14 +6528,14 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "11162.other" = { text = "없음", en = "6eef6648" }
 "11162.sub" = { text = "없음", en = "6eef6648" }
 "11162.title" = { text = "다이묘? 다이묘?", en = "b4ed7d34" }
-"11163.client" = { text = "은빛 갑옷을 입은 소년", en = "0ff894ce" }
+"11163.client" = { text = "실버솔 장비의 남성", en = "0ff894ce" }
 "11163.desc" = { text = "USJ의 최신작은 위험하고 짜릿한\r\n'티가렉스 돌진 대작전'!\r\n충격을 느껴라, 포효를 느껴라!\r\n너도 지금껏 경험하지 못한\r\n아찔한 스릴을 맛볼 수 있다!", en = "c0193ee2" }
 "11163.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
 "11163.obj" = { text = "티가렉스 1마리 수렵", en = "9fb3559d" }
 "11163.other" = { text = "없음", en = "6eef6648" }
 "11163.sub" = { text = "없음", en = "6eef6648" }
 "11163.title" = { text = "USJ: 티가렉스 3D", en = "f8356449" }
-"11164.client" = { text = "황금 갑옷의 소녀", en = "e264e6e8" }
+"11164.client" = { text = "골드루나 장비의 여성", en = "e264e6e8" }
 "11164.desc" = { text = "USJ의 최신 공연은\r\n우아하고 화려한\r\n'진오우거와 셀레기오스 쇼'!\r\n눈부신 전광과 반짝이는 비늘의\r\n합동 무대를 감상하세요!\r\n절대 놓치지 마세요!", en = "9c28c19c" }
 "11164.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
 "11164.obj" = { text = "진오우거 1마리와\r\n셀레기오스 1마리 수렵", en = "bcb8057e" }
